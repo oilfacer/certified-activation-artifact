@@ -1,0 +1,1099 @@
+{
+  "engine": {
+    "family": "mysql",
+    "image": "mysql:9.7.4",
+    "version": "9.7.4"
+  },
+  "overhead": {
+    "cells": 30,
+    "mean_ms": {
+      "cert_total_ms": 375.22,
+      "control_ms": 33.68,
+      "explain_trace_ms": 73.59,
+      "oracle_ms": 37.26,
+      "work_settle_ms": 230.7
+    },
+    "median_ms": {
+      "cert_total_ms": 363.33,
+      "control_ms": 34.16,
+      "explain_trace_ms": 46.99,
+      "oracle_ms": 36.27,
+      "work_settle_ms": 231.6
+    },
+    "share_of_mean_pct": {
+      "control_ms": 9.0,
+      "explain_trace_ms": 19.6,
+      "oracle_ms": 9.9,
+      "work_settle_ms": 61.5
+    },
+    "share_of_median_sum_pct": {
+      "control_ms": 9.8,
+      "explain_trace_ms": 13.5,
+      "oracle_ms": 10.4,
+      "work_settle_ms": 66.4
+    }
+  },
+  "records": [
+    {
+      "authority": null,
+      "cell_id": "mysql974-R01-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "in_optimizer_mat_subquery"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "in_optimizer_mat_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: <in_optimizer>(t.k,t.k in (select #2) is false)  (cost=60.2 rows=600) (actual time=1.54..2.63 rows=100 loops=1)\n    -> Table scan on t  (cost=60.2 rows=600) (actual time=0.147..0.344 rows=600 loops=1)\n    -> Select #2 (subquery in condition; run only once)\n        -> Filter: ((t.k = `<materialized_subquery>`.k))  (cost=62.5..62.5 rows=1) (actual time=0.00284..0.00284 rows=0.832 loops=600)\n            -> Limit: 1 row(s)  (cost=62.4..62.4 rows=1) (actual time=0.00231..0.00231 rows=0.832 loops=600)\n                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (k = t.k)  (actual time=0.00196..0.00196 rows=0.832 loops=600)\n                    -> Materialize with deduplication  (cost=62.4..62.4 rows=50.1) (actual time=0.635..0.635 rows=250 loops=1)\n             ",
+      "ea_on_text": "-> Filter: <in_optimizer>(t.k,t.k in (select #2) is false)  (cost=60.2 rows=600) (actual time=1.6..2.68 rows=100 loops=1)\n    -> Table scan on t  (cost=60.2 rows=600) (actual time=0.15..0.35 rows=600 loops=1)\n    -> Select #2 (subquery in condition; run only once)\n        -> Filter: ((t.k = `<materialized_subquery>`.k))  (cost=62.5..62.5 rows=1) (actual time=0.00289..0.00289 rows=0.832 loops=600)\n            -> Limit: 1 row(s)  (cost=62.4..62.4 rows=1) (actual time=0.0024..0.0024 rows=0.832 loops=600)\n                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (k = t.k)  (actual time=0.00205..0.00205 rows=0.832 loops=600)\n                    -> Materialize with deduplication  (cost=62.4..62.4 rows=50.1) (actual time=0.652..0.652 rows=250 loops=1)\n                  ",
+      "reason_code": "BLOCKED",
+      "rule": "R01",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 217.0,
+        "control_ms": 28.38,
+        "explain_trace_ms": 46.62,
+        "oracle_ms": 27.05,
+        "work_settle_ms": 114.96
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R01-order1-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "in_optimizer_mat_subquery"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "in_optimizer_mat_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: <in_optimizer>(t.k,t.k in (select #3) is false)  (cost=60.8 rows=600) (actual time=1.56..2.65 rows=100 loops=1)\n    -> Index scan on t using PRIMARY  (cost=60.8 rows=600) (actual time=0.148..0.327 rows=600 loops=1)\n    -> Select #3 (subquery in condition; run only once)\n        -> Filter: ((t.k = `<materialized_subquery>`.k))  (cost=62.5..62.5 rows=1) (actual time=0.00289..0.00289 rows=0.832 loops=600)\n            -> Limit: 1 row(s)  (cost=62.4..62.4 rows=1) (actual time=0.00243..0.00243 rows=0.832 loops=600)\n                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (k = t.k)  (actual time=0.00207..0.00207 rows=0.832 loops=600)\n                    -> Materialize with deduplication  (cost=62.4..62.4 rows=50.1) (actual time=0.651..0.651 rows=250 loops=1)",
+      "ea_on_text": "-> Filter: <in_optimizer>(t.k,t.k in (select #3) is false)  (cost=60.8 rows=600) (actual time=1.59..2.71 rows=100 loops=1)\n    -> Index scan on t using PRIMARY  (cost=60.8 rows=600) (actual time=0.149..0.332 rows=600 loops=1)\n    -> Select #3 (subquery in condition; run only once)\n        -> Filter: ((t.k = `<materialized_subquery>`.k))  (cost=62.5..62.5 rows=1) (actual time=0.00298..0.00298 rows=0.832 loops=600)\n            -> Limit: 1 row(s)  (cost=62.4..62.4 rows=1) (actual time=0.00247..0.00247 rows=0.832 loops=600)\n                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (k = t.k)  (actual time=0.00212..0.00212 rows=0.832 loops=600)\n                    -> Materialize with deduplication  (cost=62.4..62.4 rows=50.1) (actual time=0.679..0.679 rows=250 loops=1)",
+      "reason_code": "BLOCKED",
+      "rule": "R01",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 241.6,
+        "control_ms": 38.73,
+        "explain_trace_ms": 56.36,
+        "oracle_ms": 26.15,
+        "work_settle_ms": 120.35
+      },
+      "topology": "order1",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R01-derived_where-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "in_optimizer_mat_subquery"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "in_optimizer_mat_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: <in_optimizer>(t.k,t.k in (select #3) is false)  (cost=60.8 rows=600) (actual time=1.6..2.68 rows=100 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.151..0.353 rows=600 loops=1)\n    -> Select #3 (subquery in condition; run only once)\n        -> Filter: ((t.k = `<materialized_subquery>`.k))  (cost=62.5..62.5 rows=1) (actual time=0.00292..0.00292 rows=0.832 loops=600)\n            -> Limit: 1 row(s)  (cost=62.4..62.4 rows=1) (actual time=0.00235..0.00235 rows=0.832 loops=600)\n                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (k = t.k)  (actual time=0.002..0.002 rows=0.832 loops=600)\n                    -> Materialize with deduplication  (cost=62.4..62.4 rows=50.1) (actual time=0.653..0.653 rows=250 loops=1)\n                  ",
+      "ea_on_text": "-> Filter: <in_optimizer>(t.k,t.k in (select #3) is false)  (cost=60.8 rows=600) (actual time=1.56..2.63 rows=100 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.146..0.353 rows=600 loops=1)\n    -> Select #3 (subquery in condition; run only once)\n        -> Filter: ((t.k = `<materialized_subquery>`.k))  (cost=62.5..62.5 rows=1) (actual time=0.00287..0.00287 rows=0.832 loops=600)\n            -> Limit: 1 row(s)  (cost=62.4..62.4 rows=1) (actual time=0.00241..0.00241 rows=0.832 loops=600)\n                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (k = t.k)  (actual time=0.00206..0.00206 rows=0.832 loops=600)\n                    -> Materialize with deduplication  (cost=62.4..62.4 rows=50.1) (actual time=0.652..0.652 rows=250 loops=1)\n             ",
+      "reason_code": "BLOCKED",
+      "rule": "R01",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 225.4,
+        "control_ms": 35.18,
+        "explain_trace_ms": 51.93,
+        "oracle_ms": 24.59,
+        "work_settle_ms": 113.7
+      },
+      "topology": "derived_where",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R01-cte-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "in_optimizer_mat_subquery"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "in_optimizer_mat_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: <in_optimizer>(t.k,t.k in (select #3) is false)  (cost=60.8 rows=600) (actual time=1.55..2.78 rows=100 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.149..0.392 rows=600 loops=1)\n    -> Select #3 (subquery in condition; run only once)\n        -> Filter: ((t.k = `<materialized_subquery>`.k))  (cost=62.5..62.5 rows=1) (actual time=0.00298..0.00298 rows=0.832 loops=600)\n            -> Limit: 1 row(s)  (cost=62.4..62.4 rows=1) (actual time=0.00244..0.00244 rows=0.832 loops=600)\n                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (k = t.k)  (actual time=0.00207..0.00207 rows=0.832 loops=600)\n                    -> Materialize with deduplication  (cost=62.4..62.4 rows=50.1) (actual time=0.655..0.655 rows=250 loops=1)\n             ",
+      "ea_on_text": "-> Filter: <in_optimizer>(t.k,t.k in (select #3) is false)  (cost=60.8 rows=600) (actual time=1.61..2.68 rows=100 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.166..0.357 rows=600 loops=1)\n    -> Select #3 (subquery in condition; run only once)\n        -> Filter: ((t.k = `<materialized_subquery>`.k))  (cost=62.5..62.5 rows=1) (actual time=0.00292..0.00292 rows=0.832 loops=600)\n            -> Limit: 1 row(s)  (cost=62.4..62.4 rows=1) (actual time=0.00239..0.00239 rows=0.832 loops=600)\n                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (k = t.k)  (actual time=0.00202..0.00202 rows=0.832 loops=600)\n                    -> Materialize with deduplication  (cost=62.4..62.4 rows=50.1) (actual time=0.674..0.674 rows=250 loops=1)\n             ",
+      "reason_code": "BLOCKED",
+      "rule": "R01",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 219.27,
+        "control_ms": 34.85,
+        "explain_trace_ms": 51.92,
+        "oracle_ms": 18.51,
+        "work_settle_ms": 113.98
+      },
+      "topology": "cte",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-R02-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_scalar_subquery"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "derived_agg_join"
+        }
+      },
+      "ea_off_text": "-> Table scan on t  (cost=60.8 rows=600) (actual time=0.0997..0.178 rows=600 loops=1)\n-> Select #2 (subquery in projection; dependent)\n    -> Limit: 1 row(s)  (cost=5.76 rows=1) (actual time=0.142..0.142 rows=0.832 loops=600)\n        -> Sort: s.v DESC, s.id, limit input to 1 row(s) per chunk  (cost=5.76 rows=501) (actual time=0.142..0.142 rows=0.832 loops=600)\n            -> Filter: (s.k = t.k)  (cost=5.76 rows=501) (actual time=0.0723..0.141 rows=1.66 loops=600)\n                -> Table scan on s  (cost=5.76 rows=501) (actual time=0.0448..0.109 rows=501 loops=600)\n",
+      "ea_on_text": "-> Nested loop left join  (cost=1564 rows=0) (actual time=0.8..1.94 rows=600 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.0924..0.252 rows=600 loops=1)\n    -> Index lookup on derived_1_2 using <auto_key0> (k = t.k)  (cost=0.25..2.51 rows=10) (actual time=0.00222..0.00246 rows=0.832 loops=600)\n        -> Materialize  (cost=0..0 rows=0) (actual time=0.703..0.703 rows=251 loops=1)\n            -> Table scan on <temporary>  (actual time=0.428..0.474 rows=251 loops=1)\n                -> Aggregate using temporary table  (actual time=0.426..0.426 rows=251 loops=1)\n                    -> Table scan on s  (cost=50.9 rows=501) (actual time=0.075..0.187 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "R02",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 649.94,
+        "control_ms": 36.27,
+        "explain_trace_ms": 192.0,
+        "oracle_ms": 25.59,
+        "work_settle_ms": 396.09
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-R02-order1-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_scalar_subquery"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "derived_agg_join"
+        }
+      },
+      "ea_off_text": "-> Sort: q.id  (cost=595..595 rows=600) (actual time=92.5..92.6 rows=600 loops=1)\n    -> Table scan on q  (cost=199..209 rows=600) (actual time=92.4..92.5 rows=600 loops=1)\n        -> Materialize  (cost=199..199 rows=600) (actual time=92.4..92.4 rows=600 loops=1)\n            -> Table scan on t  (cost=60.8 rows=600) (actual time=0.108..0.192 rows=600 loops=1)\n            -> Select #3 (subquery in projection; dependent)\n                -> Limit: 1 row(s)  (cost=5.76 rows=1) (actual time=0.153..0.153 rows=0.832 loops=600)\n                    -> Sort: s.v DESC, s.id, limit input to 1 row(s) per chunk  (cost=5.76 rows=501) (actual time=0.153..0.153 rows=0.832 loops=600)\n                        -> Filter: (s.k = t.k)  (cost=5.76 rows=501) (actual time=0.0777..0.152 rows=1.66 loops=600)\n         ",
+      "ea_on_text": "-> Nested loop left join  (cost=1564 rows=0) (actual time=0.987..2.37 rows=600 loops=1)\n    -> Index scan on t using PRIMARY  (cost=60.8 rows=600) (actual time=0.102..0.271 rows=600 loops=1)\n    -> Index lookup on derived_2_3 using <auto_key0> (k = t.k)  (cost=0.25..2.51 rows=10) (actual time=0.00283..0.00311 rows=0.832 loops=600)\n        -> Materialize  (cost=0..0 rows=0) (actual time=0.88..0.88 rows=251 loops=1)\n            -> Table scan on <temporary>  (actual time=0.498..0.551 rows=251 loops=1)\n                -> Aggregate using temporary table  (actual time=0.497..0.497 rows=251 loops=1)\n                    -> Table scan on s  (cost=50.9 rows=501) (actual time=0.0794..0.209 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "R02",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 653.74,
+        "control_ms": 31.63,
+        "explain_trace_ms": 193.24,
+        "oracle_ms": 37.99,
+        "work_settle_ms": 390.89
+      },
+      "topology": "order1",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-R02-derived_where-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_scalar_subquery"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "derived_agg_join"
+        }
+      },
+      "ea_off_text": "-> Table scan on q  (cost=199..209 rows=600) (actual time=90.8..90.8 rows=600 loops=1)\n    -> Materialize  (cost=199..199 rows=600) (actual time=90.8..90.8 rows=600 loops=1)\n        -> Table scan on t  (cost=60.8 rows=600) (actual time=0.0856..0.164 rows=600 loops=1)\n        -> Select #3 (subquery in projection; dependent)\n            -> Limit: 1 row(s)  (cost=5.76 rows=1) (actual time=0.15..0.15 rows=0.832 loops=600)\n                -> Sort: s.v DESC, s.id, limit input to 1 row(s) per chunk  (cost=5.76 rows=501) (actual time=0.15..0.15 rows=0.832 loops=600)\n                    -> Filter: (s.k = t.k)  (cost=5.76 rows=501) (actual time=0.0768..0.149 rows=1.66 loops=600)\n                        -> Table scan on s  (cost=5.76 rows=501) (actual time=0.047..0.114 rows=501 loops=600)\n",
+      "ea_on_text": "-> Nested loop left join  (cost=1564 rows=0) (actual time=0.75..1.75 rows=600 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.0871..0.222 rows=600 loops=1)\n    -> Index lookup on derived_2_3 using <auto_key0> (k = t.k)  (cost=0.25..2.51 rows=10) (actual time=0.00202..0.00223 rows=0.832 loops=600)\n        -> Materialize  (cost=0..0 rows=0) (actual time=0.658..0.658 rows=251 loops=1)\n            -> Table scan on <temporary>  (actual time=0.39..0.432 rows=251 loops=1)\n                -> Aggregate using temporary table  (actual time=0.389..0.389 rows=251 loops=1)\n                    -> Table scan on s  (cost=50.9 rows=501) (actual time=0.07..0.175 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "R02",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 682.66,
+        "control_ms": 31.62,
+        "explain_trace_ms": 201.27,
+        "oracle_ms": 51.06,
+        "work_settle_ms": 398.7
+      },
+      "topology": "derived_where",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-R02-cte-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_scalar_subquery"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "derived_agg_join"
+        }
+      },
+      "ea_off_text": "-> Table scan on q  (cost=199..209 rows=600) (actual time=77.1..77.2 rows=600 loops=1)\n    -> Materialize CTE q  (cost=199..199 rows=600) (actual time=77.1..77.1 rows=600 loops=1)\n        -> Table scan on t  (cost=60.8 rows=600) (actual time=0.0697..0.142 rows=600 loops=1)\n        -> Select #3 (subquery in projection; dependent)\n            -> Limit: 1 row(s)  (cost=5.76 rows=1) (actual time=0.128..0.128 rows=0.832 loops=600)\n                -> Sort: s.v DESC, s.id, limit input to 1 row(s) per chunk  (cost=5.76 rows=501) (actual time=0.127..0.127 rows=0.832 loops=600)\n                    -> Filter: (s.k = t.k)  (cost=5.76 rows=501) (actual time=0.0662..0.127 rows=1.66 loops=600)\n                        -> Table scan on s  (cost=5.76 rows=501) (actual time=0.04..0.0989 rows=501 loops=600)\n",
+      "ea_on_text": "-> Nested loop left join  (cost=1564 rows=0) (actual time=0.574..1.33 rows=600 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.0639..0.166 rows=600 loops=1)\n    -> Index lookup on derived_2_3 using <auto_key0> (k = t.k)  (cost=0.25..2.51 rows=10) (actual time=0.00156..0.00172 rows=0.832 loops=600)\n        -> Materialize  (cost=0..0 rows=0) (actual time=0.506..0.506 rows=251 loops=1)\n            -> Table scan on <temporary>  (actual time=0.295..0.327 rows=251 loops=1)\n                -> Aggregate using temporary table  (actual time=0.294..0.294 rows=251 loops=1)\n                    -> Table scan on s  (cost=50.9 rows=501) (actual time=0.0505..0.129 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "R02",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 618.89,
+        "control_ms": 29.31,
+        "explain_trace_ms": 190.41,
+        "oracle_ms": 22.8,
+        "work_settle_ms": 376.36
+      },
+      "topology": "cte",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R03-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        }
+      },
+      "ea_off_text": "-> Filter: (d.k >= 0)  (cost=2.84 rows=1) (actual time=0.59..0.592 rows=2 loops=1)\n    -> Table scan on d  (cost=62.3..64 rows=3) (actual time=0.588..0.589 rows=3 loops=1)\n        -> Materialize  (cost=61.4..61.4 rows=3) (actual time=0.586..0.586 rows=3 loops=1)\n            -> Limit: 3 row(s)  (cost=60.8 rows=3) (actual time=0.572..0.573 rows=3 loops=1)\n                -> Sort: t.k, t.v, limit input to 3 row(s) per chunk  (cost=60.8 rows=600) (actual time=0.571..0.572 rows=3 loops=1)\n                    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.128..0.353 rows=600 loops=1)\n",
+      "ea_on_text": "-> Filter: (d.k >= 0)  (cost=2.84 rows=1) (actual time=0.584..0.586 rows=2 loops=1)\n    -> Table scan on d  (cost=62.3..64 rows=3) (actual time=0.581..0.582 rows=3 loops=1)\n        -> Materialize  (cost=61.4..61.4 rows=3) (actual time=0.579..0.579 rows=3 loops=1)\n            -> Limit: 3 row(s)  (cost=60.8 rows=3) (actual time=0.564..0.565 rows=3 loops=1)\n                -> Sort: t.k, t.v, limit input to 3 row(s) per chunk  (cost=60.8 rows=600) (actual time=0.562..0.563 rows=3 loops=1)\n                    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.128..0.351 rows=600 loops=1)\n",
+      "reason_code": "BLOCKED",
+      "rule": "R03",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 153.31,
+        "control_ms": 26.8,
+        "explain_trace_ms": 12.18,
+        "oracle_ms": 18.98,
+        "work_settle_ms": 95.35
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R03-order1-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        }
+      },
+      "ea_off_text": "-> Sort: q.k  (cost=5.96..5.96 rows=1) (actual time=0.6..0.6 rows=2 loops=1)\n    -> Table scan on q  (cost=5.58..5.58 rows=1) (actual time=0.592..0.593 rows=2 loops=1)\n        -> Materialize  (cost=3.07..3.07 rows=1) (actual time=0.591..0.591 rows=2 loops=1)\n            -> Filter: (d.k >= 0)  (cost=2.84 rows=1) (actual time=0.579..0.581 rows=2 loops=1)\n                -> Table scan on d  (cost=62.3..64 rows=3) (actual time=0.576..0.578 rows=3 loops=1)\n                    -> Materialize  (cost=61.4..61.4 rows=3) (actual time=0.575..0.575 rows=3 loops=1)\n                        -> Limit: 3 row(s)  (cost=60.8 rows=3) (actual time=0.566..0.567 rows=3 loops=1)\n                            -> Sort: t.k, t.v, limit input to 3 row(s) per chunk  (cost=60.8 rows=600) (actual time=0.565..0.566 rows=3 ",
+      "ea_on_text": "-> Sort: k  (cost=65.3..65.3 rows=3) (actual time=0.625..0.626 rows=2 loops=1)\n    -> Filter: (d.k >= 0)  (cost=62.3..64.2 rows=3) (actual time=0.615..0.616 rows=2 loops=1)\n        -> Table scan on d  (cost=62.3..64 rows=3) (actual time=0.611..0.613 rows=3 loops=1)\n            -> Materialize  (cost=61.4..61.4 rows=3) (actual time=0.609..0.609 rows=3 loops=1)\n                -> Limit: 3 row(s)  (cost=60.8 rows=3) (actual time=0.595..0.596 rows=3 loops=1)\n                    -> Sort: t.k, t.v, limit input to 3 row(s) per chunk  (cost=60.8 rows=600) (actual time=0.594..0.594 rows=3 loops=1)\n                        -> Table scan on t  (cost=60.8 rows=600) (actual time=0.13..0.361 rows=600 loops=1)\n",
+      "reason_code": "BLOCKED",
+      "rule": "R03",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 167.45,
+        "control_ms": 34.95,
+        "explain_trace_ms": 13.8,
+        "oracle_ms": 21.92,
+        "work_settle_ms": 96.77
+      },
+      "topology": "order1",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R03-derived_where-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        }
+      },
+      "ea_off_text": "-> Table scan on q  (cost=5.58..5.58 rows=1) (actual time=0.65..0.651 rows=2 loops=1)\n    -> Materialize  (cost=3.07..3.07 rows=1) (actual time=0.649..0.649 rows=2 loops=1)\n        -> Filter: (d.k >= 0)  (cost=2.84 rows=1) (actual time=0.637..0.639 rows=2 loops=1)\n            -> Table scan on d  (cost=62.3..64 rows=3) (actual time=0.635..0.636 rows=3 loops=1)\n                -> Materialize  (cost=61.4..61.4 rows=3) (actual time=0.633..0.633 rows=3 loops=1)\n                    -> Limit: 3 row(s)  (cost=60.8 rows=3) (actual time=0.624..0.625 rows=3 loops=1)\n                        -> Sort: t.k, t.v, limit input to 3 row(s) per chunk  (cost=60.8 rows=600) (actual time=0.623..0.624 rows=3 loops=1)\n                            -> Table scan on t  (cost=60.8 rows=600) (actual time=0.128..0.379 ro",
+      "ea_on_text": "-> Filter: (d.k >= 0)  (cost=2.84 rows=1) (actual time=0.565..0.567 rows=2 loops=1)\n    -> Table scan on d  (cost=62.3..64 rows=3) (actual time=0.562..0.563 rows=3 loops=1)\n        -> Materialize  (cost=61.4..61.4 rows=3) (actual time=0.56..0.56 rows=3 loops=1)\n            -> Limit: 3 row(s)  (cost=60.8 rows=3) (actual time=0.545..0.546 rows=3 loops=1)\n                -> Sort: t.k, t.v, limit input to 3 row(s) per chunk  (cost=60.8 rows=600) (actual time=0.544..0.544 rows=3 loops=1)\n                    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.131..0.358 rows=600 loops=1)\n",
+      "reason_code": "BLOCKED",
+      "rule": "R03",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 170.24,
+        "control_ms": 35.34,
+        "explain_trace_ms": 14.31,
+        "oracle_ms": 23.23,
+        "work_settle_ms": 97.36
+      },
+      "topology": "derived_where",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R03-cte-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        }
+      },
+      "ea_off_text": "-> Table scan on q  (cost=5.58..5.58 rows=1) (actual time=0.827..0.829 rows=2 loops=1)\n    -> Materialize CTE q  (cost=3.07..3.07 rows=1) (actual time=0.826..0.826 rows=2 loops=1)\n        -> Filter: (d.k >= 0)  (cost=2.84 rows=1) (actual time=0.81..0.812 rows=2 loops=1)\n            -> Table scan on d  (cost=62.3..64 rows=3) (actual time=0.806..0.808 rows=3 loops=1)\n                -> Materialize  (cost=61.4..61.4 rows=3) (actual time=0.804..0.804 rows=3 loops=1)\n                    -> Limit: 3 row(s)  (cost=60.8 rows=3) (actual time=0.79..0.792 rows=3 loops=1)\n                        -> Sort: t.k, t.v, limit input to 3 row(s) per chunk  (cost=60.8 rows=600) (actual time=0.789..0.789 rows=3 loops=1)\n                            -> Table scan on t  (cost=60.8 rows=600) (actual time=0.255..0.4",
+      "ea_on_text": "-> Filter: (d.k >= 0)  (cost=2.84 rows=1) (actual time=0.592..0.594 rows=2 loops=1)\n    -> Table scan on d  (cost=62.3..64 rows=3) (actual time=0.588..0.59 rows=3 loops=1)\n        -> Materialize  (cost=61.4..61.4 rows=3) (actual time=0.585..0.585 rows=3 loops=1)\n            -> Limit: 3 row(s)  (cost=60.8 rows=3) (actual time=0.568..0.57 rows=3 loops=1)\n                -> Sort: t.k, t.v, limit input to 3 row(s) per chunk  (cost=60.8 rows=600) (actual time=0.566..0.567 rows=3 loops=1)\n                    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.129..0.357 rows=600 loops=1)\n",
+      "reason_code": "BLOCKED",
+      "rule": "R03",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 171.84,
+        "control_ms": 35.43,
+        "explain_trace_ms": 14.51,
+        "oracle_ms": 24.23,
+        "work_settle_ms": 97.67
+      },
+      "topology": "cte",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-R04-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_exists"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "semijoin_materialized_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: exists(select #2)  (cost=60.8 rows=600) (actual time=0.631..62.9 rows=499 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.162..0.27 rows=600 loops=1)\n    -> Select #2 (subquery in condition; dependent)\n        -> Limit: 1 row(s)  (cost=35.8 rows=1) (actual time=0.104..0.104 rows=0.832 loops=600)\n            -> Filter: ((s.k = t.k) and (s.v > 0))  (cost=35.8 rows=16.7) (actual time=0.103..0.103 rows=0.832 loops=600)\n                -> Table scan on s  (cost=35.8 rows=501) (actual time=0.0585..0.0836 rows=195 loops=600)\n",
+      "ea_on_text": "-> Inner hash join (t.k = `<subquery2>`.k)  (cost=10114 rows=10019) (actual time=0.904..1.24 rows=499 loops=1)\n    -> Table scan on t  (cost=6.75 rows=600) (actual time=0.113..0.25 rows=600 loops=1)\n    -> Hash\n        -> Table scan on <subquery2>  (cost=89.4..93.9 rows=167) (actual time=0.609..0.67 rows=250 loops=1)\n            -> Materialize with deduplication  (cost=89.3..89.3 rows=167) (actual time=0.607..0.607 rows=250 loops=1)\n                -> Filter: (s.k is not null)  (cost=50.8 rows=167) (actual time=0.101..0.41 rows=484 loops=1)\n                    -> Filter: (s.v > 0)  (cost=50.8 rows=167) (actual time=0.1..0.323 rows=485 loops=1)\n                        -> Table scan on s  (cost=50.8 rows=501) (actual time=0.096..0.232 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "R04",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 477.7,
+        "control_ms": 35.5,
+        "explain_trace_ms": 113.11,
+        "oracle_ms": 37.75,
+        "work_settle_ms": 291.34
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-R04-order1-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_exists"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "semijoin_materialized_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: exists(select #3)  (cost=60.8 rows=600) (actual time=0.552..59.6 rows=499 loops=1)\n    -> Index scan on t using PRIMARY  (cost=60.8 rows=600) (actual time=0.134..0.236 rows=600 loops=1)\n    -> Select #3 (subquery in condition; dependent)\n        -> Limit: 1 row(s)  (cost=35.8 rows=1) (actual time=0.0981..0.0981 rows=0.832 loops=600)\n            -> Filter: ((s.k = t.k) and (s.v > 0))  (cost=35.8 rows=16.7) (actual time=0.0978..0.0978 rows=0.832 loops=600)\n                -> Table scan on s  (cost=35.8 rows=501) (actual time=0.0551..0.0799 rows=195 loops=600)\n",
+      "ea_on_text": "-> Sort: q.id  (actual time=1.49..1.54 rows=499 loops=1)\n    -> Stream results  (cost=10114 rows=10019) (actual time=0.897..1.36 rows=499 loops=1)\n        -> Inner hash join (t.k = `<subquery3>`.k)  (cost=10114 rows=10019) (actual time=0.893..1.22 rows=499 loops=1)\n            -> Table scan on t  (cost=6.75 rows=600) (actual time=0.111..0.247 rows=600 loops=1)\n            -> Hash\n                -> Table scan on <subquery3>  (cost=89.4..93.9 rows=167) (actual time=0.623..0.681 rows=250 loops=1)\n                    -> Materialize with deduplication  (cost=89.3..89.3 rows=167) (actual time=0.622..0.622 rows=250 loops=1)\n                        -> Filter: (s.k is not null)  (cost=50.8 rows=167) (actual time=0.106..0.407 rows=484 loops=1)\n                            -> Filter: (s.v > 0)  (cost",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "R04",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 471.82,
+        "control_ms": 31.72,
+        "explain_trace_ms": 114.41,
+        "oracle_ms": 35.43,
+        "work_settle_ms": 290.26
+      },
+      "topology": "order1",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-R04-derived_where-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_exists"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "semijoin_materialized_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: exists(select #3)  (cost=60.8 rows=600) (actual time=0.626..61.4 rows=499 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.147..0.258 rows=600 loops=1)\n    -> Select #3 (subquery in condition; dependent)\n        -> Limit: 1 row(s)  (cost=35.8 rows=1) (actual time=0.101..0.101 rows=0.832 loops=600)\n            -> Filter: ((s.k = t.k) and (s.v > 0))  (cost=35.8 rows=16.7) (actual time=0.101..0.101 rows=0.832 loops=600)\n                -> Table scan on s  (cost=35.8 rows=501) (actual time=0.0572..0.0825 rows=195 loops=600)\n",
+      "ea_on_text": "-> Inner hash join (t.k = `<subquery3>`.k)  (cost=10114 rows=10019) (actual time=0.975..1.38 rows=499 loops=1)\n    -> Table scan on t  (cost=6.75 rows=600) (actual time=0.139..0.316 rows=600 loops=1)\n    -> Hash\n        -> Table scan on <subquery3>  (cost=89.4..93.9 rows=167) (actual time=0.66..0.729 rows=250 loops=1)\n            -> Materialize with deduplication  (cost=89.3..89.3 rows=167) (actual time=0.658..0.658 rows=250 loops=1)\n                -> Filter: (s.k is not null)  (cost=50.8 rows=167) (actual time=0.11..0.439 rows=484 loops=1)\n                    -> Filter: (s.v > 0)  (cost=50.8 rows=167) (actual time=0.109..0.355 rows=485 loops=1)\n                        -> Table scan on s  (cost=50.8 rows=501) (actual time=0.105..0.252 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "R04",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 460.92,
+        "control_ms": 31.58,
+        "explain_trace_ms": 108.88,
+        "oracle_ms": 35.47,
+        "work_settle_ms": 284.99
+      },
+      "topology": "derived_where",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-R04-cte-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_exists"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "semijoin_materialized_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: exists(select #3)  (cost=60.8 rows=600) (actual time=0.64..64.5 rows=499 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.149..0.263 rows=600 loops=1)\n    -> Select #3 (subquery in condition; dependent)\n        -> Limit: 1 row(s)  (cost=35.8 rows=1) (actual time=0.106..0.106 rows=0.832 loops=600)\n            -> Filter: ((s.k = t.k) and (s.v > 0))  (cost=35.8 rows=16.7) (actual time=0.106..0.106 rows=0.832 loops=600)\n                -> Table scan on s  (cost=35.8 rows=501) (actual time=0.0587..0.0852 rows=195 loops=600)\n",
+      "ea_on_text": "-> Inner hash join (t.k = `<subquery3>`.k)  (cost=10114 rows=10019) (actual time=1.1..1.52 rows=499 loops=1)\n    -> Table scan on t  (cost=6.75 rows=600) (actual time=0.14..0.323 rows=600 loops=1)\n    -> Hash\n        -> Table scan on <subquery3>  (cost=89.4..93.9 rows=167) (actual time=0.762..0.836 rows=250 loops=1)\n            -> Materialize with deduplication  (cost=89.3..89.3 rows=167) (actual time=0.76..0.76 rows=250 loops=1)\n                -> Filter: (s.k is not null)  (cost=50.8 rows=167) (actual time=0.114..0.496 rows=484 loops=1)\n                    -> Filter: (s.v > 0)  (cost=50.8 rows=167) (actual time=0.113..0.403 rows=485 loops=1)\n                        -> Table scan on s  (cost=50.8 rows=501) (actual time=0.109..0.28 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "R04",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 482.88,
+        "control_ms": 32.99,
+        "explain_trace_ms": 113.06,
+        "oracle_ms": 35.3,
+        "work_settle_ms": 301.52
+      },
+      "topology": "cte",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R07-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        }
+      },
+      "ea_off_text": "-> Nested loop left join  (cost=811 rows=0) (actual time=1.52..3.24 rows=600 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.159..0.395 rows=600 loops=1)\n    -> Index lookup on c using <auto_key0> (k = t.k)  (cost=0.25..1.25 rows=5) (actual time=0.00384..0.00423 rows=0.832 loops=600)\n        -> Materialize CTE c  (cost=0..0 rows=0) (actual time=1.36..1.36 rows=250 loops=1)\n            -> Table scan on <temporary>  (actual time=0.927..1 rows=250 loops=1)\n                -> Aggregate using temporary table  (actual time=0.925..0.925 rows=250 loops=1)\n                    -> Filter: (s.flag = 1)  (cost=50.9 rows=50.1) (actual time=0.109..0.456 rows=494 loops=1)\n                        -> Table scan on s  (cost=50.9 rows=501) (actual time=0.106..0.331 rows=501 loops=1)\n",
+      "ea_on_text": "-> Nested loop left join  (cost=811 rows=0) (actual time=1.61..3.38 rows=600 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.153..0.394 rows=600 loops=1)\n    -> Index lookup on c using <auto_key0> (k = t.k)  (cost=0.25..1.25 rows=5) (actual time=0.00406..0.00446 rows=0.832 loops=600)\n        -> Materialize CTE c  (cost=0..0 rows=0) (actual time=1.45..1.45 rows=250 loops=1)\n            -> Table scan on <temporary>  (actual time=0.991..1.07 rows=250 loops=1)\n                -> Aggregate using temporary table  (actual time=0.989..0.989 rows=250 loops=1)\n                    -> Filter: (s.flag = 1)  (cost=50.9 rows=50.1) (actual time=0.134..0.482 rows=494 loops=1)\n                        -> Table scan on s  (cost=50.9 rows=501) (actual time=0.131..0.357 rows=501 loops=1)\n",
+      "reason_code": "BLOCKED",
+      "rule": "R07",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 305.31,
+        "control_ms": 33.08,
+        "explain_trace_ms": 34.58,
+        "oracle_ms": 49.7,
+        "work_settle_ms": 187.96
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R07-order1-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        }
+      },
+      "ea_off_text": "-> Sort: q.id  (cost=814..814 rows=0) (actual time=4.11..4.2 rows=600 loops=1)\n    -> Table scan on q  (cost=813..813 rows=0) (actual time=3.74..3.91 rows=600 loops=1)\n        -> Materialize  (cost=811..811 rows=0) (actual time=3.73..3.73 rows=600 loops=1)\n            -> Nested loop left join  (cost=811 rows=0) (actual time=1.57..3.49 rows=600 loops=1)\n                -> Table scan on t  (cost=60.8 rows=600) (actual time=0.15..0.396 rows=600 loops=1)\n                -> Index lookup on c using <auto_key0> (k = t.k)  (cost=0.25..1.25 rows=5) (actual time=0.00413..0.00459 rows=0.832 loops=600)\n                    -> Materialize CTE c  (cost=0..0 rows=0) (actual time=1.42..1.42 rows=250 loops=1)\n                        -> Table scan on <temporary>  (actual time=0.983..1.06 rows=250 loops=1)\n  ",
+      "ea_on_text": "-> Nested loop left join  (cost=811 rows=0) (actual time=1.56..3.5 rows=600 loops=1)\n    -> Index scan on t using PRIMARY  (cost=60.8 rows=600) (actual time=0.166..0.4 rows=600 loops=1)\n    -> Index lookup on c using <auto_key0> (k = t.k)  (cost=0.25..1.25 rows=5) (actual time=0.00419..0.00462 rows=0.832 loops=600)\n        -> Materialize CTE c  (cost=0..0 rows=0) (actual time=1.39..1.39 rows=250 loops=1)\n            -> Table scan on <temporary>  (actual time=0.957..1.03 rows=250 loops=1)\n                -> Aggregate using temporary table  (actual time=0.954..0.954 rows=250 loops=1)\n                    -> Filter: (s.flag = 1)  (cost=50.9 rows=50.1) (actual time=0.114..0.462 rows=494 loops=1)\n                        -> Table scan on s  (cost=50.9 rows=501) (actual time=0.11..0.347 rows=501 l",
+      "reason_code": "BLOCKED",
+      "rule": "R07",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 359.46,
+        "control_ms": 33.43,
+        "explain_trace_ms": 40.25,
+        "oracle_ms": 56.21,
+        "work_settle_ms": 229.57
+      },
+      "topology": "order1",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R07-derived_where-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        }
+      },
+      "ea_off_text": "-> Table scan on q  (cost=813..813 rows=0) (actual time=3.74..3.91 rows=600 loops=1)\n    -> Materialize  (cost=811..811 rows=0) (actual time=3.73..3.73 rows=600 loops=1)\n        -> Nested loop left join  (cost=811 rows=0) (actual time=1.6..3.5 rows=600 loops=1)\n            -> Table scan on t  (cost=60.8 rows=600) (actual time=0.148..0.402 rows=600 loops=1)\n            -> Index lookup on c using <auto_key0> (k = t.k)  (cost=0.25..1.25 rows=5) (actual time=0.00415..0.0046 rows=0.832 loops=600)\n                -> Materialize CTE c  (cost=0..0 rows=0) (actual time=1.44..1.44 rows=250 loops=1)\n                    -> Table scan on <temporary>  (actual time=0.998..1.07 rows=250 loops=1)\n                        -> Aggregate using temporary table  (actual time=0.996..0.996 rows=250 loops=1)\n       ",
+      "ea_on_text": "-> Nested loop left join  (cost=811 rows=0) (actual time=1.59..3.37 rows=600 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.15..0.404 rows=600 loops=1)\n    -> Index lookup on c using <auto_key0> (k = t.k)  (cost=0.25..1.25 rows=5) (actual time=0.00399..0.00439 rows=0.832 loops=600)\n        -> Materialize CTE c  (cost=0..0 rows=0) (actual time=1.43..1.43 rows=250 loops=1)\n            -> Table scan on <temporary>  (actual time=0.999..1.07 rows=250 loops=1)\n                -> Aggregate using temporary table  (actual time=0.997..0.997 rows=250 loops=1)\n                    -> Filter: (s.flag = 1)  (cost=50.9 rows=50.1) (actual time=0.113..0.449 rows=494 loops=1)\n                        -> Table scan on s  (cost=50.9 rows=501) (actual time=0.11..0.335 rows=501 loops=1)\n",
+      "reason_code": "BLOCKED",
+      "rule": "R07",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 349.23,
+        "control_ms": 35.06,
+        "explain_trace_ms": 35.82,
+        "oracle_ms": 57.03,
+        "work_settle_ms": 221.32
+      },
+      "topology": "derived_where",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R07-cte-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        }
+      },
+      "ea_off_text": "-> Table scan on q  (cost=813..813 rows=0) (actual time=3.77..3.94 rows=600 loops=1)\n    -> Materialize CTE q  (cost=811..811 rows=0) (actual time=3.77..3.77 rows=600 loops=1)\n        -> Nested loop left join  (cost=811 rows=0) (actual time=1.64..3.53 rows=600 loops=1)\n            -> Table scan on t  (cost=60.8 rows=600) (actual time=0.166..0.42 rows=600 loops=1)\n            -> Index lookup on c using <auto_key0> (k = t.k)  (cost=0.25..1.25 rows=5) (actual time=0.0042..0.00465 rows=0.832 loops=600)\n                -> Materialize CTE c  (cost=0..0 rows=0) (actual time=1.46..1.46 rows=250 loops=1)\n                    -> Table scan on <temporary>  (actual time=1..1.09 rows=250 loops=1)\n                        -> Aggregate using temporary table  (actual time=1..1 rows=250 loops=1)\n            ",
+      "ea_on_text": "-> Nested loop left join  (cost=811 rows=0) (actual time=1.59..3.41 rows=600 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.151..0.397 rows=600 loops=1)\n    -> Index lookup on c using <auto_key0> (k = t.k)  (cost=0.25..1.25 rows=5) (actual time=0.00403..0.00444 rows=0.832 loops=600)\n        -> Materialize CTE c  (cost=0..0 rows=0) (actual time=1.43..1.43 rows=250 loops=1)\n            -> Table scan on <temporary>  (actual time=1..1.08 rows=250 loops=1)\n                -> Aggregate using temporary table  (actual time=0.998..0.998 rows=250 loops=1)\n                    -> Filter: (s.flag = 1)  (cost=50.9 rows=50.1) (actual time=0.112..0.452 rows=494 loops=1)\n                        -> Table scan on s  (cost=50.9 rows=501) (actual time=0.109..0.335 rows=501 loops=1)\n",
+      "reason_code": "BLOCKED",
+      "rule": "R07",
+      "session_leak_free": true,
+      "tags": [
+        "canonical",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 367.2,
+        "control_ms": 36.16,
+        "explain_trace_ms": 39.84,
+        "oracle_ms": 57.56,
+        "work_settle_ms": 233.63
+      },
+      "topology": "cte",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-S02-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_scalar_subquery"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "derived_agg_join"
+        }
+      },
+      "ea_off_text": "-> Table scan on t  (cost=60.8 rows=600) (actual time=0.146..0.23 rows=600 loops=1)\n-> Select #2 (subquery in projection; dependent)\n    -> Aggregate: max(s.v)  (cost=17.3 rows=1) (actual time=0.154..0.154 rows=1 loops=600)\n        -> Filter: (s.k = t.k)  (cost=5.76 rows=50.1) (actual time=0.0745..0.153 rows=1.66 loops=600)\n            -> Table scan on s  (cost=5.76 rows=501) (actual time=0.0447..0.117 rows=501 loops=600)\n",
+      "ea_on_text": "-> Nested loop left join  (cost=1564 rows=0) (actual time=1.17..2.73 rows=600 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.121..0.335 rows=600 loops=1)\n    -> Index lookup on derived_1_2 using <auto_key0> (k = t.k)  (cost=0.25..2.51 rows=10) (actual time=0.00315..0.0035 rows=0.832 loops=600)\n        -> Materialize  (cost=0..0 rows=0) (actual time=1.05..1.05 rows=251 loops=1)\n            -> Table scan on <temporary>  (actual time=0.666..0.731 rows=251 loops=1)\n                -> Aggregate using temporary table  (actual time=0.664..0.664 rows=251 loops=1)\n                    -> Table scan on s  (cost=50.9 rows=501) (actual time=0.115..0.279 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "S02",
+      "session_leak_free": true,
+      "tags": [
+        "supplement",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 598.93,
+        "control_ms": 33.64,
+        "explain_trace_ms": 143.34,
+        "oracle_ms": 48.43,
+        "work_settle_ms": 373.52
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-S02-order1-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_scalar_subquery"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "derived_agg_join"
+        }
+      },
+      "ea_off_text": "-> Sort: q.id  (cost=595..595 rows=600) (actual time=92..92 rows=600 loops=1)\n    -> Table scan on q  (cost=199..209 rows=600) (actual time=91.9..91.9 rows=600 loops=1)\n        -> Materialize  (cost=199..199 rows=600) (actual time=91.9..91.9 rows=600 loops=1)\n            -> Table scan on t  (cost=60.8 rows=600) (actual time=0.153..0.239 rows=600 loops=1)\n            -> Select #3 (subquery in projection; dependent)\n                -> Aggregate: max(s.v)  (cost=17.3 rows=1) (actual time=0.152..0.152 rows=1 loops=600)\n                    -> Filter: (s.k = t.k)  (cost=5.76 rows=50.1) (actual time=0.0736..0.151 rows=1.66 loops=600)\n                        -> Table scan on s  (cost=5.76 rows=501) (actual time=0.0435..0.116 rows=501 loops=600)\n",
+      "ea_on_text": "-> Nested loop left join  (cost=1564 rows=0) (actual time=0.965..2.47 rows=600 loops=1)\n    -> Index scan on t using PRIMARY  (cost=60.8 rows=600) (actual time=0.112..0.311 rows=600 loops=1)\n    -> Index lookup on derived_2_3 using <auto_key0> (k = t.k)  (cost=0.25..2.51 rows=10) (actual time=0.00288..0.00319 rows=0.832 loops=600)\n        -> Materialize  (cost=0..0 rows=0) (actual time=0.846..0.846 rows=251 loops=1)\n            -> Table scan on <temporary>  (actual time=0.518..0.573 rows=251 loops=1)\n                -> Aggregate using temporary table  (actual time=0.516..0.516 rows=251 loops=1)\n                    -> Table scan on s  (cost=50.9 rows=501) (actual time=0.12..0.253 rows=501 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "S02",
+      "session_leak_free": true,
+      "tags": [
+        "supplement",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 606.44,
+        "control_ms": 33.26,
+        "explain_trace_ms": 147.76,
+        "oracle_ms": 49.3,
+        "work_settle_ms": 376.12
+      },
+      "topology": "order1",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-S03-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "inlined_no_target_materialize"
+        }
+      },
+      "ea_off_text": "-> Table scan on dv  (cost=107..112 rows=200) (actual time=0.584..0.699 rows=398 loops=1)\n    -> Materialize  (cost=107..107 rows=200) (actual time=0.583..0.583 rows=398 loops=1)\n        -> Filter: (t.k > 100)  (cost=60.8 rows=200) (actual time=0.148..0.46 rows=398 loops=1)\n            -> Table scan on t  (cost=60.8 rows=600) (actual time=0.109..0.336 rows=600 loops=1)\n",
+      "ea_on_text": "-> Filter: (t.k > 100)  (cost=60.8 rows=200) (actual time=0.166..0.48 rows=398 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.11..0.327 rows=600 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "S03",
+      "session_leak_free": true,
+      "tags": [
+        "supplement",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 275.67,
+        "control_ms": 33.24,
+        "explain_trace_ms": 25.01,
+        "oracle_ms": 45.97,
+        "work_settle_ms": 171.44
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-S03-order1-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "inlined_no_target_materialize"
+        }
+      },
+      "ea_off_text": "-> Sort: q.k  (cost=281..281 rows=200) (actual time=1.11..1.16 rows=398 loops=1)\n    -> Table scan on q  (cost=158..163 rows=200) (actual time=0.813..0.942 rows=398 loops=1)\n        -> Materialize  (cost=158..158 rows=200) (actual time=0.812..0.812 rows=398 loops=1)\n            -> Table scan on dv  (cost=107..112 rows=200) (actual time=0.579..0.696 rows=398 loops=1)\n                -> Materialize  (cost=107..107 rows=200) (actual time=0.577..0.577 rows=398 loops=1)\n                    -> Filter: (t.k > 100)  (cost=60.8 rows=200) (actual time=0.151..0.465 rows=398 loops=1)\n                        -> Table scan on t  (cost=60.8 rows=600) (actual time=0.112..0.323 rows=600 loops=1)\n",
+      "ea_on_text": "-> Sort: k  (cost=60.8 rows=600) (actual time=0.675..0.73 rows=398 loops=1)\n    -> Filter: (t.k > 100)  (cost=60.8 rows=600) (actual time=0.17..0.511 rows=398 loops=1)\n        -> Table scan on t  (cost=60.8 rows=600) (actual time=0.128..0.367 rows=600 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "S03",
+      "session_leak_free": true,
+      "tags": [
+        "supplement",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 279.15,
+        "control_ms": 34.98,
+        "explain_trace_ms": 27.09,
+        "oracle_ms": 46.95,
+        "work_settle_ms": 170.14
+      },
+      "topology": "order1",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-S07-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "inlined_no_target_materialize"
+        }
+      },
+      "ea_off_text": "-> Nested loop inner join  (cost=37561 rows=360000) (actual time=1.31..3.82 rows=1197 loops=1)\n    -> Filter: (t.k is not null)  (cost=60.8 rows=600) (actual time=0.149..0.526 rows=599 loops=1)\n        -> Table scan on t  (cost=60.8 rows=600) (actual time=0.146..0.402 rows=600 loops=1)\n    -> Index lookup on c using <auto_key0> (k = t.k)  (cost=199..202 rows=10) (actual time=0.00382..0.00478 rows=2 loops=599)\n        -> Materialize CTE c  (cost=199..199 rows=600) (actual time=1.15..1.15 rows=600 loops=1)\n            -> Table scan on t  (cost=60.8 rows=600) (actual time=0.102..0.323 rows=600 loops=1)\n",
+      "ea_on_text": "-> Inner hash join (t.k = t.k)  (cost=36062 rows=36000) (actual time=0.702..1.24 rows=1197 loops=1)\n    -> Table scan on t  (cost=0.0113 rows=600) (actual time=0.111..0.281 rows=600 loops=1)\n    -> Hash\n        -> Table scan on t  (cost=60.8 rows=600) (actual time=0.147..0.32 rows=600 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "S07",
+      "session_leak_free": true,
+      "tags": [
+        "supplement",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 386.72,
+        "control_ms": 34.75,
+        "explain_trace_ms": 44.64,
+        "oracle_ms": 63.68,
+        "work_settle_ms": 243.64
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": "DIRECT_WITNESS",
+      "cell_id": "mysql974-S07-order1-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "target_materialized"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "inlined_no_target_materialize"
+        }
+      },
+      "ea_off_text": "-> Sort: q.id  (cost=463783..463783 rows=360000) (actual time=4.93..5.09 rows=1197 loops=1)\n    -> Table scan on q  (cost=120510..125013 rows=360000) (actual time=4.23..4.57 rows=1197 loops=1)\n        -> Materialize  (cost=120510..120510 rows=360000) (actual time=4.23..4.23 rows=1197 loops=1)\n            -> Nested loop inner join  (cost=37561 rows=360000) (actual time=1.45..3.9 rows=1197 loops=1)\n                -> Filter: (t.k is not null)  (cost=60.8 rows=600) (actual time=0.154..0.524 rows=599 loops=1)\n                    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.151..0.394 rows=600 loops=1)\n                -> Index lookup on c using <auto_key0> (k = t.k)  (cost=199..202 rows=10) (actual time=0.00394..0.00494 rows=2 loops=599)\n                    -> Materialize CTE c  (cos",
+      "ea_on_text": "-> Sort: q.id  (actual time=2.1..2.25 rows=1197 loops=1)\n    -> Stream results  (cost=36062 rows=36000) (actual time=0.727..1.68 rows=1197 loops=1)\n        -> Inner hash join (t.k = t.k)  (cost=36062 rows=36000) (actual time=0.724..1.3 rows=1197 loops=1)\n            -> Table scan on t  (cost=0.0113 rows=600) (actual time=0.138..0.342 rows=600 loops=1)\n            -> Hash\n                -> Table scan on t  (cost=60.8 rows=600) (actual time=0.151..0.329 rows=600 loops=1)\n",
+      "reason_code": "DIRECT_WITNESS",
+      "rule": "S07",
+      "session_leak_free": true,
+      "tags": [
+        "supplement",
+        "switchable"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 398.73,
+        "control_ms": 32.71,
+        "explain_trace_ms": 47.36,
+        "oracle_ms": 68.67,
+        "work_settle_ms": 249.99
+      },
+      "topology": "order1",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R04-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "preempted_derived_table"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "semijoin_materialized_subquery"
+        }
+      },
+      "ea_off_text": "-> Nested loop inner join  (cost=11636 rows=100190) (actual time=1.3..3.28 rows=499 loops=1)\n    -> Filter: (t.k is not null)  (cost=60.8 rows=600) (actual time=0.154..0.513 rows=599 loops=1)\n        -> Table scan on t  (cost=60.8 rows=600) (actual time=0.151..0.397 rows=600 loops=1)\n    -> Index lookup on derived_1_2 using <auto_key0> (Name_exp_2 = t.k)  (cost=133..135 rows=10.4) (actual time=0.00367..0.00408 rows=0.833 loops=599)\n        -> Materialize  (cost=132..132 rows=167) (actual time=1.13..1.13 rows=251 loops=1)\n            -> Table scan on <temporary>  (cost=89.4..93.9 rows=167) (actual time=0.664..0.743 rows=251 loops=1)\n                -> Temporary table with deduplication  (cost=89.3..89.3 rows=167) (actual time=0.662..0.662 rows=251 loops=1)\n                    -> Filter: (s.",
+      "ea_on_text": "-> Inner hash join (t.k = `<subquery2>`.k)  (cost=10114 rows=10019) (actual time=1.15..1.55 rows=499 loops=1)\n    -> Table scan on t  (cost=6.75 rows=600) (actual time=0.154..0.321 rows=600 loops=1)\n    -> Hash\n        -> Table scan on <subquery2>  (cost=89.4..93.9 rows=167) (actual time=0.797..0.871 rows=250 loops=1)\n            -> Materialize with deduplication  (cost=89.3..89.3 rows=167) (actual time=0.795..0.795 rows=250 loops=1)\n                -> Filter: (s.k is not null)  (cost=50.8 rows=167) (actual time=0.157..0.537 rows=484 loops=1)\n                    -> Filter: (s.v > 0)  (cost=50.8 rows=167) (actual time=0.156..0.443 rows=485 loops=1)\n                        -> Table scan on s  (cost=50.8 rows=501) (actual time=0.152..0.327 rows=501 loops=1)\n",
+      "reason_code": "PREEMPTED",
+      "rule": "R04",
+      "session_leak_free": true,
+      "tags": [
+        "fixture",
+        "preempted"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 276.83,
+        "control_ms": 35.75,
+        "explain_trace_ms": 29.09,
+        "oracle_ms": 40.42,
+        "work_settle_ms": 171.57
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "REFUTED"
+    },
+    {
+      "authority": "WORK_WITNESS",
+      "cell_id": "mysql974-R04-base-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_exists"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "semijoin_materialized_subquery"
+        }
+      },
+      "ea_off_text": "-> Filter: exists(select #2)  (cost=60.8 rows=600) (actual time=0.566..62.3 rows=499 loops=1)\n    -> Table scan on t  (cost=60.8 rows=600) (actual time=0.131..0.245 rows=600 loops=1)\n    -> Select #2 (subquery in condition; dependent)\n        -> Limit: 1 row(s)  (cost=35.8 rows=1) (actual time=0.103..0.103 rows=0.832 loops=600)\n            -> Filter: ((s.k = t.k) and (s.v > 0))  (cost=35.8 rows=16.7) (actual time=0.102..0.102 rows=0.832 loops=600)\n                -> Table scan on s  (cost=35.8 rows=501) (actual time=0.0571..0.0824 rows=195 loops=600)\n",
+      "ea_on_text": "-> Inner hash join (t.k = `<subquery2>`.k)  (cost=10114 rows=10019) (actual time=1.09..1.5 rows=499 loops=1)\n    -> Table scan on t  (cost=6.75 rows=600) (actual time=0.14..0.304 rows=600 loops=1)\n    -> Hash\n        -> Table scan on <subquery2>  (cost=89.4..93.9 rows=167) (actual time=0.75..0.826 rows=250 loops=1)\n            -> Materialize with deduplication  (cost=89.3..89.3 rows=167) (actual time=0.748..0.748 rows=250 loops=1)\n                -> Filter: (s.k is not null)  (cost=50.8 rows=167) (actual time=0.117..0.495 rows=484 loops=1)\n                    -> Filter: (s.v > 0)  (cost=50.8 rows=167) (actual time=0.116..0.4 rows=485 loops=1)\n                        -> Table scan on s  (cost=50.8 rows=501) (actual time=0.112..0.28 rows=501 loops=1)\n",
+      "reason_code": "WORK_WITNESS",
+      "rule": "R04",
+      "session_leak_free": true,
+      "tags": [
+        "fixture",
+        "work_only"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 434.07,
+        "control_ms": 36.49,
+        "explain_trace_ms": 90.09,
+        "oracle_ms": 37.06,
+        "work_settle_ms": 270.43
+      },
+      "topology": "base",
+      "variant": "calib_base",
+      "verdict": "CERTIFIED"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R04-base-tiny",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": true,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "correlated_exists"
+        },
+        "ea_on": {
+          "executed": true,
+          "mechanism": "semijoin_iterator"
+        }
+      },
+      "ea_off_text": "-> Filter: exists(select #2)  (cost=1.05 rows=8) (actual time=0.0406..0.0906 rows=3 loops=1)\n    -> Table scan on t  (cost=1.05 rows=8) (actual time=0.0118..0.0143 rows=8 loops=1)\n    -> Select #2 (subquery in condition; dependent)\n        -> Limit: 1 row(s)  (cost=0.817 rows=1) (actual time=0.00763..0.00767 rows=0.375 loops=8)\n            -> Filter: ((s.k = t.k) and (s.v > 0))  (cost=0.817 rows=1) (actual time=0.00727..0.00727 rows=0.375 loops=8)\n                -> Table scan on s  (cost=0.817 rows=7) (actual time=0.00407..0.00566 rows=5.75 loops=8)\n",
+      "ea_on_text": "-> Remove duplicate t rows using temporary table (weedout)  (cost=3.07 rows=2.33) (actual time=0.0569..0.0638 rows=3 loops=1)\n    -> Inner hash join (t.k = s.k)  (cost=3.07 rows=2.33) (actual time=0.0531..0.0583 rows=3 loops=1)\n        -> Table scan on t  (cost=0.35 rows=8) (actual time=0.00579..0.00836 rows=8 loops=1)\n        -> Hash\n            -> Filter: (s.v > 0)  (cost=0.95 rows=2.33) (actual time=0.0162..0.0212 rows=4 loops=1)\n                -> Table scan on s  (cost=0.95 rows=7) (actual time=0.0132..0.0171 rows=7 loops=1)\n",
+      "reason_code": "SUB_FLOOR",
+      "rule": "R04",
+      "session_leak_free": true,
+      "tags": [
+        "fixture",
+        "work_only",
+        "sub_floor"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 146.56,
+        "control_ms": 32.84,
+        "explain_trace_ms": 5.34,
+        "oracle_ms": 14.16,
+        "work_settle_ms": 94.23
+      },
+      "topology": "base",
+      "variant": "tiny",
+      "verdict": "ABSTAIN"
+    },
+    {
+      "authority": null,
+      "cell_id": "mysql974-R04-false_wrap-calib_base",
+      "cross_check": {
+        "agree": true,
+        "ea_differential_pass": false,
+        "ea_off": {
+          "executed": false,
+          "mechanism": "zero_rows_folded"
+        },
+        "ea_on": {
+          "executed": false,
+          "mechanism": "zero_rows_folded"
+        }
+      },
+      "ea_off_text": "-> Zero rows (Impossible WHERE)  (cost=0..0 rows=0) (actual time=490e-6..490e-6 rows=0 loops=1)\n",
+      "ea_on_text": "-> Zero rows (Impossible WHERE)  (cost=0..0 rows=0) (actual time=0.00106..0.00106 rows=0 loops=1)\n",
+      "reason_code": "DEGENERATE",
+      "rule": "R04",
+      "session_leak_free": true,
+      "tags": [
+        "fixture",
+        "degenerate"
+      ],
+      "timings_ms": {
+        "cert_total_ms": 407.72,
+        "control_ms": 34.68,
+        "explain_trace_ms": 9.49,
+        "oracle_ms": 16.47,
+        "work_settle_ms": 347.08
+      },
+      "topology": "false_wrap",
+      "variant": "calib_base",
+      "verdict": "ABSTAIN"
+    }
+  ],
+  "schema_version": "1.0",
+  "validation": {
+    "agreement_rate": 1.0,
+    "agreements": 30,
+    "cells": 30,
+    "contradiction_cells": [],
+    "contradictions": 0,
+    "method": "Independent EXPLAIN ANALYZE physical runtime-iterator cross-check"
+  },
+  "zero_llm": true
+}

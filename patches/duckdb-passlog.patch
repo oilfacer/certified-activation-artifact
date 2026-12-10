@@ -1,0 +1,220 @@
+diff --git a/src/include/duckdb/optimizer/optimizer.hpp b/src/include/duckdb/optimizer/optimizer.hpp
+index 5b0dea2..ab0919f 100644
+--- a/src/include/duckdb/optimizer/optimizer.hpp
++++ b/src/include/duckdb/optimizer/optimizer.hpp
+@@ -47,6 +47,9 @@ public:
+ 
+ private:
+ 	unique_ptr<LogicalOperator> plan;
++	// duckdb-passlog: pass-log state (see src/optimizer/optimizer.cpp)
++	idx_t passlog_seq = 0;
++	string passlog_stmt;
+ 
+ private:
+ 	unique_ptr<Expression> BindScalarFunction(const string &name, vector<unique_ptr<Expression>> children);
+diff --git a/src/optimizer/optimizer.cpp b/src/optimizer/optimizer.cpp
+index 1210285..f6a1872 100644
+--- a/src/optimizer/optimizer.cpp
++++ b/src/optimizer/optimizer.cpp
+@@ -44,8 +44,139 @@
+ #include "duckdb/planner/binder.hpp"
+ #include "duckdb/planner/planner.hpp"
+ 
++#include "duckdb/common/enum_util.hpp"
++
++#include <cstdint>
++#include <cstdlib>
++#include <fstream>
++#include <string>
++
+ namespace duckdb {
+ 
++namespace {
++
++// duckdb-passlog: per-pass ground-truth log for the instrumented DuckDB build.
++// Enabled only when DUCKDB_PASSLOG is set. One JSON object per optimizer pass.
++// `disabled` proves we log the real call site (Optimizer::OptimizerDisabled).
++//
++// Two independent comparisons of the *logical* plan before/after the pass:
++//   structure_changed  the plan structure moved. The plan text is hashed after
++//                      normalising away the renderer's `~N rows` cardinality
++//                      annotations, box-drawing characters and whitespace runs, so a
++//                      pass that only refreshes estimates does NOT count as firing.
++//                      The legacy `changed` field is an alias for this flag.
++//   annotation_changed the full plan text hash moved while the structure hash did not,
++//                      i.e. only annotations (estimated cardinalities) changed.
++// The two flags are mutually exclusive by construction.
++struct PassLog {
++	static const char *Path() {
++		return std::getenv("DUCKDB_PASSLOG");
++	}
++	static bool Enabled() {
++		return Path() != nullptr;
++	}
++	static std::ofstream &Out() {
++		static std::ofstream out(Path(), std::ios::app);
++		return out;
++	}
++	static uint64_t Fnv(const string &text) {
++		uint64_t h = 1469598103934665603ULL;
++		for (auto c : text) {
++			h ^= (uint64_t)(unsigned char)c;
++			h *= 1099511628211ULL;
++		}
++		return h;
++	}
++	// Drop `~N rows` cardinality annotations and box-drawing characters, then collapse
++	// every whitespace run to a single space. Two plans with the same operators,
++	// bindings and expressions but different estimates normalize to the same string.
++	static string NormalizeStructure(const string &text) {
++		string out;
++		out.reserve(text.size());
++		for (idx_t i = 0; i < text.size();) {
++			auto c = (unsigned char)text[i];
++			if (c == '~') {
++				// cardinality annotation: '~' <digits> ' ' 'row'/'rows'
++				idx_t j = i + 1;
++				while (j < text.size() && text[j] >= '0' && text[j] <= '9') {
++					j++;
++				}
++				idx_t digits_end = j;
++				while (j < text.size() && (text[j] == ' ' || text[j] == '\t')) {
++					j++;
++				}
++				if (digits_end > i + 1 && j > digits_end) {
++					if (j + 4 <= text.size() && text.compare(j, 4, "rows") == 0) {
++						i = j + 4;
++						continue;
++					}
++					if (j + 3 <= text.size() && text.compare(j, 3, "row") == 0) {
++						i = j + 3;
++						continue;
++					}
++				}
++			}
++			// box-drawing characters U+2500..U+257F and U+2580..U+259F (UTF-8 E2 94/96 ..)
++			if (c == 0xE2 && i + 2 < text.size()) {
++				auto c1 = (unsigned char)text[i + 1];
++				auto c2 = (unsigned char)text[i + 2];
++				if ((c1 == 0x94 && c2 >= 0x80 && c2 <= 0xBF) || (c1 == 0x96 && c2 >= 0x80 && c2 <= 0x9F)) {
++					out.push_back(' ');
++					i += 3;
++					continue;
++				}
++			}
++			out.push_back((char)c);
++			i++;
++		}
++		string norm;
++		norm.reserve(out.size());
++		bool pending_space = false;
++		for (auto ch : out) {
++			if (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r') {
++				pending_space = !norm.empty();
++				continue;
++			}
++			if (pending_space) {
++				norm.push_back(' ');
++				pending_space = false;
++			}
++			norm.push_back(ch);
++		}
++		return norm;
++	}
++	static void HashPlan(LogicalOperator &op, uint64_t &text_hash, uint64_t &structure_hash) {
++		auto text = op.ToString();
++		text_hash = Fnv(text);
++		structure_hash = Fnv(NormalizeStructure(text));
++	}
++	static idx_t Count(LogicalOperator &op) {
++		idx_t n = 1;
++		for (auto &child : op.children) {
++			n += Count(*child);
++		}
++		return n;
++	}
++	static void Record(idx_t seq, const string &stmt, OptimizerType type, bool disabled, bool changed,
++	                   bool structure_changed, bool annotation_changed, uint64_t before, uint64_t after,
++	                   uint64_t structure_before, uint64_t structure_after, idx_t nbefore, idx_t nafter) {
++		if (!Enabled()) {
++			return;
++		}
++		auto &out = Out();
++		out << "{\"seq\":" << seq << ",\"stmt\":\"" << stmt << "\",\"rule\":\"" << EnumUtil::ToString(type)
++		    << "\",\"disabled\":" << (disabled ? "true" : "false") << ",\"changed\":" << (changed ? "true" : "false")
++		    << ",\"structure_changed\":" << (structure_changed ? "true" : "false")
++		    << ",\"annotation_changed\":" << (annotation_changed ? "true" : "false") << ",\"plan_before\":\""
++		    << std::hex << before << "\",\"plan_after\":\"" << after << "\",\"structure_before\":\"" << structure_before
++		    << "\",\"structure_after\":\"" << structure_after << std::dec << "\",\"nops_before\":" << nbefore
++		    << ",\"nops_after\":" << nafter << "}\n";
++		out.flush();
++	}
++};
++
++} // namespace
++
+ Optimizer::Optimizer(Binder &binder, ClientContext &context) : context(context), binder(binder), rewriter(context) {
+ 	rewriter.rules.push_back(make_uniq<ConstantOrderNormalizationRule>(rewriter));
+ 	rewriter.rules.push_back(make_uniq<ConstantFoldingRule>(rewriter));
+@@ -96,8 +227,19 @@ void Optimizer::RunOptimizer(OptimizerType type, const std::function<void()> &ca
+ 		throw InterruptException();
+ 	}
+ 
+-	if (OptimizerDisabled(type)) {
+-		// optimizer is marked as disabled: skip
++	bool disabled = OptimizerDisabled(type);
++	uint64_t before = 0;
++	uint64_t structure_before = 0;
++	idx_t nbefore = 0;
++	if (PassLog::Enabled() && plan) {
++		PassLog::HashPlan(*plan, before, structure_before);
++		nbefore = PassLog::Count(*plan);
++	}
++
++	if (disabled) {
++		// optimizer is marked as disabled: skip, but record that the call site was reached
++		PassLog::Record(passlog_seq++, passlog_stmt, type, true, false, false, false, before, before, structure_before,
++		                structure_before, nbefore, nbefore);
+ 		return;
+ 	}
+ 	auto &profiler = QueryProfiler::Get(context);
+@@ -107,6 +249,24 @@ void Optimizer::RunOptimizer(OptimizerType type, const std::function<void()> &ca
+ 	if (plan) {
+ 		Verify(*plan);
+ 	}
++
++	uint64_t after = 0;
++	uint64_t structure_after = 0;
++	idx_t nafter = 0;
++	bool text_changed = false;
++	bool structure_changed = false;
++	bool annotation_changed = false;
++	if (PassLog::Enabled() && plan) {
++		PassLog::HashPlan(*plan, after, structure_after);
++		nafter = PassLog::Count(*plan);
++		text_changed = before != after;
++		structure_changed = structure_before != structure_after;
++		// mutually exclusive by construction: annotation-only means text moved, structure did not
++		annotation_changed = text_changed && !structure_changed;
++	}
++	// the legacy `changed` field stays readable as an alias for the structure flag
++	PassLog::Record(passlog_seq++, passlog_stmt, type, false, structure_changed, structure_changed, annotation_changed,
++	                before, after, structure_before, structure_after, nbefore, nafter);
+ }
+ 
+ void Optimizer::Verify(LogicalOperator &op) {
+@@ -327,6 +487,14 @@ unique_ptr<LogicalOperator> Optimizer::Optimize(unique_ptr<LogicalOperator> plan
+ 	Verify(*plan_p);
+ 
+ 	this->plan = std::move(plan_p);
++	if (PassLog::Enabled()) {
++		passlog_seq = 0;
++		uint64_t text_hash = 0;
++		uint64_t structure_hash = 0;
++		PassLog::HashPlan(*plan, text_hash, structure_hash);
++		// the statement id stays keyed on the full plan text hash
++		passlog_stmt = std::to_string(text_hash);
++	}
+ 
+ 	for (auto &pre_optimizer_extension : OptimizerExtension::Iterate(context)) {
+ 		RunOptimizer(OptimizerType::EXTENSION, [&]() {

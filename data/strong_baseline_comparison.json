@@ -1,0 +1,1652 @@
+{
+  "calibration_432": {
+    "abstain_cells": 36,
+    "cluster_cis": {
+      "bootstrap_reps": 10000,
+      "by_query_template": {
+        "certifypass_certified_rate": {
+          "ci95": [
+            0.3077,
+            0.5931
+          ],
+          "clusters": 32,
+          "metric": "certified/scorable",
+          "point": 0.4495
+        },
+        "mozi_bm2_recall": {
+          "ci95": [
+            0.3714,
+            0.8641
+          ],
+          "clusters": 32,
+          "metric": "tp/positives",
+          "point": 0.6067
+        },
+        "proxy_diff_fdr": {
+          "ci95": [
+            0.1364,
+            0.54
+          ],
+          "clusters": 32,
+          "metric": "fp/claims",
+          "point": 0.3432
+        },
+        "proxy_diff_precision": {
+          "ci95": [
+            0.45,
+            0.8667
+          ],
+          "clusters": 32,
+          "metric": "tp/claims",
+          "point": 0.6568
+        },
+        "proxy_shape_precision": {
+          "ci95": [
+            0.6556,
+            0.9433
+          ],
+          "clusters": 32,
+          "metric": "tp/claims",
+          "point": 0.8054
+        }
+      },
+      "by_rule_family": {
+        "certifypass_certified_rate": {
+          "ci95": [
+            0.2105,
+            0.7333
+          ],
+          "clusters": 10,
+          "metric": "certified/scorable",
+          "point": 0.4495
+        },
+        "mozi_bm2_recall": {
+          "ci95": [
+            0.1818,
+            1.0
+          ],
+          "clusters": 10,
+          "metric": "tp/positives",
+          "point": 0.6067
+        },
+        "proxy_diff_fdr": {
+          "ci95": [
+            0.0,
+            0.6716
+          ],
+          "clusters": 10,
+          "metric": "fp/claims",
+          "point": 0.3432
+        },
+        "proxy_diff_precision": {
+          "ci95": [
+            0.3284,
+            1.0
+          ],
+          "clusters": 10,
+          "metric": "tp/claims",
+          "point": 0.6568
+        },
+        "proxy_shape_precision": {
+          "ci95": [
+            0.5556,
+            1.0
+          ],
+          "clusters": 10,
+          "metric": "tp/claims",
+          "point": 0.8054
+        }
+      },
+      "seed": 202604
+    },
+    "diff_wrapper_sample_mix": {
+      "all_scorable": {
+        "claims": 271,
+        "excluded_na": 0,
+        "f1": 0.7929,
+        "fdr": 0.3432,
+        "fdr_wilson": [
+          0.2892,
+          0.4015
+        ],
+        "fn": 0,
+        "fp": 93,
+        "precision": 0.6568,
+        "precision_wilson": [
+          0.5985,
+          0.7108
+        ],
+        "recall": 1.0,
+        "recall_wilson": [
+          0.9789,
+          1.0
+        ],
+        "scored_cells": 396,
+        "tn": 125,
+        "tp": 178
+      },
+      "excluding_r03_r07_wrappers": {
+        "claims": 181,
+        "excluded_na": 0,
+        "f1": 0.9916,
+        "fdr": 0.0166,
+        "fdr_wilson": [
+          0.0057,
+          0.0476
+        ],
+        "fn": 0,
+        "fp": 3,
+        "precision": 0.9834,
+        "precision_wilson": [
+          0.9524,
+          0.9943
+        ],
+        "recall": 1.0,
+        "recall_wilson": [
+          0.9789,
+          1.0
+        ],
+        "scored_cells": 306,
+        "tn": 125,
+        "tp": 178
+      },
+      "r03_r07_wrapper_cells": 90,
+      "r03_r07_wrapper_fps": 90
+    },
+    "methods": {
+      "Full_3Pillar_CertifyPass": {
+        "claims": 178,
+        "excluded_na": 0,
+        "f1": 1.0,
+        "fdr": 0.0,
+        "fdr_wilson": [
+          0.0,
+          0.0211
+        ],
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "precision_wilson": [
+          0.9789,
+          1.0
+        ],
+        "recall": 1.0,
+        "recall_wilson": [
+          0.9789,
+          1.0
+        ],
+        "scored_cells": 396,
+        "tn": 218,
+        "tp": 178
+      },
+      "Mozi_BM2_AllScorable": {
+        "claims": 111,
+        "excluded_na": 0,
+        "f1": 0.7474,
+        "fdr": 0.027,
+        "fdr_wilson": [
+          0.0092,
+          0.0765
+        ],
+        "fn": 70,
+        "fp": 3,
+        "precision": 0.973,
+        "precision_wilson": [
+          0.9235,
+          0.9908
+        ],
+        "recall": 0.6067,
+        "recall_wilson": [
+          0.5335,
+          0.6755
+        ],
+        "scored_cells": 396,
+        "tn": 215,
+        "tp": 108
+      },
+      "Proxy_Diff": {
+        "claims": 271,
+        "excluded_na": 0,
+        "f1": 0.7929,
+        "fdr": 0.3432,
+        "fdr_wilson": [
+          0.2892,
+          0.4015
+        ],
+        "fn": 0,
+        "fp": 93,
+        "precision": 0.6568,
+        "precision_wilson": [
+          0.5985,
+          0.7108
+        ],
+        "recall": 1.0,
+        "recall_wilson": [
+          0.9789,
+          1.0
+        ],
+        "scored_cells": 396,
+        "tn": 125,
+        "tp": 178
+      },
+      "Proxy_Pos_AppOnly": {
+        "claims": 111,
+        "excluded_na": 210,
+        "f1": 0.9863,
+        "fdr": 0.027,
+        "fdr_wilson": [
+          0.0092,
+          0.0765
+        ],
+        "fn": 0,
+        "fp": 3,
+        "precision": 0.973,
+        "precision_wilson": [
+          0.9235,
+          0.9908
+        ],
+        "recall": 1.0,
+        "recall_wilson": [
+          0.9657,
+          1.0
+        ],
+        "scored_cells": 186,
+        "tn": 75,
+        "tp": 108
+      },
+      "Proxy_Shape": {
+        "claims": 221,
+        "excluded_na": 0,
+        "f1": 0.8922,
+        "fdr": 0.1946,
+        "fdr_wilson": [
+          0.1478,
+          0.2518
+        ],
+        "fn": 0,
+        "fp": 43,
+        "precision": 0.8054,
+        "precision_wilson": [
+          0.7482,
+          0.8522
+        ],
+        "recall": 1.0,
+        "recall_wilson": [
+          0.9789,
+          1.0
+        ],
+        "scored_cells": 396,
+        "tn": 175,
+        "tp": 178
+      },
+      "Reset_Scoped_Struct_NoPreempt": {
+        "claims": 178,
+        "excluded_na": 0,
+        "f1": 0.9831,
+        "fdr": 0.0169,
+        "fdr_wilson": [
+          0.0057,
+          0.0484
+        ],
+        "fn": 3,
+        "fp": 3,
+        "precision": 0.9831,
+        "precision_wilson": [
+          0.9516,
+          0.9943
+        ],
+        "recall": 0.9831,
+        "recall_wilson": [
+          0.9516,
+          0.9943
+        ],
+        "scored_cells": 396,
+        "tn": 215,
+        "tp": 175
+      },
+      "Reset_Scoped_Trace_NoPreempt_Pure": {
+        "claims": 168,
+        "excluded_na": 0,
+        "f1": 0.9538,
+        "fdr": 0.0179,
+        "fdr_wilson": [
+          0.0061,
+          0.0512
+        ],
+        "fn": 13,
+        "fp": 3,
+        "precision": 0.9821,
+        "precision_wilson": [
+          0.9488,
+          0.9939
+        ],
+        "recall": 0.927,
+        "recall_wilson": [
+          0.8791,
+          0.9568
+        ],
+        "scored_cells": 396,
+        "tn": 215,
+        "tp": 165
+      },
+      "Reset_Unscoped_Trace_Pure": {
+        "claims": 258,
+        "excluded_na": 0,
+        "f1": 0.7569,
+        "fdr": 0.3605,
+        "fdr_wilson": [
+          0.3043,
+          0.4207
+        ],
+        "fn": 13,
+        "fp": 93,
+        "precision": 0.6395,
+        "precision_wilson": [
+          0.5793,
+          0.6957
+        ],
+        "recall": 0.927,
+        "recall_wilson": [
+          0.8791,
+          0.9568
+        ],
+        "scored_cells": 396,
+        "tn": 125,
+        "tp": 165
+      },
+      "TraceFirst_NoWork": {
+        "claims": 175,
+        "excluded_na": 0,
+        "f1": 0.9915,
+        "fdr": 0.0,
+        "fdr_wilson": [
+          0.0,
+          0.0215
+        ],
+        "fn": 3,
+        "fp": 0,
+        "precision": 1.0,
+        "precision_wilson": [
+          0.9785,
+          1.0
+        ],
+        "recall": 0.9831,
+        "recall_wilson": [
+          0.9516,
+          0.9943
+        ],
+        "scored_cells": 396,
+        "tn": 218,
+        "tp": 175
+      },
+      "TraceFirst_WorkOnDemand": {
+        "claims": 178,
+        "excluded_na": 0,
+        "f1": 1.0,
+        "fdr": 0.0,
+        "fdr_wilson": [
+          0.0,
+          0.0211
+        ],
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "precision_wilson": [
+          0.9789,
+          1.0
+        ],
+        "recall": 1.0,
+        "recall_wilson": [
+          0.9789,
+          1.0
+        ],
+        "scored_cells": 396,
+        "tn": 218,
+        "tp": 178
+      }
+    },
+    "scorable_cells": 396,
+    "total_cells": 432
+  },
+  "live_trace_first_30": {
+    "cells": 30,
+    "engine": "mysql:9.7.4",
+    "records": [
+      {
+        "cell_id": "mysql974-R01-base-calib_base",
+        "full_ms": 233.18,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 22.52,
+        "reset_scoped_trace_ms": 72.14,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 117.18,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R01-order1-calib_base",
+        "full_ms": 234.33,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 23.08,
+        "reset_scoped_trace_ms": 72.33,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 90.09,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R01-derived_where-calib_base",
+        "full_ms": 245.64,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 22.34,
+        "reset_scoped_trace_ms": 70.75,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 98.17,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R01-cte-calib_base",
+        "full_ms": 220.2,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 23.44,
+        "reset_scoped_trace_ms": 69.06,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 91.52,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R02-base-calib_base",
+        "full_ms": 675.12,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 134.82,
+        "reset_scoped_trace_ms": 194.79,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 265.84,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R02-order1-calib_base",
+        "full_ms": 688.11,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 121.07,
+        "reset_scoped_trace_ms": 168.3,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 247.06,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R02-derived_where-calib_base",
+        "full_ms": 658.0,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 129.94,
+        "reset_scoped_trace_ms": 171.23,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 260.2,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R02-cte-calib_base",
+        "full_ms": 673.86,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 138.48,
+        "reset_scoped_trace_ms": 193.79,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 260.88,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R03-base-calib_base",
+        "full_ms": 165.89,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 15.63,
+        "reset_scoped_trace_ms": 26.62,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 55.0,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R03-order1-calib_base",
+        "full_ms": 154.58,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 21.07,
+        "reset_scoped_trace_ms": 33.15,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 55.96,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R03-derived_where-calib_base",
+        "full_ms": 167.81,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 20.26,
+        "reset_scoped_trace_ms": 28.08,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 53.43,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R03-cte-calib_base",
+        "full_ms": 169.43,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 20.13,
+        "reset_scoped_trace_ms": 35.29,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 48.74,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R04-base-calib_base",
+        "full_ms": 480.96,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 95.79,
+        "reset_scoped_trace_ms": 132.23,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 147.06,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R04-order1-calib_base",
+        "full_ms": 486.82,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 104.59,
+        "reset_scoped_trace_ms": 134.76,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 173.09,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R04-derived_where-calib_base",
+        "full_ms": 485.4,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 103.66,
+        "reset_scoped_trace_ms": 131.83,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 174.82,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R04-cte-calib_base",
+        "full_ms": 473.65,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 102.53,
+        "reset_scoped_trace_ms": 133.64,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 171.81,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R07-base-calib_base",
+        "full_ms": 376.58,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 38.43,
+        "reset_scoped_trace_ms": 51.5,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 108.12,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R07-order1-calib_base",
+        "full_ms": 381.72,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 40.66,
+        "reset_scoped_trace_ms": 61.05,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 106.06,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R07-derived_where-calib_base",
+        "full_ms": 375.4,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 37.69,
+        "reset_scoped_trace_ms": 52.25,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 105.54,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R07-cte-calib_base",
+        "full_ms": 382.51,
+        "full_verdict": "REFUTED/BLOCKED",
+        "mozi_bm2_ms": 39.28,
+        "reset_scoped_trace_ms": 53.08,
+        "tf_verdict": "REFUTED/BLOCKED",
+        "trace_first_ms": 109.03,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-S02-base-calib_base",
+        "full_ms": 582.74,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 133.24,
+        "reset_scoped_trace_ms": 163.62,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 212.44,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-S02-order1-calib_base",
+        "full_ms": 626.09,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 128.79,
+        "reset_scoped_trace_ms": 163.89,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 228.47,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-S03-base-calib_base",
+        "full_ms": 290.5,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 23.76,
+        "reset_scoped_trace_ms": 38.71,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 101.89,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-S03-order1-calib_base",
+        "full_ms": 299.11,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 32.61,
+        "reset_scoped_trace_ms": 51.43,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 97.21,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-S07-base-calib_base",
+        "full_ms": 387.27,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 33.28,
+        "reset_scoped_trace_ms": 49.42,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 87.91,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-S07-order1-calib_base",
+        "full_ms": 368.36,
+        "full_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "mozi_bm2_ms": 31.21,
+        "reset_scoped_trace_ms": 35.1,
+        "tf_verdict": "CERTIFIED/DIRECT_WITNESS",
+        "trace_first_ms": 112.34,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R04-base-calib_base",
+        "full_ms": 229.67,
+        "full_verdict": "REFUTED/PREEMPTED",
+        "mozi_bm2_ms": 80.88,
+        "reset_scoped_trace_ms": 43.71,
+        "tf_verdict": "REFUTED/PREEMPTED",
+        "trace_first_ms": 71.02,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      },
+      {
+        "cell_id": "mysql974-R04-base-calib_base",
+        "full_ms": 365.45,
+        "full_verdict": "CERTIFIED/WORK_WITNESS",
+        "mozi_bm2_ms": 97.77,
+        "reset_scoped_trace_ms": 111.67,
+        "tf_verdict": "CERTIFIED/WORK_WITNESS",
+        "trace_first_ms": 553.05,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": true
+      },
+      {
+        "cell_id": "mysql974-R04-base-tiny",
+        "full_ms": 150.47,
+        "full_verdict": "ABSTAIN/SUB_FLOOR",
+        "mozi_bm2_ms": 20.17,
+        "reset_scoped_trace_ms": 37.5,
+        "tf_verdict": "ABSTAIN/SUB_FLOOR",
+        "trace_first_ms": 175.84,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": true
+      },
+      {
+        "cell_id": "mysql974-R04-false_wrap-calib_base",
+        "full_ms": 396.83,
+        "full_verdict": "ABSTAIN/DEGENERATE",
+        "mozi_bm2_ms": 18.36,
+        "reset_scoped_trace_ms": 31.32,
+        "tf_verdict": "ABSTAIN/DEGENERATE",
+        "trace_first_ms": 46.95,
+        "verdict_match": true,
+        "work_invoked_by_trace_first": false
+      }
+    ],
+    "speedup_mean_trace_first_vs_full": 2.58,
+    "speedup_median_trace_first_vs_full": 3.46,
+    "timings": {
+      "Full_3Pillar_CertifyPass": {
+        "mean_ms": 380.86,
+        "median_ms": 375.99,
+        "n": 30,
+        "p95_ms": 675.12,
+        "throughput_mean_cells_s": 2.63,
+        "throughput_median_cells_s": 2.66
+      },
+      "Mozi_BM2_Unreset": {
+        "mean_ms": 61.85,
+        "median_ms": 38.06,
+        "n": 30,
+        "p95_ms": 134.82,
+        "throughput_mean_cells_s": 16.17,
+        "throughput_median_cells_s": 26.27
+      },
+      "Reset_Scoped_Trace_NoWork": {
+        "mean_ms": 87.07,
+        "median_ms": 65.06,
+        "n": 30,
+        "p95_ms": 193.79,
+        "throughput_mean_cells_s": 11.48,
+        "throughput_median_cells_s": 15.37
+      },
+      "TraceFirst_CertifyPass": {
+        "mean_ms": 147.56,
+        "median_ms": 108.58,
+        "n": 30,
+        "p95_ms": 265.84,
+        "throughput_mean_cells_s": 6.78,
+        "throughput_median_cells_s": 9.21
+      }
+    },
+    "trace_first_verdict_agreement": 30,
+    "trace_first_verdict_agreement_rate": 1.0,
+    "work_invoked_cells_trace_first": 2,
+    "work_invoked_pct_trace_first": 6.7
+  },
+  "mozi_2577": {
+    "mariadb": {
+      "cells": 1098,
+      "methods": {
+        "CertifyPass_Direct": {
+          "claims": 58,
+          "excluded_na": 0,
+          "f1": 1.0,
+          "fdr": 0.0,
+          "fdr_wilson": [
+            0.0,
+            0.0621
+          ],
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "precision_wilson": [
+            0.9379,
+            1.0
+          ],
+          "recall": 1.0,
+          "recall_wilson": [
+            0.9379,
+            1.0
+          ],
+          "scored_cells": 1098,
+          "tn": 1040,
+          "tp": 58
+        },
+        "FullSweep_PlanDiff": {
+          "claims": 57,
+          "excluded_na": 0,
+          "f1": 0.7826,
+          "fdr": 0.2105,
+          "fdr_wilson": [
+            0.1247,
+            0.3329
+          ],
+          "fn": 13,
+          "fp": 12,
+          "precision": 0.7895,
+          "precision_wilson": [
+            0.6671,
+            0.8753
+          ],
+          "recall": 0.7759,
+          "recall_wilson": [
+            0.6534,
+            0.8641
+          ],
+          "scored_cells": 1098,
+          "tn": 1028,
+          "tp": 45
+        },
+        "Mozi_BM1": {
+          "claims": 92,
+          "excluded_na": 0,
+          "f1": 0.6,
+          "fdr": 0.5109,
+          "fdr_wilson": [
+            0.4104,
+            0.6105
+          ],
+          "fn": 13,
+          "fp": 47,
+          "precision": 0.4891,
+          "precision_wilson": [
+            0.3895,
+            0.5896
+          ],
+          "recall": 0.7759,
+          "recall_wilson": [
+            0.6534,
+            0.8641
+          ],
+          "scored_cells": 1098,
+          "tn": 993,
+          "tp": 45
+        },
+        "Mozi_BM2": {
+          "claims": 45,
+          "excluded_na": 0,
+          "f1": 0.8738,
+          "fdr": 0.0,
+          "fdr_wilson": [
+            0.0,
+            0.0787
+          ],
+          "fn": 13,
+          "fp": 0,
+          "precision": 1.0,
+          "precision_wilson": [
+            0.9213,
+            1.0
+          ],
+          "recall": 0.7759,
+          "recall_wilson": [
+            0.6534,
+            0.8641
+          ],
+          "scored_cells": 1098,
+          "tn": 1040,
+          "tp": 45
+        }
+      },
+      "per_rewrite": {
+        "derived_merge": {
+          "bm1_fdr": 0.0,
+          "bm1_fp": 0,
+          "bm1_tp": 9,
+          "bm2_fn_missed_true": 0,
+          "bm2_fp": 0,
+          "bm2_recall": 1.0,
+          "bm2_tp": 9,
+          "cells": 183,
+          "true_activations": 9
+        },
+        "duplicateweedout": {
+          "bm1_fdr": null,
+          "bm1_fp": 0,
+          "bm1_tp": 0,
+          "bm2_fn_missed_true": 3,
+          "bm2_fp": 0,
+          "bm2_recall": 0.0,
+          "bm2_tp": 0,
+          "cells": 183,
+          "true_activations": 3
+        },
+        "firstmatch": {
+          "bm1_fdr": 0.0,
+          "bm1_fp": 0,
+          "bm1_tp": 8,
+          "bm2_fn_missed_true": 5,
+          "bm2_fp": 0,
+          "bm2_recall": 0.6154,
+          "bm2_tp": 8,
+          "cells": 183,
+          "true_activations": 13
+        },
+        "loosescan": {
+          "bm1_fdr": 0.0,
+          "bm1_fp": 0,
+          "bm1_tp": 5,
+          "bm2_fn_missed_true": 5,
+          "bm2_fp": 0,
+          "bm2_recall": 0.5,
+          "bm2_tp": 5,
+          "cells": 183,
+          "true_activations": 10
+        },
+        "materialization": {
+          "bm1_fdr": 0.0,
+          "bm1_fp": 0,
+          "bm1_tp": 5,
+          "bm2_fn_missed_true": 0,
+          "bm2_fp": 0,
+          "bm2_recall": 1.0,
+          "bm2_tp": 5,
+          "cells": 183,
+          "true_activations": 5
+        },
+        "semijoin": {
+          "bm1_fdr": 0.7231,
+          "bm1_fp": 47,
+          "bm1_tp": 18,
+          "bm2_fn_missed_true": 0,
+          "bm2_fp": 0,
+          "bm2_recall": 1.0,
+          "bm2_tp": 18,
+          "cells": 183,
+          "true_activations": 18
+        }
+      },
+      "true_activations": 58
+    },
+    "mysql": {
+      "cells": 1479,
+      "methods": {
+        "CertifyPass_Direct": {
+          "claims": 105,
+          "excluded_na": 0,
+          "f1": 1.0,
+          "fdr": 0.0,
+          "fdr_wilson": [
+            0.0,
+            0.0353
+          ],
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "precision_wilson": [
+            0.9647,
+            1.0
+          ],
+          "recall": 1.0,
+          "recall_wilson": [
+            0.9647,
+            1.0
+          ],
+          "scored_cells": 1479,
+          "tn": 1374,
+          "tp": 105
+        },
+        "FullSweep_PlanDiff": {
+          "claims": 108,
+          "excluded_na": 0,
+          "f1": 0.9859,
+          "fdr": 0.0278,
+          "fdr_wilson": [
+            0.0095,
+            0.0785
+          ],
+          "fn": 0,
+          "fp": 3,
+          "precision": 0.9722,
+          "precision_wilson": [
+            0.9215,
+            0.9905
+          ],
+          "recall": 1.0,
+          "recall_wilson": [
+            0.9647,
+            1.0
+          ],
+          "scored_cells": 1479,
+          "tn": 1371,
+          "tp": 105
+        },
+        "Mozi_BM1": {
+          "claims": 176,
+          "excluded_na": 0,
+          "f1": 0.4626,
+          "fdr": 0.6307,
+          "fdr_wilson": [
+            0.5573,
+            0.6985
+          ],
+          "fn": 40,
+          "fp": 111,
+          "precision": 0.3693,
+          "precision_wilson": [
+            0.3015,
+            0.4427
+          ],
+          "recall": 0.619,
+          "recall_wilson": [
+            0.5235,
+            0.7062
+          ],
+          "scored_cells": 1479,
+          "tn": 1263,
+          "tp": 65
+        },
+        "Mozi_BM2": {
+          "claims": 65,
+          "excluded_na": 0,
+          "f1": 0.7647,
+          "fdr": 0.0,
+          "fdr_wilson": [
+            0.0,
+            0.0558
+          ],
+          "fn": 40,
+          "fp": 0,
+          "precision": 1.0,
+          "precision_wilson": [
+            0.9442,
+            1.0
+          ],
+          "recall": 0.619,
+          "recall_wilson": [
+            0.5235,
+            0.7062
+          ],
+          "scored_cells": 1479,
+          "tn": 1374,
+          "tp": 65
+        }
+      },
+      "per_rewrite": {
+        "derived_condition_pushdown": {
+          "bm1_fdr": 0.5,
+          "bm1_fp": 15,
+          "bm1_tp": 15,
+          "bm2_fn_missed_true": 0,
+          "bm2_fp": 0,
+          "bm2_recall": 1.0,
+          "bm2_tp": 15,
+          "cells": 186,
+          "true_activations": 15
+        },
+        "derived_merge": {
+          "bm1_fdr": 0.25,
+          "bm1_fp": 3,
+          "bm1_tp": 9,
+          "bm2_fn_missed_true": 0,
+          "bm2_fp": 0,
+          "bm2_recall": 1.0,
+          "bm2_tp": 9,
+          "cells": 186,
+          "true_activations": 9
+        },
+        "duplicateweedout": {
+          "bm1_fdr": 0.0,
+          "bm1_fp": 0,
+          "bm1_tp": 2,
+          "bm2_fn_missed_true": 0,
+          "bm2_fp": 0,
+          "bm2_recall": 1.0,
+          "bm2_tp": 2,
+          "cells": 186,
+          "true_activations": 2
+        },
+        "firstmatch": {
+          "bm1_fdr": null,
+          "bm1_fp": 0,
+          "bm1_tp": 0,
+          "bm2_fn_missed_true": 1,
+          "bm2_fp": 0,
+          "bm2_recall": 0.0,
+          "bm2_tp": 0,
+          "cells": 186,
+          "true_activations": 1
+        },
+        "loosescan": {
+          "bm1_fdr": 0.0,
+          "bm1_fp": 0,
+          "bm1_tp": 9,
+          "bm2_fn_missed_true": 0,
+          "bm2_fp": 0,
+          "bm2_recall": 1.0,
+          "bm2_tp": 9,
+          "cells": 186,
+          "true_activations": 9
+        },
+        "materialization": {
+          "bm1_fdr": 0.0,
+          "bm1_fp": 0,
+          "bm1_tp": 9,
+          "bm2_fn_missed_true": 6,
+          "bm2_fp": 0,
+          "bm2_recall": 0.6,
+          "bm2_tp": 9,
+          "cells": 186,
+          "true_activations": 15
+        },
+        "semijoin": {
+          "bm1_fdr": 0.8158,
+          "bm1_fp": 93,
+          "bm1_tp": 21,
+          "bm2_fn_missed_true": 0,
+          "bm2_fp": 0,
+          "bm2_recall": 1.0,
+          "bm2_tp": 21,
+          "cells": 186,
+          "true_activations": 21
+        },
+        "subquery_to_derived": {
+          "bm1_fdr": null,
+          "bm1_fp": 0,
+          "bm1_tp": 0,
+          "bm2_fn_missed_true": 33,
+          "bm2_fp": 0,
+          "bm2_recall": 0.0,
+          "bm2_tp": 0,
+          "cells": 177,
+          "true_activations": 33
+        }
+      },
+      "true_activations": 105
+    },
+    "pooled": {
+      "CertifyPass_Direct": {
+        "claims": 163,
+        "excluded_na": 0,
+        "f1": 1.0,
+        "fdr": 0.0,
+        "fdr_wilson": [
+          0.0,
+          0.023
+        ],
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "precision_wilson": [
+          0.977,
+          1.0
+        ],
+        "recall": 1.0,
+        "recall_wilson": [
+          0.977,
+          1.0
+        ],
+        "scored_cells": 2577,
+        "tn": 2414,
+        "tp": 163
+      },
+      "FullSweep_PlanDiff": {
+        "claims": 165,
+        "excluded_na": 0,
+        "f1": 0.9146,
+        "fdr": 0.0909,
+        "fdr_wilson": [
+          0.0559,
+          0.1446
+        ],
+        "fn": 13,
+        "fp": 15,
+        "precision": 0.9091,
+        "precision_wilson": [
+          0.8554,
+          0.9441
+        ],
+        "recall": 0.9202,
+        "recall_wilson": [
+          0.8683,
+          0.9528
+        ],
+        "scored_cells": 2577,
+        "tn": 2399,
+        "tp": 150
+      },
+      "Mozi_BM1": {
+        "claims": 268,
+        "excluded_na": 0,
+        "f1": 0.5104,
+        "fdr": 0.5896,
+        "fdr_wilson": [
+          0.5298,
+          0.6468
+        ],
+        "fn": 53,
+        "fp": 158,
+        "precision": 0.4104,
+        "precision_wilson": [
+          0.3532,
+          0.4702
+        ],
+        "recall": 0.6748,
+        "recall_wilson": [
+          0.5996,
+          0.742
+        ],
+        "scored_cells": 2577,
+        "tn": 2256,
+        "tp": 110
+      },
+      "Mozi_BM2": {
+        "claims": 110,
+        "excluded_na": 0,
+        "f1": 0.8059,
+        "fdr": 0.0,
+        "fdr_wilson": [
+          0.0,
+          0.0337
+        ],
+        "fn": 53,
+        "fp": 0,
+        "precision": 1.0,
+        "precision_wilson": [
+          0.9663,
+          1.0
+        ],
+        "recall": 0.6748,
+        "recall_wilson": [
+          0.5996,
+          0.742
+        ],
+        "scored_cells": 2577,
+        "tn": 2414,
+        "tp": 110
+      }
+    },
+    "total_cells": 2577,
+    "total_true_activations": 163
+  },
+  "runtime_seconds": 32.78,
+  "schema_version": 1,
+  "unblocking_and_provenance": {
+    "role_b1_provenance": [
+      {
+        "assertion_preserved": "original oracle mode retained (rows_equal)",
+        "auto_step": "dual-arm execution + oracle check on isolated configuration",
+        "bug_id": "Bug#32424884",
+        "buggy": "8.0.23",
+        "default_detected": false,
+        "engine": "mysql",
+        "fixed": "8.0.26",
+        "fixed_fp": false,
+        "manual_step": "manual root-cause isolation of competing guard/schema condition: compound switch: BKA=on alone and mrr_cost_based=off alone are inert; the pair exposes the dropped pushed non-equality condition",
+        "operator_class": "DePreempt",
+        "recovered_detected": true,
+        "stop_criterion": "single isolated preemption/guard reproducer verified against oracle & fixed build"
+      },
+      {
+        "assertion_preserved": "original oracle mode retained (rows_equal)",
+        "auto_step": "dual-arm execution + oracle check on isolated configuration",
+        "bug_id": "Bug#36448705",
+        "buggy": "9.7.1",
+        "default_detected": false,
+        "engine": "mysql",
+        "fixed": "9.7.4",
+        "fixed_fp": false,
+        "manual_step": "manual root-cause isolation of competing guard/schema condition: UNIQUE KEY pre-filter keeps the correct path; dropping the uniqueness (ALTER ... DROP KEY/ADD KEY) exposes the lost post-filter",
+        "operator_class": "SchemaDePreempt",
+        "recovered_detected": true,
+        "stop_criterion": "single isolated preemption/guard reproducer verified against oracle & fixed build"
+      },
+      {
+        "assertion_preserved": "original oracle mode retained (rows_equal)",
+        "auto_step": "dual-arm execution + oracle check on isolated configuration",
+        "bug_id": "Bug#33767814",
+        "buggy": "9.1.0",
+        "default_detected": false,
+        "engine": "mysql",
+        "fixed": "9.2.0",
+        "fixed_fp": false,
+        "manual_step": "manual root-cause isolation of competing guard/schema condition: schema guard: DESC primary key makes cmp_ref order-sensitive; the cost guard avoids index_merge, the upstream INDEX_MERGE hint forces the buggy plan",
+        "operator_class": "GuardEnrich",
+        "recovered_detected": true,
+        "stop_criterion": "single isolated preemption/guard reproducer verified against oracle & fixed build"
+      },
+      {
+        "assertion_preserved": "original oracle mode retained (rows_equal)",
+        "auto_step": "dual-arm execution + oracle check on isolated configuration",
+        "bug_id": "Bug#37161583",
+        "buggy": "9.1.0",
+        "default_detected": false,
+        "engine": "mysql",
+        "fixed": "9.2.0",
+        "fixed_fp": false,
+        "manual_step": "manual root-cause isolation of competing guard/schema condition: hash antijoin disk-spill guard: default join_buffer_size=262144 keeps the hash table in memory; shrinking join_buffer_size=128 spills probe chunks to disk where NULL probe keys were erroneously skipped",
+        "operator_class": "GuardEnrich",
+        "recovered_detected": true,
+        "stop_criterion": "single isolated preemption/guard reproducer verified against oracle & fixed build"
+      },
+      {
+        "assertion_preserved": "original oracle mode retained (rows_equal)",
+        "auto_step": "dual-arm execution + oracle check on isolated configuration",
+        "bug_id": "Bug#37308710",
+        "buggy": "9.7.1",
+        "default_detected": false,
+        "engine": "mysql",
+        "fixed": "9.7.4",
+        "fixed_fp": false,
+        "manual_step": "manual root-cause isolation of competing guard/schema condition: compound temp-table guard: default TempTable and each single setting (internal_tmp_mem_storage_engine='memory' alone or tmp_table_size=1024 alone) return 1; combining both triggers MEMORY->InnoDB overflow and CONST scan loss (0)",
+        "operator_class": "DePreempt",
+        "recovered_detected": true,
+        "stop_criterion": "single isolated preemption/guard reproducer verified against oracle & fixed build"
+      },
+      {
+        "assertion_preserved": "relaxed/aggregate oracle (row_count)",
+        "auto_step": "dual-arm execution + oracle check on isolated configuration",
+        "bug_id": "Bug#34554755",
+        "buggy": "8.0.31",
+        "default_detected": false,
+        "engine": "mysql",
+        "fixed": "8.0.32",
+        "fixed_fp": false,
+        "manual_step": "manual root-cause isolation of competing guard/schema condition: filesort distinct guard: default / SQL_SMALL_RESULT uses temporary-table deduplication (6 distinct FLOAT rows); SQL_BIG_RESULT forces filesort Group->Sort that retains 10 duplicate rows on 8.0.31 (6 on 8.0.32)",
+        "operator_class": "GuardEnrich",
+        "recovered_detected": true,
+        "stop_criterion": "single isolated preemption/guard reproducer verified against oracle & fixed build"
+      }
+    ],
+    "role_b2_provenance": [
+      {
+        "assertion_preserved": "original SQL, data, and test assertion preserved",
+        "auto_step": "CertifyPass diagnosis (the active target pass itself keeps the buggy fallback unreachable) -> DePreempt (derived_merge=off)",
+        "blocker_family": "active_pass_preemption",
+        "bug_id": "Bug#32113029",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (active_pass_preemption: default active derived_merge=on keeps the merged plan; the LATERAL bug lives in the derived_merge=off fallback)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      },
+      {
+        "assertion_preserved": "original SQL, data, and test assertion preserved",
+        "auto_step": "CertifyPass diagnosis (the active target pass itself keeps the buggy fallback unreachable) -> DePreempt (semijoin=off)",
+        "blocker_family": "active_pass_preemption",
+        "bug_id": "Bug#36918913",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (active_pass_preemption: default active semijoin=on keeps the correct semijoin plan; the bug lives in semijoin=off)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      },
+      {
+        "assertion_preserved": "original SQL, data, and test assertion preserved",
+        "auto_step": "CertifyPass diagnosis (Control-pillar failure: inherited session switch disables target pass derived_merge=off) -> DePreempt (firstmatch=off)",
+        "blocker_family": "inherited_session_contamination",
+        "bug_id": "Bug#33971286",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (inherited_session_contamination: Control-pillar failure: inherited session switch derived_merge=off,firstmatch=off directly disables the target derived_merge pass; restoring derived_merge while keeping firstmatch=off recovers the merge bug)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      },
+      {
+        "assertion_preserved": "outer CTE wrapper unwrapped; inner query assertion preserved",
+        "auto_step": "CertifyPass diagnosis (outer CTE wrapper hijacks the derived-table plan) -> Unwrap",
+        "blocker_family": "outer_cte_wrapper",
+        "bug_id": "Bug#34060289",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (outer_cte_wrapper: outer CTE wrapper materializes the view result and restores the missing row; unwrap recovers the bug)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      },
+      {
+        "assertion_preserved": "original SQL, data, and test assertion preserved",
+        "auto_step": "CertifyPass diagnosis (Control-pillar failure: inherited session switch disables target pass derived_merge=off) -> DePreempt",
+        "blocker_family": "inherited_session_contamination",
+        "bug_id": "Bug#38191248",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (inherited_session_contamination: Control-pillar failure: inherited session switch derived_merge=off directly disables the target pass; restoring default recovers the DATE NULL bug)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      },
+      {
+        "assertion_preserved": "SQL & assertion preserved; SubstrateScale scaled tiny->full DB instance",
+        "auto_step": "CertifyPass diagnosis (substrate below the pass-reach threshold) -> SubstrateScale",
+        "blocker_family": "tiny_substrate",
+        "bug_id": "Bug#33952115",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (tiny_substrate: two-row substrate never reaches the NOT IN/materialization path; scaling rows recovers the bug)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      },
+      {
+        "assertion_preserved": "SQL & assertion preserved; SubstrateScale scaled tiny->full DB instance",
+        "auto_step": "CertifyPass diagnosis (substrate below the pass-reach threshold) -> SubstrateScale (index_merge_union=off)",
+        "blocker_family": "tiny_substrate",
+        "bug_id": "Bug#36584358",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (tiny_substrate: one-row substrate makes the optimizer avoid the disjunctive index-merge path; scaling rows recovers it)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      },
+      {
+        "assertion_preserved": "original SQL, data, and test assertion preserved",
+        "auto_step": "CertifyPass diagnosis (cross-switch preemption: derived_condition_pushdown is enabled but preempted by competing materialization) -> DePreempt",
+        "blocker_family": "cross_switch_preemption",
+        "bug_id": "Bug#35634714",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (cross_switch_preemption: cross-switch preemption: derived_merge=off materializes the derived table and prevents derived_condition_pushdown; restoring default recovers the NULL row)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      },
+      {
+        "assertion_preserved": "original SQL, data, and test assertion preserved",
+        "auto_step": "CertifyPass diagnosis (Control-pillar failure: inherited session switch disables target pass derived_condition_pushdown=off) -> DePreempt",
+        "blocker_family": "inherited_session_contamination",
+        "bug_id": "Bug#35211828",
+        "fixed_fp": false,
+        "manual_step": "controlled blocker injection into upstream switch-bug reproducer (inherited_session_contamination: Control-pillar failure: inherited session switch derived_condition_pushdown=off directly disables the target pass; restoring default drops the group rows)",
+        "recovered": true,
+        "stop_criterion": "certified pass activation + oracle mismatch within bounded attempts (stopped=1/6)"
+      }
+    ],
+    "unblocking_3tier": {
+      "No-AST": {
+        "certified_rate": 0.0938,
+        "certified_total": 6,
+        "db_scaled_pids": [
+          "my_degenerate",
+          "my_subfloor",
+          "mdb_degenerate",
+          "mdb_subfloor"
+        ],
+        "exact_fixture_pids": [
+          "my_r04_s2d_preempt",
+          "my_mat_preempt"
+        ],
+        "exact_fixture_preserved": 2,
+        "exact_fixture_rate": 0.0312,
+        "hard_negative": 58,
+        "query_relaxed": 0,
+        "query_relaxed_rate": 0.0,
+        "semantics_preserved_rate": 0.0938,
+        "semantics_preserved_total": 6,
+        "sql_preserved_db_scaled": 4,
+        "sql_preserved_db_scaled_rate": 0.0625,
+        "total": 64
+      },
+      "No-DePreempt": {
+        "certified_rate": 0.8438,
+        "certified_total": 54,
+        "db_scaled_pids": [
+          "my_degenerate",
+          "my_subfloor",
+          "mdb_degenerate",
+          "mdb_subfloor"
+        ],
+        "exact_fixture_pids": [
+          "my_derived_distinct",
+          "my_derived_group",
+          "my_icp",
+          "mdb_derived_distinct",
+          "mdb_derived_group",
+          "mdb_icp",
+          "dd_cte_mat",
+          "dd_cte_nested"
+        ],
+        "exact_fixture_preserved": 8,
+        "exact_fixture_rate": 0.125,
+        "hard_negative": 10,
+        "query_relaxed": 42,
+        "query_relaxed_rate": 0.6562,
+        "semantics_preserved_rate": 0.1875,
+        "semantics_preserved_total": 12,
+        "sql_preserved_db_scaled": 4,
+        "sql_preserved_db_scaled_rate": 0.0625,
+        "total": 64
+      },
+      "No-Substrate": {
+        "certified_rate": 0.7969,
+        "certified_total": 51,
+        "db_scaled_pids": [],
+        "exact_fixture_pids": [
+          "my_derived_distinct",
+          "my_derived_group",
+          "my_r04_s2d_preempt",
+          "my_mat_preempt",
+          "my_icp",
+          "mdb_derived_distinct",
+          "mdb_derived_group",
+          "mdb_icp",
+          "dd_cte_mat",
+          "dd_cte_nested"
+        ],
+        "exact_fixture_preserved": 10,
+        "exact_fixture_rate": 0.1562,
+        "hard_negative": 13,
+        "query_relaxed": 41,
+        "query_relaxed_rate": 0.6406,
+        "semantics_preserved_rate": 0.1562,
+        "semantics_preserved_total": 10,
+        "sql_preserved_db_scaled": 0,
+        "sql_preserved_db_scaled_rate": 0.0,
+        "total": 64
+      },
+      "OuterWrap": {
+        "certified_rate": 0.0312,
+        "certified_total": 2,
+        "db_scaled_pids": [],
+        "exact_fixture_pids": [],
+        "exact_fixture_preserved": 0,
+        "exact_fixture_rate": 0.0,
+        "hard_negative": 62,
+        "query_relaxed": 2,
+        "query_relaxed_rate": 0.0312,
+        "semantics_preserved_rate": 0.0,
+        "semantics_preserved_total": 0,
+        "sql_preserved_db_scaled": 0,
+        "sql_preserved_db_scaled_rate": 0.0,
+        "total": 64
+      },
+      "Unguided-Ops": {
+        "certified_rate": 0.875,
+        "certified_total": 56,
+        "db_scaled_pids": [
+          "my_derived_distinct",
+          "my_derived_group",
+          "my_icp",
+          "my_degenerate",
+          "my_subfloor",
+          "mdb_derived_group",
+          "mdb_degenerate",
+          "mdb_subfloor",
+          "dd_cte_mat",
+          "dd_cte_nested"
+        ],
+        "exact_fixture_pids": [
+          "my_r04_s2d_preempt",
+          "my_mat_preempt",
+          "mdb_derived_distinct",
+          "mdb_icp"
+        ],
+        "exact_fixture_preserved": 4,
+        "exact_fixture_rate": 0.0625,
+        "hard_negative": 8,
+        "query_relaxed": 42,
+        "query_relaxed_rate": 0.6562,
+        "semantics_preserved_rate": 0.2188,
+        "semantics_preserved_total": 14,
+        "sql_preserved_db_scaled": 10,
+        "sql_preserved_db_scaled_rate": 0.1562,
+        "total": 64
+      },
+      "WitnessRepair": {
+        "certified_rate": 0.875,
+        "certified_total": 56,
+        "db_scaled_pids": [
+          "my_degenerate",
+          "my_subfloor",
+          "mdb_degenerate",
+          "mdb_subfloor"
+        ],
+        "exact_fixture_pids": [
+          "my_derived_distinct",
+          "my_derived_group",
+          "my_r04_s2d_preempt",
+          "my_mat_preempt",
+          "my_icp",
+          "mdb_derived_distinct",
+          "mdb_derived_group",
+          "mdb_icp",
+          "dd_cte_mat",
+          "dd_cte_nested"
+        ],
+        "exact_fixture_preserved": 10,
+        "exact_fixture_rate": 0.1562,
+        "hard_negative": 8,
+        "query_relaxed": 42,
+        "query_relaxed_rate": 0.6562,
+        "semantics_preserved_rate": 0.2188,
+        "semantics_preserved_total": 14,
+        "sql_preserved_db_scaled": 4,
+        "sql_preserved_db_scaled_rate": 0.0625,
+        "total": 64
+      }
+    }
+  },
+  "zero_eq_zero_ledger": {
+    "calibration_432": {
+      "abstain_0eq0_count": 3,
+      "abstain_0eq0_pct": 0.69,
+      "cells": [
+        "mysql974-R04-false_wrap-calib_base",
+        "mysql8410-R04-false_wrap-calib_base",
+        "mariadb1233-R04-false_wrap-calib_base"
+      ],
+      "total_cells": 432
+    },
+    "heldout_gcov_26": {
+      "abstain_0eq0_cells": [
+        "ho_degen_0eq0_dm",
+        "ho_degen_0eq0_sj",
+        "ho_degen_0eq0_s2d"
+      ],
+      "abstain_0eq0_count": 3,
+      "cells": 26,
+      "sentinel_recovered_cells": [
+        "ho_sentinel_nonempty_sj"
+      ]
+    },
+    "role_a_release_matrix_16": {
+      "abstain_0eq0_buggy_count": 1,
+      "abstain_0eq0_buggy_ids": [
+        "Bug#36332697"
+      ],
+      "abstain_0eq0_fixed_count": 2,
+      "abstain_0eq0_fixed_ids": [
+        "Bug#36448705",
+        "Bug#37804715"
+      ],
+      "abstain_0eq0_total": 3,
+      "fixed_build_false_abstains_of_legit_empty": 2,
+      "note": "In differential ON/OFF mode, Bug#36448705 and Bug#37804715 return identical non-empty wrong results on both arms in the buggy release (CERTIFIED as pass execution, not release safety) and empty results (0 rows) on both arms in the fixed release (ABSTAIN 0=0 under the strict gate). Bug#36332697 returns empty on the buggy build and non-empty CERTIFIED on the fixed build.",
+      "single_release_both_arms_wrong_buggy_ids": [
+        "Bug#36448705",
+        "Bug#37804715"
+      ],
+      "total_release_cells": 16
+    }
+  },
+  "zero_llm": true
+}

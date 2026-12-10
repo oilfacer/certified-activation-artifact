@@ -1,0 +1,2265 @@
+{
+ "36448705": {
+  "commit": "f60d845928fad21af136a445329448af7ce5c3c4",
+  "title": "Wrong results for ref access with decimal-to-int truncation",
+  "test": "mysql-test/t/hypergraph_bugs.test",
+  "buggy": [
+   "8.4.10",
+   "8.4.13",
+   "9.0.0",
+   "9.1.0",
+   "9.2.0",
+   "9.3.0",
+   "9.4.0",
+   "9.5.0",
+   "9.6.0",
+   "9.7.0",
+   "9.7.1",
+   "26.7.0",
+   "26.10.0"
+  ],
+  "fixed": [
+   "9.7.4"
+  ],
+  "target": "hypergraph_optimizer",
+  "blocker": "(none: UNIQUE KEY schema preemption)",
+  "mode": [
+   "switch_inert",
+   "schema_depreemption"
+  ],
+  "setup": "CREATE TABLE t0 (c2 SMALLINT UNSIGNED NOT NULL, UNIQUE KEY i0 (c2)); INSERT INTO t0 VALUES (0),(1); ALTER TABLE t0 DROP KEY i0, ADD KEY i0 (c2);",
+  "query": "SELECT t0.c2 FROM t0 WHERE t0.c2 = IFNULL(0.335691025520639, 0.6008055594894641);",
+  "expected": [],
+  "plan_identical": false,
+  "depreempted": true,
+  "plan_note": "TREE/JSON differ: fixed adds post-filter `Filter: (t0.c2 = <cache>(...))` after the ref lookup; buggy omits it. Default plan still looks valid in both.",
+  "depreempted_note": "With the original UNIQUE KEY, both hypergraph arms return empty (correct); after ALTER to a non-unique key, both arms return 0 (wrong).",
+  "single": false,
+  "default_det": true,
+  "trace_diff": true,
+  "bug_id": "36448705",
+  "live": {
+   "mysql-8.4.10": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-8.4.13": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-9.0.0": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-9.1.0": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-9.2.0": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-9.3.0": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-9.4.0": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-9.5.0": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-9.6.0": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": "ERROR 3999 (42000) at line 2: The hypergraph optimizer does not yet support 'use in non-debug builds'"
+    }
+   },
+   "mysql-9.7.0": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.1": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.4": {
+    "default": {
+     "rows": [],
+     "err": ""
+    },
+    "hg_off": {
+     "rows": [],
+     "err": ""
+    },
+    "hg_on": {
+     "rows": [],
+     "err": ""
+    }
+   }
+  },
+  "plan_check": {
+   "tree_hash_buggy": "b4abd634e8410094",
+   "tree_hash_fixed": "df0a477fdc4cf4ae",
+   "tree_identical": false,
+   "json_hash_buggy": "19f0c98cc5836cea",
+   "json_hash_fixed": "24b057dc01828b50",
+   "json_identical": false,
+   "trace_hash_buggy": "ce8ba51d85a19660",
+   "trace_hash_fixed": "56fc38e2fc3a8086",
+   "trace_identical": false,
+   "note": "TREE/JSON differ: fixed adds post-filter `Filter: (t0.c2 = <cache>(...))` after the ref lookup; buggy omits it. Default plan still looks valid in both."
+  }
+ },
+ "36332697": {
+  "commit": "680a416d4cb0719fb938134811f008596fe1c2ee",
+  "title": "IN predicate containing EXCEPT ALL set operation gives wrong result",
+  "test": "mysql-test/t/query_expression-bugs.test",
+  "buggy": [
+   "8.4.10",
+   "8.4.13"
+  ],
+  "fixed": [
+   "9.0.0",
+   "9.7.4",
+   "26.7.0",
+   "26.10.0"
+  ],
+  "target": "hash_set_operations",
+  "blocker": "(none: switch-inert; error occurs with switch on and off)",
+  "mode": [
+   "switch_inert",
+   "plan_identical_json",
+   "trace_identical"
+  ],
+  "setup": "CREATE TABLE t (i INTEGER); INSERT INTO t VALUES (1),(2),(3),(4),(5); ANALYZE TABLE t;",
+  "query": "SELECT i FROM t WHERE i IN ((SELECT 2 UNION ALL SELECT 2) EXCEPT ALL SELECT 2);",
+  "expected": [
+   [
+    "2"
+   ]
+  ],
+  "plan_identical": true,
+  "depreempted": false,
+  "plan_note": "Normalized FORMAT=JSON identical across 8.4.13 -> 9.0.0; FORMAT=TREE differs only by one `Limit: 1 row(s)` node on the fixed build.",
+  "depreempted_note": "Both hash_set_operations=on (default) and =off return empty; no switch arm exposes the bug. Upstream commit message states the error happens with the switch on and off.",
+  "single": false,
+  "default_det": true,
+  "trace_diff": false,
+  "bug_id": "36332697",
+  "live": {
+   "mysql-8.4.10": {
+    "default": {
+     "rows": [],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [],
+     "err": ""
+    }
+   },
+   "mysql-8.4.13": {
+    "default": {
+     "rows": [],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [],
+     "err": ""
+    }
+   },
+   "mysql-9.0.0": {
+    "default": {
+     "rows": [
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.4": {
+    "default": {
+     "rows": [
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   }
+  },
+  "plan_check": {
+   "tree_hash_buggy": "480266ac37c894f7",
+   "tree_hash_fixed": "818780795c95c5d4",
+   "tree_identical": false,
+   "json_hash_buggy": "d7259ff22eb71a59",
+   "json_hash_fixed": "d7259ff22eb71a59",
+   "json_identical": true,
+   "trace_hash_buggy": "4f20f7ee85b48afc",
+   "trace_hash_fixed": "4f20f7ee85b48afc",
+   "trace_identical": true,
+   "note": "Normalized FORMAT=JSON identical across 8.4.13 -> 9.0.0; FORMAT=TREE differs only by one `Limit: 1 row(s)` node on the fixed build."
+  }
+ },
+ "37804715": {
+  "commit": "0142893aabf03510530fc179f79669f2d89d09d9",
+  "title": "INTERSECT operation return wrong result",
+  "test": "mysql-test/t/query_expression-bugs.test",
+  "buggy": [
+   "9.1.0",
+   "9.2.0",
+   "9.3.0",
+   "9.4.0",
+   "9.5.0",
+   "9.6.0"
+  ],
+  "fixed": [
+   "9.0.0",
+   "9.7.0",
+   "9.7.4",
+   "26.7.0",
+   "26.10.0"
+  ],
+  "target": "hash_set_operations",
+  "blocker": "(none: switch-inert)",
+  "mode": [
+   "switch_inert"
+  ],
+  "setup": "CREATE TABLE t0 (c0 INT); CREATE TABLE t1 (c1 INT PRIMARY KEY); INSERT INTO t0(c0) VALUES(NULL); INSERT INTO t1(c1) VALUES(1);",
+  "query": "SELECT c1 FROM t1 INTERSECT SELECT c0 FROM t0;",
+  "expected": [],
+  "plan_identical": false,
+  "depreempted": false,
+  "plan_note": "Fixed build adds `Filter: (t0.c0 is not null)` above the t0 scan; buggy plan omits it, so a plan-diff test can see the change.",
+  "depreempted_note": "Both hash_set_operations=on and =off return c1=1 (wrong) on 9.1-9.6; EXCEPT arm incorrectly returns empty. No switch arm exposes/masks.",
+  "single": false,
+  "default_det": true,
+  "trace_diff": true,
+  "bug_id": "37804715",
+  "live": {
+   "mysql-8.4.10": {
+    "default": {
+     "rows": [],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [],
+     "err": ""
+    }
+   },
+   "mysql-9.0.0": {
+    "default": {
+     "rows": [],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [],
+     "err": ""
+    }
+   },
+   "mysql-9.1.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.2.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.3.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.4.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.5.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.6.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.0": {
+    "default": {
+     "rows": [],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [],
+     "err": ""
+    }
+   },
+   "mysql-9.7.4": {
+    "default": {
+     "rows": [],
+     "err": ""
+    },
+    "hso_off": {
+     "rows": [],
+     "err": ""
+    }
+   }
+  },
+  "plan_check": {
+   "tree_hash_buggy": "60d70d7f7ac773d2",
+   "tree_hash_fixed": "f74a3f679a035682",
+   "tree_identical": false,
+   "json_hash_buggy": "ce6f222c6f2bbe8f",
+   "json_hash_fixed": "1cd9c51dd1fa2af8",
+   "json_identical": false,
+   "trace_hash_buggy": "6204ca8972e883c0",
+   "trace_hash_fixed": "c60c380eee925151",
+   "trace_identical": false,
+   "note": "Fixed build adds `Filter: (t0.c0 is not null)` above the t0 scan; buggy plan omits it, so a plan-diff test can see the change."
+  }
+ },
+ "32383712": {
+  "commit": "edf9ce6d85c2286f2aa807ea0c84b3651429de35",
+  "title": "CTE produces wrong result",
+  "test": "mysql-test/t/with_non_recursive_bugs.test",
+  "buggy": [
+   "8.0.22",
+   "8.0.23",
+   "8.0.26",
+   "8.0.27",
+   "8.0.28",
+   "8.0.29",
+   "8.0.30",
+   "8.0.31",
+   "8.0.32"
+  ],
+  "fixed": [
+   "8.4.10",
+   "8.4.13",
+   "9.7.4"
+  ],
+  "target": "(none)",
+  "blocker": "(none)",
+  "mode": [
+   "plan_identical",
+   "trace_near_identical"
+  ],
+  "setup": "CREATE TABLE c1 (f1 TEXT); INSERT INTO c1 VALUES ('x');",
+  "query": "WITH cte1 AS (SELECT * FROM c1 UNION SELECT * FROM c1), cte2 AS (SELECT COUNT(*) FROM cte1) SELECT * FROM cte1, cte2;",
+  "expected": [
+   [
+    "x",
+    "1"
+   ]
+  ],
+  "plan_identical": true,
+  "depreempted": false,
+  "plan_note": "Normalized FORMAT=TREE and FORMAT=JSON are byte-identical between 8.0.32 and 8.4.10 (same materialization plan).",
+  "depreempted_note": "No switch controls the fault; the cloned CTE temp table loses hash dedup metadata.",
+  "single": false,
+  "default_det": true,
+  "trace_diff": true,
+  "bug_id": "32383712",
+  "live": {
+   "mysql-8.0.22": {
+    "default": {
+     "rows": [
+      [
+       "NULL",
+       "2"
+      ],
+      [
+       "NULL",
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.0.26": {
+    "default": {
+     "rows": [
+      [
+       "",
+       "2"
+      ],
+      [
+       "",
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.4.10": {
+    "default": {
+     "rows": [
+      [
+       "x",
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.0.27": {
+    "default": {
+     "rows": [
+      [
+       "",
+       "2"
+      ],
+      [
+       "",
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.0.30": {
+    "default": {
+     "rows": [
+      [
+       "",
+       "2"
+      ],
+      [
+       "",
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   }
+  },
+  "plan_check": {
+   "tree_hash_buggy": "2732ccb0e249e988",
+   "tree_hash_fixed": "2732ccb0e249e988",
+   "tree_identical": true,
+   "json_hash_buggy": "9320c17e3830ad6c",
+   "json_hash_fixed": "9320c17e3830ad6c",
+   "json_identical": true,
+   "trace_hash_buggy": "e4535477867bb165",
+   "trace_hash_fixed": "0d0f1e52ad1c4fac",
+   "trace_identical": false,
+   "note": "Normalized FORMAT=TREE and FORMAT=JSON are byte-identical between 8.0.32 and 8.4.10 (same materialization plan)."
+  }
+ },
+ "36846564": {
+  "commit": "d611199e2d22b68cbd4cb3c64aa28869a031f976",
+  "title": "Window function applied to BIT column produces non-BIT type",
+  "test": "mysql-test/t/window_functions_bugs.test",
+  "buggy": [
+   "8.0.22",
+   "8.4.10",
+   "9.0.0",
+   "9.1.0"
+  ],
+  "fixed": [
+   "9.2.0",
+   "9.6.0",
+   "9.7.0",
+   "9.7.4",
+   "26.7.0",
+   "26.10.0"
+  ],
+  "target": "derived_merge",
+  "blocker": "(none: switch-inert)",
+  "mode": [
+   "switch_inert",
+   "plan_identical",
+   "trace_identical"
+  ],
+  "setup": "CREATE TABLE b0 (c0 BIT(8)); INSERT INTO b0 VALUES (65),(66);",
+  "query": "SELECT c0, ':', LEAD(c0) OVER() FROM b0;",
+  "expected": [
+   [
+    "A",
+    ":",
+    "B"
+   ],
+   [
+    "B",
+    ":",
+    "NULL"
+   ]
+  ],
+  "plan_identical": true,
+  "depreempted": false,
+  "plan_note": "Normalized TREE/JSON identical across 9.1.0 -> 9.2.0; same window/tmp-table plan.",
+  "depreempted_note": "derived_merge=on (default) and =off both return integer 66/65-66 instead of BIT display A/B; no switch arm exposes or masks.",
+  "single": false,
+  "default_det": true,
+  "trace_diff": false,
+  "bug_id": "36846564",
+  "live": {
+   "mysql-8.0.22": {
+    "default": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "66"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "66"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.4.10": {
+    "default": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "66"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "66"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.0.0": {
+    "default": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "66"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "66"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.1.0": {
+    "default": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "66"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "66"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.2.0": {
+    "default": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "B"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "B"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.6.0": {
+    "default": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "B"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "B"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.4": {
+    "default": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "B"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "c0",
+       ":",
+       "LEAD(c0) OVER()"
+      ],
+      [
+       "A",
+       ":",
+       "B"
+      ],
+      [
+       "B",
+       ":",
+       "NULL"
+      ]
+     ],
+     "err": ""
+    }
+   }
+  },
+  "plan_check": {
+   "tree_hash_buggy": "f4eed9f526c01aff",
+   "tree_hash_fixed": "f4eed9f526c01aff",
+   "tree_identical": true,
+   "json_hash_buggy": "8e69d888bd6390ca",
+   "json_hash_fixed": "8e69d888bd6390ca",
+   "json_identical": true,
+   "trace_hash_buggy": "4cb42a57c4b97d1c",
+   "trace_hash_fixed": "4cb42a57c4b97d1c",
+   "trace_identical": true,
+   "note": "Normalized TREE/JSON identical across 9.1.0 -> 9.2.0; same window/tmp-table plan."
+  }
+ },
+ "38191248": {
+  "commit": "4674b0b26b6464f476e068a2a44e10dc462cf7d2",
+  "title": "Issue with NULL detection for DATE-type columns in derived tables after derived merge",
+  "test": "mysql-test/t/derived.test",
+  "buggy": [
+   "8.4.10",
+   "8.4.13",
+   "9.0.0",
+   "9.1.0",
+   "9.2.0",
+   "9.3.0",
+   "9.4.0",
+   "9.5.0",
+   "9.6.0"
+  ],
+  "fixed": [
+   "9.7.0",
+   "9.7.4",
+   "26.7.0",
+   "26.10.0"
+  ],
+  "target": "derived_merge",
+  "blocker": "(none)",
+  "mode": [
+   "plan_identical",
+   "trace_identical"
+  ],
+  "setup": "CREATE TABLE t (id INT PRIMARY KEY, d DATE, t TIME, dt DATETIME); INSERT INTO t VALUES (1,'2025-01-01','00:00:00','2025-01-01 00:00:00'),(2,'2025-01-02','01:02:03','2025-01-02 01:02:03');",
+  "query": "SELECT COALESCE(ttt.b,t.d) AS c2 FROM t LEFT JOIN (SELECT DATE'2024-01-03' AS b FROM (SELECT 1) AS tt WHERE FALSE) AS ttt ON TRUE;",
+  "expected": [
+   [
+    "2025-01-01"
+   ],
+   [
+    "2025-01-02"
+   ]
+  ],
+  "plan_identical": true,
+  "depreempted": false,
+  "plan_note": "Default (merged) plan is byte-identical after normalization across 9.6.0 -> 9.7.0, although the result changes.",
+  "depreempted_note": "derived_merge=off returns the correct dates on buggy builds, so a switch-differential test detects it; default arm and default plan-diff do not.",
+  "single": true,
+  "default_det": true,
+  "trace_diff": false,
+  "bug_id": "38191248",
+  "live": {
+   "mysql-8.4.10": {
+    "default": {
+     "rows": [
+      [
+       "2024-01-03"
+      ],
+      [
+       "2024-01-03"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "2025-01-01"
+      ],
+      [
+       "2025-01-02"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.0.0": {
+    "default": {
+     "rows": [
+      [
+       "2024-01-03"
+      ],
+      [
+       "2024-01-03"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "2025-01-01"
+      ],
+      [
+       "2025-01-02"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.6.0": {
+    "default": {
+     "rows": [
+      [
+       "2024-01-03"
+      ],
+      [
+       "2024-01-03"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "2025-01-01"
+      ],
+      [
+       "2025-01-02"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.0": {
+    "default": {
+     "rows": [
+      [
+       "2025-01-01"
+      ],
+      [
+       "2025-01-02"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "2025-01-01"
+      ],
+      [
+       "2025-01-02"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.4": {
+    "default": {
+     "rows": [
+      [
+       "2025-01-01"
+      ],
+      [
+       "2025-01-02"
+      ]
+     ],
+     "err": ""
+    },
+    "dm_off": {
+     "rows": [
+      [
+       "2025-01-01"
+      ],
+      [
+       "2025-01-02"
+      ]
+     ],
+     "err": ""
+    }
+   }
+  },
+  "plan_check": {
+   "tree_hash_buggy": "482be00ebe72a2ab",
+   "tree_hash_fixed": "482be00ebe72a2ab",
+   "tree_identical": true,
+   "json_hash_buggy": "32f73c56d9e15a79",
+   "json_hash_fixed": "32f73c56d9e15a79",
+   "json_identical": true,
+   "trace_hash_buggy": "b12bd123478ee237",
+   "trace_hash_fixed": "b12bd123478ee237",
+   "trace_identical": true,
+   "note": "Default (merged) plan is byte-identical after normalization across 9.6.0 -> 9.7.0, although the result changes."
+  }
+ },
+ "32424884": {
+  "commit": "b93dc042bbd47a6b242a48ad2b0f228b354d2fe9",
+  "title": "MRR or batched key access with joins and timestamps produce wrong results",
+  "test": "mysql-test/t/join.test",
+  "buggy": [
+   "8.0.22",
+   "8.0.23"
+  ],
+  "fixed": [
+   "8.0.26",
+   "8.0.27",
+   "8.4.10"
+  ],
+  "target": "batched_key_access",
+  "blocker": "mrr_cost_based",
+  "mode": [
+   "compound_depreemption",
+   "plan_identical_default",
+   "trace_identical_default"
+  ],
+  "setup": "CREATE TABLE t1 (ts datetime, x integer, y integer); INSERT INTO t1 VALUES ('2020-11-20 10:38:31',1,2); CREATE TABLE t2 (x integer, ts datetime, KEY i1 (x)); INSERT INTO t2 VALUES (1,'2020-11-16 14:18:55'); CREATE TABLE t3 (ts datetime, y integer, z INTEGER, KEY i2 (y,ts)); INSERT INTO t3 VALUES ('2020-12-29 18:23:02',2,100); CREATE TABLE t4 (z INTEGER);",
+  "query": "SELECT COUNT(*) FROM t1 LEFT JOIN t2 ON t1.x = t2.x AND t2.ts <= t1.ts JOIN t3 ON t1.y = t3.y AND t3.ts <= t1.ts LEFT JOIN t4 ON t3.z = t4.z;",
+  "expected": [
+   [
+    "0"
+   ]
+  ],
+  "plan_identical": true,
+  "depreempted": true,
+  "plan_note": "Default, batched_key_access=on, and mrr_cost_based=off plans are byte-identical after normalization across 8.0.23 -> 8.0.26. Only the compound arm changes the plan and the result.",
+  "depreempted_note": "Fresh-session arms on 8.0.23: default 0, batched_key_access=on 0, mrr_cost_based=off 0, compound (BKA=on,mrr_cost_based=off) 1. On 8.0.26 all arms 0.",
+  "single": false,
+  "default_det": false,
+  "trace_diff": false,
+  "bug_id": "32424884",
+  "live": {
+   "mysql-8.0.22": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "bka_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "cost_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "compound": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.0.23": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "bka_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "cost_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "compound": {
+     "rows": [
+      [
+       "1"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.0.26": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "bka_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "cost_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "compound": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.4.10": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "bka_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "cost_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "compound": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-8.0.27": {
+    "default": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "bka_on": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "cost_off": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    },
+    "compound": {
+     "rows": [
+      [
+       "0"
+      ]
+     ],
+     "err": ""
+    }
+   }
+  },
+  "plan_check": {
+   "tree_hash_buggy": "c7271965e7c248f8",
+   "tree_hash_fixed": "c7271965e7c248f8",
+   "tree_identical": true,
+   "json_hash_buggy": "bb4ab2dbbb605f2f",
+   "json_hash_fixed": "bb4ab2dbbb605f2f",
+   "json_identical": true,
+   "trace_hash_buggy": "f6a107b5272251bb",
+   "trace_hash_fixed": "f6a107b5272251bb",
+   "trace_identical": true,
+   "note": "Default, batched_key_access=on, and mrr_cost_based=off plans are byte-identical after normalization across 8.0.23 -> 8.0.26. Only the compound arm changes the plan and the result."
+  }
+ },
+ "38110792": {
+  "commit": "a1a447aec8869b4b256b25247dd39c11f22fd88c",
+  "title": "The missing semi join condition causes incorrect result",
+  "test": "mysql-test/t/subquery_bugs.test",
+  "buggy": [
+   "9.0.0",
+   "9.1.0",
+   "9.2.0",
+   "9.3.0",
+   "9.4.0"
+  ],
+  "fixed": [
+   "9.5.0",
+   "9.6.0",
+   "9.7.0",
+   "9.7.4",
+   "26.7.0",
+   "26.10.0"
+  ],
+  "target": "duplicateweedout",
+  "blocker": "firstmatch/loosescan",
+  "mode": [
+   "switch_inert"
+  ],
+  "setup": "CREATE TABLE t1 (id INT); CREATE TABLE t2 (id INT); CREATE VIEW v1 AS SELECT abs(t1.id) AS id FROM t1 LEFT JOIN t2 ON t1.id = t2.id; INSERT INTO t1 VALUES (1),(2); INSERT INTO t2 VALUES (1),(2);",
+  "query": "SELECT /*+ JOIN_SUFFIX(t1, t2) */ * FROM v1 WHERE v1.id IN (SELECT id FROM v1);",
+  "expected": [
+   [
+    "1"
+   ],
+   [
+    "2"
+   ]
+  ],
+  "plan_identical": false,
+  "depreempted": false,
+  "plan_note": "Fixed build adds the missing `Inner hash join (abs(t1.id) = <subquery2>.id)` condition; buggy plan has `Inner hash join (no condition)`.",
+  "depreempted_note": "Five arms (default, loosescan=off, firstmatch=off, duplicateweedout=off, all three off) all return 1,1,2,2 on 9.0-9.4; no single/compound switch arm exposes.",
+  "single": false,
+  "default_det": true,
+  "trace_diff": true,
+  "bug_id": "38110792",
+  "live": {
+   "mysql-9.0.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.1.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.2.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.3.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.4.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.5.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.6.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.0": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   },
+   "mysql-9.7.4": {
+    "default": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "ls_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "fm_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "dw_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    },
+    "all_off": {
+     "rows": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ]
+     ],
+     "err": ""
+    }
+   }
+  },
+  "plan_check": {
+   "tree_hash_buggy": "b00abcf8e79c0ee6",
+   "tree_hash_fixed": "854894558abadd5b",
+   "tree_identical": false,
+   "json_hash_buggy": "4d3edd76611fab7d",
+   "json_hash_fixed": "cc267e7941715809",
+   "json_identical": false,
+   "trace_hash_buggy": "31dcf04c6963443d",
+   "trace_hash_fixed": "49fea974dd6b4f95",
+   "trace_identical": false,
+   "note": "Fixed build adds the missing `Inner hash join (abs(t1.id) = <subquery2>.id)` condition; buggy plan has `Inner hash join (no condition)`."
+  }
+ }
+}

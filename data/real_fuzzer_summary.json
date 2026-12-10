@@ -1,0 +1,1172 @@
+{
+  "schema_version": "1.0",
+  "artifact": "paper_a_v4_real_fuzzer_severity",
+  "generated_at_utc": "2026-12-03T14:11:49Z",
+  "scope": {
+    "paper": "Paper A v4, Stage 1 real-tool severity",
+    "tools": [
+      "SQLancer 2.0.0",
+      "Mozi-style selection calibration",
+      "DuckDB 1.5.6 instrumented 20k corpus"
+    ],
+    "evidence_assets": [
+      "sqlancer_rq7_oracle_reach",
+      "sqlancer_g18_long_run",
+      "mozi_selection_calib",
+      "duckdb_20k_passlog"
+    ],
+    "engines": [
+      "MySQL 9.7.1",
+      "MariaDB 12.3.2",
+      "DuckDB 1.5.6"
+    ],
+    "not_measured": [
+      "PostgreSQL QPG",
+      "SQLite QPG",
+      "MySQL/MariaDB QPG (not native)"
+    ]
+  },
+  "constraints": {
+    "llm_calls": 0,
+    "java_source_modifications": 0,
+    "forced_qpg": false,
+    "read_only_existing_repo_files": true,
+    "write_root": "./",
+    "qpg_run": false
+  },
+  "qpg": {
+    "requested_path": "sqlancer-2.0.0.jar",
+    "requested_tree_present": false,
+    "requested_jar_present": false,
+    "bounded_search": {
+      "roots": [
+        "$TMPDIR",
+        "$HOME",
+        "/opt"
+      ],
+      "max_depth": 8,
+      "sqlancer_jar_or_source_found": false
+    },
+    "official_artifact": {
+      "coordinates": "com.sqlancer:sqlancer:2.0.0",
+      "source": "Maven Central",
+      "release_date": "2022-01-12",
+      "jar_bytes": 1803647,
+      "sha256": {
+        "sqlancer-2.0.0.jar": "777713c91d043dbbb5a339f8d3a55dc07fd2be7a3fc1b36432829de1595ddec9",
+        "sqlancer-2.0.0-sources.jar": "c59a7a41003d9277355d5c9a469c927bb8eb8cc20e4889f9c5d81b7bd373976c",
+        "sqlancer-2.0.0.pom": "e19fb1183a199f808f7d78204910787b371b968ec2db96528237fd333a976f0b"
+      }
+    },
+    "native_support": {
+      "help_lines": 419,
+      "help_has_qpg_enable": false,
+      "help_has_qpg_log_query_plan": false,
+      "jar_qpg_classes": 0,
+      "source_qpg_references": 0,
+      "source_java_files": 571,
+      "cli_qpg_enable": "rejected: ParameterException: Was passed main parameter '--qpg-enable' but no main parameter was defined",
+      "provider_qpg_hooks": false
+    },
+    "verdict": "unsupported_in_official_sqlancer_2.0.0",
+    "pilot_run": false,
+    "pilot_reason": "The named artifact has no QPG option/classes/provider hooks. No source hacking or forced QPG was attempted; substituting a newer artifact would change the tool under test.",
+    "upstream_context": {
+      "snapshot": "sqlancer/main codeload tarball fetched 2026-12-03; inspected only, not run",
+      "has_qpg_enable": true,
+      "qpg_option_file": "src/sqlancer/MainOptions.java",
+      "qpg_hook_file": "src/sqlancer/ProviderAdapter.java",
+      "providers_with_qpg": [
+        "postgres",
+        "sqlite3",
+        "tidb",
+        "cockroachdb",
+        "materialize",
+        "cloudberry (extends postgres)"
+      ],
+      "providers_without_qpg": [
+        "mysql",
+        "mariadb"
+      ],
+      "postgres_plan_source": "EXPLAIN (FORMAT JSON) -> BFS of plan Node Type strings",
+      "sqlite_plan_source": "EXPLAIN QUERY PLAN column 4",
+      "semantics": "QPG novelty is a plan-string hash, not rewrite activation; MySQL optimizer_trace Direct Witness is unavailable in QPG providers"
+    },
+    "running_targets": [
+      {
+        "engine": "MySQL",
+        "version": "9.7.1",
+        "qpg_with_2_0_0": false,
+        "image": "mysql-9.7.1"
+      },
+      {
+        "engine": "MySQL",
+        "version": "9.7.4",
+        "qpg_with_2_0_0": false,
+        "image": "mysql-9.7.4"
+      },
+      {
+        "engine": "MySQL",
+        "version": "8.0.32",
+        "qpg_with_2_0_0": false,
+        "image": "mysql-8.0.32"
+      },
+      {
+        "engine": "MySQL",
+        "version": "8.4.10",
+        "qpg_with_2_0_0": false,
+        "image": "mysql-8.4.10"
+      },
+      {
+        "engine": "MariaDB",
+        "version": "12.3.3",
+        "qpg_with_2_0_0": false,
+        "image": "mariadb-12.3.3"
+      },
+      {
+        "engine": "PostgreSQL",
+        "version": "17.11",
+        "qpg_with_2_0_0": false,
+        "image": "postgres-17"
+      },
+      {
+        "engine": "SQLite",
+        "version": "3.37.2",
+        "qpg_with_2_0_0": false,
+        "image": "host"
+      }
+    ]
+  },
+  "sqlancer_62": {
+    "source": {
+      "report": "code/evidence/62_rq7_oracle_reach/REPORT.md",
+      "json": "code/evidence/62_rq7_oracle_reach/rq7_oracle_reach.json",
+      "dqp_json": "code/evidence/62_rq7_oracle_reach/dqp_sweep.json",
+      "sha256": {
+        "REPORT.md": "558a1e46b7517fc43e0b50f4aeb802d38332feecb1c5e94ee8a9a36fdc484312",
+        "rq7_oracle_reach.json": "7d0b1750f3b4494ba09c863049a49b210869447fd45e37e6cff25d6eb4b193a4",
+        "dqp_sweep.json": "4ad7900106a1a51a562b25f235d9ed0c020a3415b8121ca6d5a45d61f0c1169f"
+      }
+    },
+    "design": {
+      "engine": "MySQL 9.7.1",
+      "tool": "SQLancer 2.0.0 with documented 54-line InnoDB-compression env patch; no query/oracle changes",
+      "seed": 424242,
+      "seconds_per_oracle": 180,
+      "max_traces_per_oracle": 4000,
+      "oracles": 5,
+      "traces_total": 19986,
+      "calibrated_rewrites": 8
+    },
+    "oracles": {
+      "PQS": {
+        "traces": 4000,
+        "executed": 7760,
+        "replay_errors": 985,
+        "replay_error_rate": 0.126933,
+        "reached_of_8": 3,
+        "nondegenerate_of_8": 3,
+        "activation_density": 0.1842,
+        "non_from_table_subqueries": 0,
+        "table_subqueries_total": 1629,
+        "rewrites_reached": [
+          "derived_condition_pushdown",
+          "derived_merge",
+          "subquery_to_derived"
+        ],
+        "rewrites_reached_on_real_subquery": [
+          "derived_condition_pushdown",
+          "derived_merge",
+          "subquery_to_derived"
+        ],
+        "applied": {
+          "subquery_to_derived": 455,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 140,
+          "derived_condition_pushdown": 167,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        },
+        "applied_on_real_subquery": {
+          "subquery_to_derived": 224,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 140,
+          "derived_condition_pushdown": 167,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        }
+      },
+      "TLP_WHERE": {
+        "traces": 4000,
+        "executed": 4182,
+        "replay_errors": 28,
+        "replay_error_rate": 0.006695,
+        "reached_of_8": 1,
+        "nondegenerate_of_8": 0,
+        "activation_density": 0.058,
+        "non_from_table_subqueries": 0,
+        "table_subqueries_total": 0,
+        "rewrites_reached": [
+          "subquery_to_derived"
+        ],
+        "rewrites_reached_on_real_subquery": [],
+        "applied": {
+          "subquery_to_derived": 232,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 0,
+          "derived_condition_pushdown": 0,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        },
+        "applied_on_real_subquery": {
+          "subquery_to_derived": 0,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 0,
+          "derived_condition_pushdown": 0,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        }
+      },
+      "DQP": {
+        "traces": 4000,
+        "executed": 4692,
+        "replay_errors": 180,
+        "replay_error_rate": 0.038363,
+        "reached_of_8": 0,
+        "nondegenerate_of_8": 0,
+        "activation_density": 0.0,
+        "non_from_table_subqueries": 0,
+        "table_subqueries_total": 0,
+        "rewrites_reached": [],
+        "rewrites_reached_on_real_subquery": [],
+        "applied": {
+          "subquery_to_derived": 0,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 0,
+          "derived_condition_pushdown": 0,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        },
+        "applied_on_real_subquery": {
+          "subquery_to_derived": 0,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 0,
+          "derived_condition_pushdown": 0,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        }
+      },
+      "DQE": {
+        "traces": 3986,
+        "executed": 4257,
+        "replay_errors": 68,
+        "replay_error_rate": 0.015974,
+        "reached_of_8": 0,
+        "nondegenerate_of_8": 0,
+        "activation_density": 0.0,
+        "non_from_table_subqueries": 0,
+        "table_subqueries_total": 0,
+        "rewrites_reached": [],
+        "rewrites_reached_on_real_subquery": [],
+        "applied": {
+          "subquery_to_derived": 0,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 0,
+          "derived_condition_pushdown": 0,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        },
+        "applied_on_real_subquery": {
+          "subquery_to_derived": 0,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 0,
+          "derived_condition_pushdown": 0,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        }
+      },
+      "EET": {
+        "traces": 4000,
+        "executed": 7599,
+        "replay_errors": 1592,
+        "replay_error_rate": 0.209501,
+        "reached_of_8": 1,
+        "nondegenerate_of_8": 0,
+        "activation_density": 0.109,
+        "non_from_table_subqueries": 0,
+        "table_subqueries_total": 0,
+        "rewrites_reached": [
+          "subquery_to_derived"
+        ],
+        "rewrites_reached_on_real_subquery": [],
+        "applied": {
+          "subquery_to_derived": 436,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 0,
+          "derived_condition_pushdown": 0,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        },
+        "applied_on_real_subquery": {
+          "subquery_to_derived": 0,
+          "semijoin": 0,
+          "materialization": 0,
+          "derived_merge": 0,
+          "derived_condition_pushdown": 0,
+          "loosescan": 0,
+          "firstmatch": 0,
+          "duplicateweedout": 0
+        }
+      }
+    },
+    "detector_validation": {
+      "observations": 2346,
+      "validated": 8,
+      "unvalidated": 0,
+      "applied_counts": {
+        "subquery_to_derived": 453,
+        "semijoin": 252,
+        "materialization": 33,
+        "derived_merge": 99,
+        "derived_condition_pushdown": 207,
+        "loosescan": 37,
+        "firstmatch": 6,
+        "duplicateweedout": 194
+      }
+    },
+    "dqp_switch_sweep": {
+      "queries": 190,
+      "pairs_total": 1520,
+      "pairs_excluded": 192,
+      "pairs_counted": 1328,
+      "vacuous": 1310,
+      "vacuity_rate": 0.9864,
+      "switches_100pct_vacuous": 7,
+      "queries_with_real_subquery": 0,
+      "per_switch": {
+        "subquery_to_derived": {
+          "pairs": 166,
+          "vacuous": 148,
+          "activated": 18,
+          "considered_only": 0
+        },
+        "semijoin": {
+          "pairs": 166,
+          "vacuous": 166,
+          "activated": 0,
+          "considered_only": 0
+        },
+        "materialization": {
+          "pairs": 166,
+          "vacuous": 166,
+          "activated": 0,
+          "considered_only": 0
+        },
+        "derived_merge": {
+          "pairs": 166,
+          "vacuous": 166,
+          "activated": 0,
+          "considered_only": 0
+        },
+        "derived_condition_pushdown": {
+          "pairs": 166,
+          "vacuous": 166,
+          "activated": 0,
+          "considered_only": 0
+        },
+        "loosescan": {
+          "pairs": 166,
+          "vacuous": 166,
+          "activated": 0,
+          "considered_only": 0
+        },
+        "firstmatch": {
+          "pairs": 166,
+          "vacuous": 166,
+          "activated": 0,
+          "considered_only": 0
+        },
+        "duplicateweedout": {
+          "pairs": 166,
+          "vacuous": 166,
+          "activated": 0,
+          "considered_only": 0
+        }
+      }
+    },
+    "reach_summary": {
+      "traces_total": 19986,
+      "non_from_table_subqueries": 0,
+      "table_subqueries_total": 1629,
+      "rewrites_reached_any": [
+        "derived_condition_pushdown",
+        "derived_merge",
+        "subquery_to_derived"
+      ],
+      "rewrites_reached_nondegenerate": [
+        "derived_condition_pushdown",
+        "derived_merge",
+        "subquery_to_derived"
+      ],
+      "rewrites_never_reached": [
+        "duplicateweedout",
+        "firstmatch",
+        "loosescan",
+        "materialization",
+        "semijoin"
+      ],
+      "pqs_wrapper_note": "PQS's 1,629 table subqueries are all FROM-position derived tables from its containment wrapper; s2d/dm/dcp fire on the wrapper, not on generator-produced predicate subqueries. TLP_WHERE/EET s2d activations are on EXISTS(SELECT 1)."
+    },
+    "limits": [
+      "MySQL provider only; not a global claim about SQLancer",
+      "180 s/oracle and 4,000-trace cap; declared sampling",
+      "replay error rates 0.67%-20.95%; errored statements excluded",
+      "DQP hint half (0/8) and switch half (98.64%) are separate measurements",
+      "in_to_exists is outside the 8-switch denominator",
+      "never reached != mathematically impossible"
+    ]
+  },
+  "sqlancer_88": {
+    "source": {
+      "report": "code/evidence/88_g18_long_run/REPORT.md",
+      "json": "code/evidence/88_g18_long_run/arrival_analysis.json",
+      "sha256": {
+        "REPORT.md": "70f2e6cf5b3fc79391c52a1623c1607e0a574a1f7daf7fb659c93c335117f0ea",
+        "arrival_analysis.json": "bc8131524c6bc0c356c679f576ed5d3ee3c13ce24c1462f94d7328932e7112f8"
+      }
+    },
+    "design": {
+      "engine": "MySQL 9.7.1",
+      "nominal_duration_hours_per_leg": 24,
+      "seeds": 2,
+      "legs": 10,
+      "oracles": [
+        "PQS",
+        "TLP_WHERE",
+        "DQP",
+        "DQE",
+        "EET"
+      ],
+      "log_files": 93751,
+      "statements": 267225804,
+      "non_from_table_subqueries": 0
+    },
+    "legs": [
+      {
+        "leg": "r1/DQE",
+        "databases": 765,
+        "statements": 1036023,
+        "effective_span_hours": 3.32,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r1/DQP",
+        "databases": 1388,
+        "statements": 94984725,
+        "effective_span_hours": 5.37,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r1/EET",
+        "databases": 18616,
+        "statements": 12551914,
+        "effective_span_hours": 22.43,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r1/PQS",
+        "databases": 14574,
+        "statements": 5842020,
+        "effective_span_hours": 23.94,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r1/TLP_WHERE",
+        "databases": 20707,
+        "statements": 33254161,
+        "effective_span_hours": 23.77,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r2/DQE",
+        "databases": 4608,
+        "statements": 5245208,
+        "effective_span_hours": 16.83,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r2/DQP",
+        "databases": 1281,
+        "statements": 87649846,
+        "effective_span_hours": 4.97,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r2/EET",
+        "databases": 12112,
+        "statements": 8165243,
+        "effective_span_hours": 21.79,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r2/PQS",
+        "databases": 11081,
+        "statements": 4425782,
+        "effective_span_hours": 22.59,
+        "non_from_table_subqueries": 0
+      },
+      {
+        "leg": "r2/TLP_WHERE",
+        "databases": 8769,
+        "statements": 14070882,
+        "effective_span_hours": 24.0,
+        "non_from_table_subqueries": 0
+      }
+    ],
+    "totals": {
+      "databases": 93901,
+      "statements": 267225804,
+      "non_from_table_subqueries": 0,
+      "effective_span_hours_min": 3.32,
+      "effective_span_hours_max": 24.0
+    },
+    "effective_budget_note": "Nominal 24 h x 2 seeds, but effective spans are 3.32-24.00 h: r1 DQP 5.37 h, r1 DQE 3.32 h, r2 DQP 4.97 h, r2 DQE 16.83 h due to mysqld crashes/log cleanup. The 267,225,804 statement denominator is the collected log, not a uniform 24 h per leg.",
+    "limits": [
+      "cur.log is not a complete record; this is a log-scope lower bound",
+      "DQP/DQE effective budgets are shorter than 24 h",
+      "same five MySQL oracles as evidence 62; no cross-engine extrapolation"
+    ]
+  },
+  "mozi_89": {
+    "source": {
+      "report": "code/evidence/89_mozi_selection_calib/REPORT.md",
+      "mysql_json": "code/evidence/89_mozi_selection_calib/mozi_calib_mysql_full.json",
+      "mariadb_json": "code/evidence/89_mozi_selection_calib/mozi_calib_mariadb_full.json",
+      "sha256": {
+        "REPORT.md": "38dc99d97f4fbcc5876a91ab6b61796efbda750d7e2c726a90090e5bb51b2020",
+        "mozi_calib_mysql_full.json": "bdeb1149797a9563f382af3c018479015e78110c34974265eadb33434cbf63ec",
+        "mozi_calib_mariadb_full.json": "1b5e3b2c1ccb1b8613b1ac2ba3a6905afa6a59337f98a9a3de7a329c7e30a95e"
+      }
+    },
+    "design": {
+      "corpus_queries": 63,
+      "corpus_parts": {
+        "sc_corpus": 51,
+        "DERIVED_CORPUS": 12
+      },
+      "variants": [
+        "plain",
+        "idx",
+        "wide_idx"
+      ],
+      "truth": "optimizer_trace target rewrite TRACE_APPLIED on exactly one side",
+      "belief_models": {
+        "BM1": "baseline plan contains operator O and flip S(O) => believe activated",
+        "BM2": "BM1 plus normalized EXPLAIN text differs",
+        "truth": "trace-level rewrite applied on exactly one side"
+      }
+    },
+    "engines": {
+      "mysql": {
+        "validated_switches": 8,
+        "validated_rewrites": [
+          "derived_condition_pushdown",
+          "derived_merge",
+          "duplicateweedout",
+          "firstmatch",
+          "loosescan",
+          "materialization",
+          "semijoin",
+          "subquery_to_derived"
+        ],
+        "valid_cells": 1479,
+        "query_errors": 33,
+        "overall": {
+          "mozi_chose": 176,
+          "bm1_true": 65,
+          "bm1_false": 111,
+          "bm1_fp_rate": 0.6307,
+          "bm2_active": 65,
+          "bm2_true": 65,
+          "bm2_false": 0,
+          "bm2_fp_rate": 0.0,
+          "fullsweep_gate_active": 108,
+          "fullsweep_gate_fp_rate": 0.0278,
+          "not_chosen": 1303,
+          "not_chosen_toggle_rate": 0.0307
+        },
+        "per_rewrite": {
+          "derived_merge": {
+            "cells": 186,
+            "mozi_chose": 12,
+            "bm1_true": 9,
+            "bm1_false": 3,
+            "bm1_fp_rate": 0.25,
+            "bm2_active": 9,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 9,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "materialization": {
+            "cells": 186,
+            "mozi_chose": 9,
+            "bm1_true": 9,
+            "bm1_false": 0,
+            "bm1_fp_rate": 0.0,
+            "bm2_active": 9,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 15,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "firstmatch": {
+            "cells": 186,
+            "mozi_chose": 0,
+            "bm1_true": 0,
+            "bm1_false": 0,
+            "bm1_fp_rate": null,
+            "bm2_active": 0,
+            "bm2_false": 0,
+            "bm2_fp_rate": null,
+            "fullsweep_gate_active": 1,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "loosescan": {
+            "cells": 186,
+            "mozi_chose": 9,
+            "bm1_true": 9,
+            "bm1_false": 0,
+            "bm1_fp_rate": 0.0,
+            "bm2_active": 9,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 9,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "subquery_to_derived": {
+            "cells": 177,
+            "mozi_chose": 0,
+            "bm1_true": 0,
+            "bm1_false": 0,
+            "bm1_fp_rate": null,
+            "bm2_active": 0,
+            "bm2_false": 0,
+            "bm2_fp_rate": null,
+            "fullsweep_gate_active": 36,
+            "fullsweep_gate_fp_rate": 0.0833
+          },
+          "duplicateweedout": {
+            "cells": 186,
+            "mozi_chose": 2,
+            "bm1_true": 2,
+            "bm1_false": 0,
+            "bm1_fp_rate": 0.0,
+            "bm2_active": 2,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 2,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "derived_condition_pushdown": {
+            "cells": 186,
+            "mozi_chose": 30,
+            "bm1_true": 15,
+            "bm1_false": 15,
+            "bm1_fp_rate": 0.5,
+            "bm2_active": 15,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 15,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "semijoin": {
+            "cells": 186,
+            "mozi_chose": 114,
+            "bm1_true": 21,
+            "bm1_false": 93,
+            "bm1_fp_rate": 0.8158,
+            "bm2_active": 21,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 21,
+            "fullsweep_gate_fp_rate": 0.0
+          }
+        },
+        "semijoin_strict": {
+          "strict_n": 19,
+          "strict_sig_true": 19,
+          "strict_bm1_fp": 0.0,
+          "broad_n": 186,
+          "broad_sig_true": 114,
+          "broad_bm1_fp": 0.8158
+        },
+        "version": "9.7.1",
+        "design_cells": 1512,
+        "attempted_cells": 1512,
+        "positive_marker_only": {
+          "believed": 20,
+          "true": 20,
+          "false": 0,
+          "fp_rate": 0.0
+        },
+        "reported_positive_only_mixed": {
+          "believed": 51,
+          "true": 48,
+          "false": 3,
+          "fp_rate": 0.0588
+        },
+        "label_correction": "The report's 51-cell positive-only row is plan-text (20) + derived_merge (12) + strict semijoin (19); its 5.88% FP comes entirely from derived_merge (3/12 = 25%). Pure positive plan-text is 20/20 = 0%.",
+        "bm2": {
+          "active": 65,
+          "true": 65,
+          "false": 0,
+          "fp_rate": 0.0
+        },
+        "full_sweep_gate": {
+          "active": 108,
+          "false": 3,
+          "fp_rate": 0.0278
+        },
+        "evasion": {
+          "chosen_true_rate": 0.3693,
+          "not_chosen_toggle_rate": 0.0307,
+          "concentration": 12.0
+        }
+      },
+      "mariadb": {
+        "validated_switches": 6,
+        "validated_rewrites": [
+          "derived_merge",
+          "duplicateweedout",
+          "firstmatch",
+          "loosescan",
+          "materialization",
+          "semijoin"
+        ],
+        "valid_cells": 1098,
+        "query_errors": 24,
+        "overall": {
+          "mozi_chose": 92,
+          "bm1_true": 45,
+          "bm1_false": 47,
+          "bm1_fp_rate": 0.5109,
+          "bm2_active": 45,
+          "bm2_true": 45,
+          "bm2_false": 0,
+          "bm2_fp_rate": 0.0,
+          "fullsweep_gate_active": 57,
+          "fullsweep_gate_fp_rate": 0.2105,
+          "not_chosen": 1006,
+          "not_chosen_toggle_rate": 0.0129
+        },
+        "per_rewrite": {
+          "firstmatch": {
+            "cells": 183,
+            "mozi_chose": 8,
+            "bm1_true": 8,
+            "bm1_false": 0,
+            "bm1_fp_rate": 0.0,
+            "bm2_active": 8,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 8,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "derived_merge": {
+            "cells": 183,
+            "mozi_chose": 9,
+            "bm1_true": 9,
+            "bm1_false": 0,
+            "bm1_fp_rate": 0.0,
+            "bm2_active": 9,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 9,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "loosescan": {
+            "cells": 183,
+            "mozi_chose": 5,
+            "bm1_true": 5,
+            "bm1_false": 0,
+            "bm1_fp_rate": 0.0,
+            "bm2_active": 5,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 5,
+            "fullsweep_gate_fp_rate": 0.0
+          },
+          "duplicateweedout": {
+            "cells": 183,
+            "mozi_chose": 0,
+            "bm1_true": 0,
+            "bm1_false": 0,
+            "bm1_fp_rate": null,
+            "bm2_active": 0,
+            "bm2_false": 0,
+            "bm2_fp_rate": null,
+            "fullsweep_gate_active": 0,
+            "fullsweep_gate_fp_rate": null
+          },
+          "materialization": {
+            "cells": 183,
+            "mozi_chose": 5,
+            "bm1_true": 5,
+            "bm1_false": 0,
+            "bm1_fp_rate": 0.0,
+            "bm2_active": 5,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 17,
+            "fullsweep_gate_fp_rate": 0.7059
+          },
+          "semijoin": {
+            "cells": 183,
+            "mozi_chose": 65,
+            "bm1_true": 18,
+            "bm1_false": 47,
+            "bm1_fp_rate": 0.7231,
+            "bm2_active": 18,
+            "bm2_false": 0,
+            "bm2_fp_rate": 0.0,
+            "fullsweep_gate_active": 18,
+            "fullsweep_gate_fp_rate": 0.0
+          }
+        },
+        "semijoin_strict": {
+          "strict_n": 18,
+          "strict_sig_true": 18,
+          "strict_bm1_fp": 0.0,
+          "broad_n": 183,
+          "broad_sig_true": 65,
+          "broad_bm1_fp": 0.7231
+        },
+        "version": "12.3.2",
+        "design_cells": 1122,
+        "attempted_cells": 1122,
+        "positive_marker_only": {
+          "believed": 18,
+          "true": 18,
+          "false": 0,
+          "fp_rate": 0.0
+        },
+        "reported_positive_only_mixed": {
+          "believed": 45,
+          "true": 45,
+          "false": 0,
+          "fp_rate": 0.0
+        },
+        "label_correction": "The report's 45-cell positive-only row is plan-text (18) + derived_merge (9) + strict semijoin (18); all 45 are true, so the mixed aggregate is 0% FP. Pure positive plan-text is 18/18 = 0%.",
+        "bm2": {
+          "active": 45,
+          "true": 45,
+          "false": 0,
+          "fp_rate": 0.0
+        },
+        "full_sweep_gate": {
+          "active": 57,
+          "false": 12,
+          "fp_rate": 0.2105
+        },
+        "evasion": {
+          "chosen_true_rate": 0.4891,
+          "not_chosen_toggle_rate": 0.0129,
+          "concentration": 37.9
+        }
+      }
+    },
+    "combined": {
+      "valid_cells": 2577,
+      "query_errors": 57,
+      "attempted_cells": 2634
+    },
+    "denominator_correction": "1,512 is the MySQL 8-switch design. MariaDB's 6-switch matrix has 1,122 attempted / 1,098 valid cells. Combined valid = 2,577. Do not pool 1,512 across both engines.",
+    "law": {
+      "positive_marker_switches": [
+        "materialization",
+        "loosescan",
+        "duplicateweedout",
+        "firstmatch"
+      ],
+      "pure_positive_marker_fp": {
+        "mysql": 0.0,
+        "mariadb": 0.0,
+        "mysql_selections": 20,
+        "mariadb_selections": 18
+      },
+      "reported_positive_only_mixed": {
+        "mysql": {
+          "believed": 51,
+          "true": 48,
+          "false": 3,
+          "fp_rate": 0.0588
+        },
+        "mariadb": {
+          "believed": 45,
+          "true": 45,
+          "false": 0,
+          "fp_rate": 0.0
+        }
+      },
+      "label_correction": "The report's 51/45-cell positive-only aggregate = plan-text + derived_merge + strict semijoin. Its 5.88% MySQL FP is entirely derived_merge (3/12); pure positive plan-text is 0%. The phrase 'positive markers 0-5.9%' conflates the pure 0% with the mixed 5.88%.",
+      "unmarked_switches": [
+        "derived_merge",
+        "derived_condition_pushdown",
+        "semijoin (broad)",
+        "subquery_to_derived"
+      ],
+      "unmarked_mysql_fp_range": "25-81.58% for switches with nonzero selections (derived_merge 25%, dcp 50%, semijoin broad 81.58%); s2d had 0 selections",
+      "unmarked_mariadb": "semijoin broad 72.31%; derived_merge 0% (9 selections); dcp/s2d not validated",
+      "mixed_bm1_fp": {
+        "mysql": 0.6307,
+        "mariadb": 0.5109
+      },
+      "bm2_fp": {
+        "mysql": 0.0,
+        "mariadb": 0.0
+      },
+      "full_sweep_gate_fp": {
+        "mysql": 0.0278,
+        "mariadb": 0.2105
+      }
+    },
+    "limits": [
+      "shared corpus, not Mozi's generator; measures interpretation, not end-to-end bug yield",
+      "marker rules are a faithful reconstruction with strict/broad semijoin split",
+      "MariaDB dcp/s2d not validated; s2d MySQL had 0 selections",
+      "do not claim 25-82% for all unmarked switches on both engines"
+    ]
+  },
+  "duckdb_20k": {
+    "source": {
+      "findings": "duckdb_20k_findings.md",
+      "lag_summary": "duckdb_20k_lag_summary.json",
+      "numbers_tex": "duckdb_20k_numbers.tex",
+      "blindspot": "duckdb_20k_blindspot_probe.jsonl",
+      "sha256": {
+        "FINDINGS.md": "72511fc3f9e78d848f8d120ee14744e5b8c9a30a780a6deaea93de04045e5673",
+        "numbers.tex": "abb7631fe82c7401f104971f4b1a2a9c88003fcea7daa7eac89e03d94fb5bd6f",
+        "e1_20k.jsonl": "817d747b72e25adf18c67089504d161fe35514be35c4d836962d63e33fc3c09d"
+      }
+    },
+    "design": {
+      "engine": "DuckDB 1.5.6 instrumented",
+      "corpus": "fuzz/data/e1_20k.jsonl",
+      "queries": 20000,
+      "seed": 7,
+      "errors": 0,
+      "mode": "constrained+feedback, s_base",
+      "corpus_sha256": "817d747b72e25adf18c67089504d161fe35514be35c4d836962d63e33fc3c09d",
+      "structure_fired_pairs": 72547,
+      "annotation_only_pairs": 19996,
+      "legacy_pairs": 92543,
+      "mean_fired_rules_per_cell": 3.6273
+    },
+    "headline": {
+      "logical_plan_silent": {
+        "k": 8423,
+        "n": 72547,
+        "rate": 0.116104,
+        "ci95": [
+          0.113793,
+          0.118456
+        ]
+      },
+      "physical_plan_silent": {
+        "k": 14053,
+        "n": 72547,
+        "rate": 0.193709,
+        "ci95": [
+          0.190849,
+          0.196601
+        ]
+      },
+      "result_diff_pairs": {
+        "k": 587,
+        "n": 72547,
+        "rate": 0.008091,
+        "ci95": [
+          0.007465,
+          0.00877
+        ]
+      },
+      "cells_with_result_diff": {
+        "k": 427,
+        "n": 20000,
+        "rate": 0.02135
+      },
+      "all_silent_cells": {
+        "k": 6,
+        "n": 20000,
+        "rate": 0.0003
+      },
+      "order_sensitive_cells": {
+        "k": 16962,
+        "n": 20000,
+        "rate": 0.8481
+      }
+    },
+    "e1_result_diff_breakdown": {
+      "queries_with_result_diff": 427,
+      "queries_total": 20000,
+      "pairs_with_result_diff": 587,
+      "fired_pairs_total": 72547,
+      "order_sensitive": {
+        "queries": 425,
+        "pairs": 584,
+        "queries_with_limit_tie_feature": 259,
+        "queries_without_limit_tie_feature": 166,
+        "mechanism": "sensor compares ordered result_hash when outermost query has ORDER BY; non-unique ORDER BY / LIMIT tie-shuffling triggers result_diff while multiset is preserved"
+      },
+      "wrapped_order_or_tie": {
+        "queries": 2,
+        "pairs": 3,
+        "cases": [
+          {
+            "qid": "b11629",
+            "constraint": "sc_window",
+            "rules": [
+              "BUILD_SIDE_PROBE_SIDE"
+            ],
+            "pairs": 1,
+            "mechanism": "wrapped ORDER BY inside derived table (order_sensitive=False) + window_frame ORDER BY b.id over LEFT JOIN NULL/tied keys"
+          },
+          {
+            "qid": "b18781",
+            "constraint": "sc_derived_group",
+            "rules": [
+              "FILTER_PUSHDOWN",
+              "TOP_N"
+            ],
+            "pairs": 2,
+            "mechanism": "wrapped ORDER BY d.t0_id LIMIT 2 inside derived table (order_sensitive=False) with tied d.t0_id keys"
+          }
+        ]
+      },
+      "semantic_bugs": 0
+    },
+    "forced_disable": {
+      "queries_sampled": 2000,
+      "sample_seed": 7,
+      "arms_total": 13270,
+      "fired_arms": 7270,
+      "forced_arms": 6000,
+      "plan_k": 82,
+      "plan_rate": 0.013667,
+      "plan_ci95": [
+        0.011,
+        0.0169
+      ],
+      "physical_k": 296,
+      "physical_rate": 0.049333,
+      "result_k": 26,
+      "result_rate": 0.004333,
+      "result_diff_breakdown": {
+        "queries_with_result_diff": 14,
+        "queries_sampled": 2000,
+        "arms_with_result_diff": 26,
+        "forced_arms": 6000,
+        "order_sensitive_arms": 26,
+        "order_sensitive_queries": 14,
+        "non_order_sensitive_arms": 0,
+        "multiset_differs_arms": 0,
+        "semantic_bugs": 0
+      },
+      "fired_reference_plan_k": 6440,
+      "fired_reference_plan_rate": 0.885832,
+      "never_fired_plan_k": 20,
+      "never_fired_n": 2000,
+      "other_silent_plan_k": 62,
+      "other_silent_n": 4000,
+      "join_order_plan_k": 49,
+      "join_order_n": 271,
+      "rules_total": 30,
+      "rules_fired": 18,
+      "rules_never_fired": 12
+    },
+    "note": "11.61% and 19.37% are conditional on 72,547 fired pairs, not on 20,000 queries. 1.37% is conditional on 6,000 forced-silent arms, not all queries.",
+    "limits": [
+      "single DuckDB 1.5.6 instrumented build",
+      "pass log covers Optimizer::RunOptimizer call sites only",
+      "structural hash is not semantic equivalence",
+      "do not pool these denominators with SQLancer or Mozi"
+    ]
+  },
+  "synthesis": {
+    "severity_layers": [
+      {
+        "layer": "generator reach",
+        "tool": "SQLancer 2.0.0",
+        "severity": "critical",
+        "headline": "0/19,986 non-FROM table subqueries; 5/8 rewrites never non-degenerately reached; 0/267,225,804 in the long run"
+      },
+      {
+        "layer": "switch differential",
+        "tool": "SQLancer DQP",
+        "severity": "critical",
+        "headline": "1,310/1,328 = 98.64% vacuous; 7/8 switches 100% vacuous"
+      },
+      {
+        "layer": "selection/interpretation",
+        "tool": "Mozi-style calibration",
+        "severity": "high",
+        "headline": "pure positive plan-text markers 0% FP (20/20 MySQL, 18/18 MariaDB); reported mixed 51/45-cell aggregate 5.88%/0% (the 5.88% is derived_merge's 3/12); unmarked MySQL 25-81.58% FP; mixed BM1 63.07% MySQL / 51.09% MariaDB"
+      },
+      {
+        "layer": "sensor/under-claim",
+        "tool": "DuckDB 20k",
+        "severity": "high",
+        "headline": "11.61% logical-silent and 19.37% physical-silent among 72,547 fired pairs"
+      },
+      {
+        "layer": "blindspot",
+        "tool": "DuckDB forced-disable",
+        "severity": "medium-high",
+        "headline": "82/6,000 = 1.37% forced-silent arms still change the plan"
+      }
+    ],
+    "core_claim": "The severity is not false bug reports; it is that negative output is not evidence of absence: structural non-reach, proxy over-report, and sensor silence all produce the same 'tested and clean' sentence.",
+    "paper_a_stage1_sentence": "Across 19,986 judged SQLancer statements and 267,225,804 statements from a nominal 24-hour, two-seed run on MySQL 9.7.1, the necessary input for five of eight calibrated rewrites (a table subquery outside FROM) occurred zero times; the tools' silence on those rewrites is structural, not a negative test result. On the selection side, Mozi's pure positive plan-text markers are reliable (0% FP: 20/20 MySQL, 18/18 MariaDB; the report's 51-cell positive-only aggregate is 5.88% only because it mixes in derived_merge at 25% FP), but its unmarked shape inferences reach 25-81.58% FP on MySQL and 72.31% for broad semijoin on MariaDB. On the sensor side, DuckDB's pass log over-claims influence: 11.61% of fired pairs leave the logical plan unchanged, 19.37% leave the physical plan unchanged, and 1.37% of forced-silent arms still change the plan when disabled.",
+    "non_claims": [
+      "SQLancer/Mozi/DuckDB have low coverage in general",
+      "the five rewrites are mathematically impossible to reach",
+      "1,512 cells across both Mozi engines",
+      "unmarked switches are 25-82% everywhere",
+      "11.61% of all queries are silent"
+    ]
+  },
+  "provenance": {
+    "llm_calls": 0,
+    "deterministic_checks": [
+      "ls",
+      "grep",
+      "sha256sum",
+      "java --help",
+      "python3 json/jsonl arithmetic"
+    ],
+    "qpg_artifact_hashes": {
+      "sqlancer-2.0.0.jar": "777713c91d043dbbb5a339f8d3a55dc07fd2be7a3fc1b36432829de1595ddec9",
+      "sqlancer-2.0.0-sources.jar": "c59a7a41003d9277355d5c9a469c927bb8eb8cc20e4889f9c5d81b7bd373976c",
+      "sqlancer-2.0.0.pom": "e19fb1183a199f808f7d78204910787b371b968ec2db96528237fd333a976f0b"
+    }
+  }
+}

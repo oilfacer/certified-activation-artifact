@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-04T16:58:00Z",
+  "core_study_images": [
+    {
+      "tag": "mysql:8.0.23",
+      "repo_digest": "mysql@sha256:6e0014cdd88092545557dee5e9eb7e1a3c84c9a14ad2418d5f2231e930967a38",
+      "image_id": "sha256:cbe8815cbea8fb86ce7d3169a82d05301e7dfe1a8d4228941f23f4f115a887f2",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Role B-1 Bug#32424884 buggy baseline (BKA preemption)"
+    },
+    {
+      "tag": "mysql:8.0.26",
+      "repo_digest": "mysql@sha256:5d52dc010398db422949f079c76e98f6b62230e5b59c0bf7582409d2c85abacb",
+      "image_id": "sha256:9da615fced53bc1bc11e3d7f20a37873362e1d5354354238f0b63c6d549f7f66",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Role B-1 Bug#32424884 fixed release"
+    },
+    {
+      "tag": "mysql:8.0.31",
+      "repo_digest": "mysql@sha256:3d7ae561cf6095f6aca8eb7830e1d14734227b1fb4748092f2be2cfbccf7d614",
+      "image_id": "sha256:7484689f290f1defe06b65befc54cb6ad91a667cf0af59a265ffe76c46bd0478",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Role B-1 Bug#34554755 buggy baseline"
+    },
+    {
+      "tag": "mysql:8.0.32",
+      "repo_digest": "mysql@sha256:f496c25da703053a6e0717f1d52092205775304ea57535cc9fcaa6f35867800b",
+      "image_id": "sha256:412b8cc72e4a28e086097c3fcb1ca391beaefe86bc421a57bc53f7596461ce3b",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Role A / Role B-2 buggy baseline (e.g. Bug#35634714) & Role B-1 Bug#34554755 fixed"
+    },
+    {
+      "tag": "mysql:8.4.10",
+      "repo_digest": "mysql@sha256:8dbcf531a03aade657e181b9cf2f1d1803ce621a1d55610cb44cb531ab7d7db6",
+      "image_id": "sha256:9cffaceb9b62d4280247acdb2324b380d2b36208ae34dfe9f0afb62eeaf70f08",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Core calibration engine (MySQL 8.4 LTS) & Role A/B-2 fixed release"
+    },
+    {
+      "tag": "mysql:9.1.0",
+      "repo_digest": "mysql@sha256:0255b469f0135a0236d672d60e3154ae2f4538b146744966d96440318cc822c6",
+      "image_id": "sha256:56a8c14e14044b8ec7ffb4dd165c8dbe10d4c6ba3d9e754f0c906f52a0b5b4fb",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Role B-1 Bug#37161583 & Bug#33767814 buggy baseline"
+    },
+    {
+      "tag": "mysql:9.2.0",
+      "repo_digest": "mysql@sha256:0596fa224cdf3b3355ce3ddbfd7ce77be27ec9e51841dfc5d2e1c8b81eea69d2",
+      "image_id": "sha256:567107cb6971c25f0921ff3c2fa6b460ef636d50ca1365d987cee6bdcce3fd53",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Role B-1 Bug#37161583 & Bug#33767814 fixed release"
+    },
+    {
+      "tag": "mysql:9.7.1",
+      "repo_digest": "mysql@sha256:cbade841779f1661300e705721f9d2ff159865cc7a8a291affbff43ac6ec7f1d",
+      "image_id": "sha256:d04ab00413e7110afbb8c8edfb07ef2599f3fe52641d8c1f5ee6c58b3269991f",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Role A Bug#36448705 & Role B-1 Bug#37308710 buggy baseline"
+    },
+    {
+      "tag": "mysql:9.7.4",
+      "repo_digest": "mysql@sha256:86b390ef642f89a0157d6215dee33ddc928b8b0ecab173117f56f6c40cb24eab",
+      "image_id": "sha256:c7e157ee39fae2805d803f0d73e1fa116a6b9d2c2d1eeafcce15dcb0409595a1",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Core calibration engine (MySQL 9.7.4), fuzzer evaluation, & Role B-1 fixed release"
+    },
+    {
+      "tag": "mariadb:12.3.2",
+      "repo_digest": "mariadb@sha256:a02fe89cb597d4375812b2eac90cf9d0775d4686daa7f7cc750ebbcad7525bbc",
+      "image_id": "sha256:57c69e064d6c79e7cbe8c77a3342327d13455947616e7e7908bda2fbad348e34",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Historical MariaDB comparison baseline"
+    },
+    {
+      "tag": "mariadb:12.3.3",
+      "repo_digest": "mariadb@sha256:d46e102fa8b9b72bfcdeb56f9dd538742092119dc8b11f31fe662605cd234cd9",
+      "image_id": "sha256:2215e9af96633257b5b4151123d4f77757b8b005d2922df21951e121267a66b5",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Core calibration engine (MariaDB 12.3.3) & Mozi/TPC-H panel"
+    },
+    {
+      "tag": "postgres:18.6",
+      "repo_digest": "postgres@sha256:4ef4dbc939d61acea57712655ddb4b4ab27419c913f94cca0cd57cb3ea3c2280",
+      "image_id": "sha256:a6638641707cdf047e5d5c2781f437e2e809323cab22c70b280be8389fbb7878",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Core PostgreSQL 18.6 TPC-H / TPC-DS / JOB panel engine"
+    }
+  ],
+  "historical_regression_images": [
+    {
+      "tag": "mysql:8.0.22",
+      "repo_digest": "mysql@sha256:0fd2898dc1c946b34dceaccc3b80d38b1049285c1dab70df7480de62265d6213",
+      "image_id": "sha256:d4c3cafb11d573699728f9e7de10d1b976089b01298c0360e03f0afd9a1a8b36",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:8.0.27",
+      "repo_digest": "mysql@sha256:e9027fe4d91c0153429607251656806cc784e914937271037f7738bd5b8e7709",
+      "image_id": "sha256:3218b38490cec8d31976a40b92e09d61377359eab878db49f025e5d464367f3b",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:8.0.28",
+      "repo_digest": "mysql@sha256:fc77d54cacef90ad3d75964837fad0f2a9a368b69e7d799665a3f4e90e600c2d",
+      "image_id": "sha256:f2ad9f23df82a3e5efabd1574b862a94c0657c73a6179efec07d5cf9ae5a307f",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:8.0.29",
+      "repo_digest": "mysql@sha256:152cf187a3efc56afb0b3877b4d21e231d1d6eb828ca9221056590b0ac834c75",
+      "image_id": "sha256:33037edcac9b155a185e9555a5da711d754c88cb244e3d13e214db029c3b28ed",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:8.0.30",
+      "repo_digest": "mysql@sha256:3c1aab708f6e57fc4dccafe36baccc7219acfb4ec450f3fb6d370ea89409e906",
+      "image_id": "sha256:dbaea59d1b4194257138a6434ec0820a13097dd7e900135e78daf9759fe2407a",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:8.4",
+      "repo_digest": "mysql@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902",
+      "image_id": "sha256:0f1a0ccadda3a1734d1db557e203ec58621d56fa248525016e85fe4f631311ec",
+      "architecture": "amd64",
+      "os": "linux",
+      "note": "Mapped as 8.4.13 in eval_bug_recovery.py IMAGE_MAP"
+    },
+    {
+      "tag": "mysql:9.0.0",
+      "repo_digest": "mysql@sha256:72a37ddc9f839cfd84f1f6815fb31ba26f37f4c200b90e49607797480e3be446",
+      "image_id": "sha256:5cde95de907d193090219b5b825b60439321cca331fb63bad4e2441a4c9b5f7a",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:9.3.0",
+      "repo_digest": "mysql@sha256:b9d8b7ec6e6aced08b1cfe50776f8e323c0a625adf4e10e69f90fc686ea10807",
+      "image_id": "sha256:850100bac3bef00dce10557b81d7f6ba8a9a573aebcd7c9a85709093860c6466",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:9.4.0",
+      "repo_digest": "mysql@sha256:135bc87cce147c3d28cecb9ad270b814cb52805af7ddeea83bfcaf157d05a6b2",
+      "image_id": "sha256:98dbb21ac6e2a564ebe755fd077cfb79101602ec73f64b6e771e06419393d9de",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:9.5.0",
+      "repo_digest": "mysql@sha256:57c892ddeb17e6c7dddf219914db017b2cf3e2797806a75424444b83622cc8ef",
+      "image_id": "sha256:b2150accc6e3f548dc144e1e9aeecca8e06eaa5eb0f0fde96013dec583e13625",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:9.6.0",
+      "repo_digest": "mysql@sha256:c5df04bee1a42b74a5841c6409e669cf62126cd0416f00c1cea8ab933b9361b9",
+      "image_id": "sha256:f4bf110498531f91e80936e0181b8b63bac636481065a63df2e63e1aac2b1548",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:9.7.0",
+      "repo_digest": "mysql@sha256:c11782aa2a96624c1efc121768641d96954faa136d6aa82751b032d8c426ffbc",
+      "image_id": "sha256:094aec64961bf03283c2c3a4dd8805dc3d61ff83dbc37eaabc30d9d3e379449c",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "mysql:9.7",
+      "repo_digest": "mysql@sha256:29abb0a179982e4a8928138bfc7f918af9eda64e7eeb1b1d084c1720a20159e6",
+      "image_id": "sha256:3234c1932b5583273f2a12735f99d44836f67dc63167bb8e16163a209ed54d3a",
+      "architecture": "amd64",
+      "os": "linux",
+      "note": "Mapped as 9.7.2 in eval_bug_recovery.py IMAGE_MAP"
+    },
+    {
+      "tag": "mysql:26.7.0",
+      "repo_digest": null,
+      "image_id": "sha256:d236310860c6d039bb44b1e0569de1e6b6806ec5c40aa7c63560590fbde6b649",
+      "architecture": "amd64",
+      "os": "linux",
+      "note": "Local image build/import with empty RepoDigests"
+    },
+    {
+      "tag": "mysql:26.10.0",
+      "repo_digest": "mysql@sha256:7b16ec7caa94ca7e92f4c5ec287de69d2e8738db056ceb629022951a6f6d910b",
+      "image_id": "sha256:bd99e7baa0197cef65b56edc498c0b098918c875aa0047e0b6f2b56e3b6dd45a",
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "tag": "postgres:17",
+      "repo_digest": "postgres@sha256:3b0cda93be7c8dba2ed484d19393d93845dc3dafb88973e248ba8e6d99d784e1",
+      "image_id": "sha256:81edcaa5ff2923f7be9c1f43d3e5076f29c6c9c216c86964b5fd038959404429",
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  ],
+  "reference_abstain_and_base_images": [
+    {
+      "tag": "pingcap/tidb:v8.5.8",
+      "repo_digest": "pingcap/tidb@sha256:df168c764bf2dfdb166dc37a5c3b0e210d29d5f3ab2d33317fd0fdf7b32037f5",
+      "image_id": "sha256:116430477c0811ef9df060b481d637cdb7a91ddcfe8cfd65c9dc9750ef7f2a60",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Trace-free Abstain/NoSurface reference engine"
+    },
+    {
+      "tag": "python:3.11-slim",
+      "repo_digest": "python@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535",
+      "image_id": "sha256:896edfbcbf0c29ad15681617a8886cb9871b7f24c5fde4606114c8ee6bfe4c70",
+      "architecture": "amd64",
+      "os": "linux",
+      "role": "Artifact container base image"
+    }
+  ],
+  "toolchain": {
+    "python": "3.10.12",
+    "pymysql": "1.2.0",
+    "duckdb": "1.5.6",
+    "duckdb_passlog": "v1.5.6 (Variegata) 069cc9f",
+    "duckdb_passlog_commit": "069cc9f9b5be802405797faecc284961b07c70ef",
+    "duckdb_passlog_patch": "patches/duckdb-passlog.patch",
+    "duckdb_passlog_build_script": "patches/build_duckdb_passlog.sh",
+    "sqlglot": "30.37.0 (vendored in vendor/)",
+    "psycopg2_binary": "2.9.13",
+    "pdflatex": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "bibtex": "BibTeX 0.99e (TeX Live 2026)",
+    "docker": "28.0.2, build 0442a73"
+  }
+}
