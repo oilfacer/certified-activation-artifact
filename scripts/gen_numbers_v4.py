@@ -94,6 +94,7 @@ def _emit_revision_macros(lines: list[str], data_dir: Path) -> None:
     gcov_ho = load_json(data_dir / "gcov_heldout_validation.json")
     dqp_mt = load_json(data_dir / "dqp_multitable_control.json")
     sbase = load_json(data_dir / "strong_baseline_comparison.json")
+    mdb_lts = load_json(data_dir / "mariadb_lts_regressions.json")
 
     lines.append("")
     lines.append("% --- Held-Out C++ Source-Level gcov Blind Validation ---")
@@ -126,6 +127,12 @@ def _emit_revision_macros(lines: list[str], data_dir: Path) -> None:
         emit(lines, f"num{mpfx}Rec", fmt_f(mv["recall"], 3))
         emit(lines, f"num{mpfx}RecPct", fmt_pct(mv["recall"], 1))
         emit(lines, f"num{mpfx}Fone", fmt_f(mv["f1"], 3))
+        if "fdr_wilson" in mv:
+            emit(lines, f"num{mpfx}FdrCI", fmt_ci_pct(mv["fdr_wilson"][0], mv["fdr_wilson"][1], 1))
+        if "recall_wilson" in mv:
+            emit(lines, f"num{mpfx}RecCI", fmt_ci_pct(mv["recall_wilson"][0], mv["recall_wilson"][1], 1))
+        if "precision_wilson" in mv:
+            emit(lines, f"num{mpfx}PrecCI", fmt_ci_pct(mv["precision_wilson"][0], mv["precision_wilson"][1], 1))
         if "exact_verdict_agreement" in mv:
             emit(lines, f"num{mpfx}ExactAgree", fmt_int(mv["exact_verdict_agreement"]))
             emit(lines, f"num{mpfx}ExactTotal", fmt_int(mv["exact_verdict_total"]))
@@ -292,16 +299,35 @@ def _emit_revision_macros(lines: list[str], data_dir: Path) -> None:
     emit(lines, "numZezHoSent", fmt_int(len(zz["heldout_gcov_26"]["sentinel_recovered_cells"])))
 
     u3 = sbase["unblocking_and_provenance"]["unblocking_3tier"]
-    wr3 = u3["Witness" + "Repair"]
-    uo3 = u3["Unguided-Ops"]
-    emit(lines, "numRepWrExact", fmt_int(wr3["exact_fixture_preserved"]))
-    emit(lines, "numRepWrExactPct", fmt_pct(wr3["exact_fixture_rate"], 1))
-    emit(lines, "numRepWrScaled", fmt_int(wr3["sql_preserved_db_scaled"]))
-    emit(lines, "numRepWrScaledPct", fmt_pct(wr3["sql_preserved_db_scaled_rate"], 1))
-    emit(lines, "numRepUoExact", fmt_int(uo3["exact_fixture_preserved"]))
-    emit(lines, "numRepUoExactPct", fmt_pct(uo3["exact_fixture_rate"], 1))
-    emit(lines, "numRepUoScaled", fmt_int(uo3["sql_preserved_db_scaled"]))
-    emit(lines, "numRepUoScaledPct", fmt_pct(uo3["sql_preserved_db_scaled_rate"], 1))
+    tier_var_map = [
+        ("Witness" + "Repair", "Wr"),
+        ("Unguided-Ops", "Uo"),
+        ("No-DePreempt", "Ndp"),
+        ("No-Substrate", "Nsub"),
+        ("No-AST", "Nast"),
+        ("OuterWrap", "Ow"),
+    ]
+    for mname, mpfx in tier_var_map:
+        m3 = u3[mname]
+        emit(lines, f"numRep{mpfx}Exact", fmt_int(m3["exact_fixture_preserved"]))
+        emit(lines, f"numRep{mpfx}ExactPct", fmt_pct(m3["exact_fixture_rate"], 1))
+        emit(lines, f"numRep{mpfx}Scaled", fmt_int(m3["sql_preserved_db_scaled"]))
+        emit(lines, f"numRep{mpfx}ScaledPct", fmt_pct(m3["sql_preserved_db_scaled_rate"], 1))
+        emit(lines, f"numRep{mpfx}Relax", fmt_int(m3["query_relaxed"]))
+        emit(lines, f"numRep{mpfx}RelaxPct", fmt_pct(m3["query_relaxed_rate"], 1))
+
+    lines.append("")
+    lines.append("% --- Cross-Engine MariaDB 12.3.2->12.3.3 Upstream Regressions ---")
+    msum = mdb_lts["summary"]
+    emit(lines, "numMdbLtsBugs", fmt_int(msum["n_bugs"]))
+    emit(lines, "numMdbLtsRepro", fmt_int(msum["reproduced_2x"]))
+    emit(lines, "numMdbLtsBuggyMismatch", fmt_int(msum["buggy_single_release_mismatch"]))
+    emit(lines, "numMdbLtsFixedCert", fmt_int(msum["fixed_certified"]))
+    emit(lines, "numMdbLtsFixedFP", fmt_int(msum["fixed_false_positives"]))
+    emit(lines, "numMdbLtsPlanInv", fmt_int(msum["plan_invariant_post_fix"]))
+    emit(lines, "numMdbLtsTraceInv", fmt_int(msum["trace_invariant_post_fix"]))
+    emit(lines, "numMdbLtsContamFG", fmt_int(msum["unreset_contamination_false_greens"]))
+    emit(lines, "numMdbLtsContamRec", fmt_int(msum["contamination_recovered"]))
 
 
 def render_numbers(data_dir: Path, integ_dir: Path | None = None) -> str:
@@ -958,9 +984,12 @@ def render_numbers(data_dir: Path, integ_dir: Path | None = None) -> str:
     emit(lines, "numMoziMyMatChose", fmt_int(mz_my["per_rewrite"]["materialization"]["mozi_chose"]))
     emit(lines, "numMoziMyLsChose", fmt_int(mz_my["per_rewrite"]["loosescan"]["mozi_chose"]))
     emit(lines, "numMoziMyDwChose", fmt_int(mz_my["per_rewrite"]["duplicateweedout"]["mozi_chose"]))
-    emit(lines, "numMoziMyStDChose", fmt_int(mz_my["per_rewrite"]["subquery_to_derived"]["mozi_chose"]))
-    emit(lines, "numMoziMyStDGateAct", fmt_int(mz_my["per_rewrite"]["subquery_to_derived"]["fullsweep_gate_active"]))
-    emit(lines, "numMoziMyStDGateFP", fmt_pct(mz_my["per_rewrite"]["subquery_to_derived"]["fullsweep_gate_fp_rate"], 2))
+    std_d = mz_my["per_rewrite"]["subquery_to_derived"]
+    std_true = int(std_d["fullsweep_gate_active"]) - round(std_d["fullsweep_gate_active"] * std_d["fullsweep_gate_fp_rate"])
+    emit(lines, "numMoziMyStDChose", fmt_int(std_d["mozi_chose"]))
+    emit(lines, "numMoziMyStDTrueAct", fmt_int(std_true))
+    emit(lines, "numMoziMyStDGateAct", fmt_int(std_d["fullsweep_gate_active"]))
+    emit(lines, "numMoziMyStDGateFP", fmt_pct(std_d["fullsweep_gate_fp_rate"], 2))
     emit(lines, "numMoziMyBmOneChose", fmt_int(mz_my["overall"]["mozi_chose"]))
     emit(lines, "numMoziMyBmOneFP", fmt_pct(mz_my["overall"]["bm1_fp_rate"], 2))
     emit(lines, "numMoziMyBmTwoActive", fmt_int(mz_my["bm2"]["active"]))
@@ -1448,7 +1477,9 @@ def run_selftest(data_dir: Path, integ_dir: Path | None) -> None:
     assert trace_val["validation"]["agreements"] == trace_val["validation"]["cells"]
 
     gcov_ho = load_json(data_dir / "gcov_heldout_validation.json")
-    assert gcov_ho["cells"] == 26 and gcov_ho["summary"]["CertifyPass"]["fp"] == 0
+    assert gcov_ho["cells"] == 72 and gcov_ho["summary"]["CertifyPass"]["fp"] == 0
+    mdb_lts = load_json(data_dir / "mariadb_lts_regressions.json")
+    assert mdb_lts["summary"]["n_bugs"] == 2 and mdb_lts["summary"]["fixed_false_positives"] == 0
     dqp_mt = load_json(data_dir / "dqp_multitable_control.json")
     assert dqp_mt["multi_table_databases"] >= 1 and dqp_mt["queries_with_join"] > 0
     sbase = load_json(data_dir / "strong_baseline_comparison.json")

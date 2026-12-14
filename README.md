@@ -24,12 +24,13 @@ artifact/
 │   ├── Dockerfile.mysql94-gcov# Reproducible MySQL 9.4.0 (-DENABLE_GCOV=ON) build for §4.1 validation
 │   ├── duckdb-passlog.patch   # Unified diff against DuckDB v1.5.6 (069cc9f9b5be802405797faecc284961b07c70ef)
 │   └── build_duckdb_passlog.sh# Standalone CMake+Ninja Release build script for duckdb-passlog
-├── data/                      # 15 bundled verified JSON datasets (~13 MB)
+├── data/                      # 16 bundled verified JSON datasets (~13 MB)
 │   ├── scaled_clean_calibration.json
 │   ├── real_fuzzer_summary.json
 │   ├── raw_corpus_reconciliation.json
 │   ├── witness_repair_results.json
 │   ├── bug_recovery_results.json
+│   ├── mariadb_lts_regressions.json   # Cross-release MariaDB 12.3.2->12.3.3 regressions (MDEV-17846, MDEV-40143)
 │   ├── third_party_bugs.json
 │   ├── qualifying_bugs.json
 │   ├── mysql_load.json                # 120-worker load sweep evidence
@@ -37,7 +38,7 @@ artifact/
 │   ├── mysql_epoch.json               # MySQL post-switch settlement / epoch stability
 │   ├── dqp_full_switch_audit.json     # SQLancer stock 25-switch + 32-hint DQP audit
 │   ├── dqp_multitable_control.json    # SQLancer patched multi-table DQP ablation (seed 424242)
-│   ├── gcov_heldout_validation.json   # Independent MySQL 9.4.0 gcov blind validation (26 cells)
+│   ├── gcov_heldout_validation.json   # Independent MySQL 9.4.0 gcov blind validation (72 cells)
 │   ├── strong_baseline_comparison.json# Mozi/432-cell/30-cell Trace-First/cluster CIs/unblocking tiers
 │   └── trace_validation_overhead.json # Source/EXPLAIN ANALYZE validation & overhead breakdown
 ├── vendor/                    # Vendored sqlglot==30.37.0 (zero external pip/network dependency for --selftest)
@@ -47,6 +48,7 @@ artifact/
     ├── certify_pass_v4.py
     ├── witness_repair_v4.py
     ├── eval_bug_recovery.py
+    ├── eval_mariadb_lts_bugs.py
     ├── probe_bugs.py
     ├── build_real_fuzzer_summary.py
     ├── audit_dqp_full_switches.py
@@ -72,7 +74,7 @@ bash ./reproduce_tables.sh --from-json
 ```
 
 This runs:
-1. `--selftest` on all 12 core/evaluation scripts plus `audit_zero_llm.py` (13 suites total).
+1. `--selftest` on all 13 core/evaluation scripts plus `audit_zero_llm.py` (14 suites total).
 2. `gen_numbers_v4.py --data-dir "$ART/data"` and `gen_figures_v4.py --data-dir "$ART/data"` into an isolated staging directory, followed by `diff -u` byte-for-byte parity checks against `../numbers_v4.tex` and `../figures/*.tex` (when present).
 3. `../build.sh --clean` (when present), verifying `11.50 <= body_pages <= 12.00`, `warnings=0`, `overfull=0`, `leaks=0`, and BibTeX `warning$ -- 0`.
 4. `audit_zero_llm.py --check` and `sha256sum -c SHA256SUMS`.
@@ -141,7 +143,7 @@ Every numerical claim in `paper_a_v4` is emitted deterministically from `data/*.
 | **Table 12 (`tab:unblock_routing`)** | §6.2 | `witness_repair_results.json` | `witness_repair_v4.py`, `gen_numbers_v4.py` | `--from-json` |
 | **Table 13 (`tab:actionability`)** | §6.2 | `witness_repair_results.json`, `strong_baseline_comparison.json` | `witness_repair_v4.py --evaluate --pools 1,2,3 --budget 6`, `eval_strong_baselines.py`, `gen_numbers_v4.py` | `--from-json` |
 | **Fig. 4 (`fig:repair`)** | §6.2 | `witness_repair_results.json` | `gen_figures_v4.py` | `--from-json` |
-| **Table 14 (`tab:bug_recovery`)** | §6.3 | `bug_recovery_results.json` | `eval_bug_recovery.py`, `gen_numbers_v4.py` | `--from-json`, `--live-smoke` (`Bug#37308710`, `Bug#35634714`) |
+| **Table 14 (`tab:bug_recovery`)** | §6.3 | `bug_recovery_results.json`, `mariadb_lts_regressions.json` | `eval_bug_recovery.py`, `eval_mariadb_lts_bugs.py`, `gen_numbers_v4.py` | `--from-json`, `--live-smoke` (`Bug#37308710`, `Bug#35634714`) |
 
 ---
 
@@ -154,9 +156,9 @@ Every numerical claim in `paper_a_v4` is emitted deterministically from `data/*.
     - To run `--live-smoke` from inside the container, pass the host Docker socket and host networking: `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --network host -v "$PWD:/artifact" -w /artifact paper-a-artifact bash ./reproduce_tables.sh --live-smoke`.
 - **(b) Input Data & Bundled Datasets**:
   - All `certify_pass_v4.py` and `eval_bug_recovery.py` schemas, substrates, and SQL fixtures are deterministically synthesized in Python with zero external downloads.
-  - Pre-collected empirical datasets and raw-corpus aggregates (~13 MB total across 15 JSON files) are bundled in `data/*.json` and verified by `SHA256SUMS`.
+  - Pre-collected empirical datasets and raw-corpus aggregates (~13 MB total across 16 JSON files) are bundled in `data/*.json` and verified by `SHA256SUMS`.
 - **(c) Execution Protocol & Expected Runtimes**:
-  - `bash ./reproduce_tables.sh --from-json`: ~10–15 s (runs all 13 `--selftest` suites, byte-for-byte JSON-to-TeX parity checks, full `pdflatex`/`bibtex` build if the parent manuscript tree is present, zero-LLM AST audit, and `sha256sum -c SHA256SUMS`).
+  - `bash ./reproduce_tables.sh --from-json`: ~10–15 s (runs all 14 `--selftest` suites, byte-for-byte JSON-to-TeX parity checks, full `pdflatex`/`bibtex` build if the parent manuscript tree is present, zero-LLM AST audit, and `sha256sum -c SHA256SUMS`).
   - `bash ./reproduce_tables.sh --live-smoke`: ~35–45 s (ephemeral MySQL 9.7.4/9.7.1/8.0.32/8.4.10 and MariaDB 12.3.3 Docker checks + DuckDB 1.5.6 check; automatic cleanup).
   - Additional live evaluations (`validate_gcov_heldout.py --run --gcov-image mysql94-gcov:latest` on `mysql:9.4.0` + `mysql94-gcov:latest`, `audit_dqp_multitable_control.py --run --sqlancer-dir <PATH>` at pinned `sqlancer/sqlancer` commit `6a198da9856d2a099b5fa6e2cb5367751aa9d4bb` with `--random-seed 424242`, `eval_strong_baselines.py --run` with bootstrap seed `202604` + live 30-cell `Trace-First` check on `mysql:9.7.4`) run in ephemeral containers and complete in ~2–8 min depending on warm container startup.
   - Full 432-cell live calibration (`certify_pass_v4.py --calibrate --grid scaled --engines mysql974,mysql8410,mariadb1233 --repeats 3`) and full upstream bug suite (`eval_bug_recovery.py`) take ~10–25 min depending on container cold-start speed.

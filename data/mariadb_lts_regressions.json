@@ -1,0 +1,129 @@
+{
+  "bugs": [
+    {
+      "bug_id": "MDEV-17846",
+      "buggy_compound_off_rows": [
+        "1\t10",
+        "2\tNULL"
+      ],
+      "buggy_default_rows": [
+        "1\tNULL",
+        "2\tNULL"
+      ],
+      "buggy_single_off_rows": [
+        "1\t10",
+        "2\tNULL"
+      ],
+      "buggy_version": "12.3.2",
+      "contamination_sensitivity": {
+        "certifypass_intercepted_and_recovered": true,
+        "fixed_fp": false,
+        "injected_flag": "derived_merge=off",
+        "unreset_blind_false_green": true,
+        "unreset_rows": [
+          "1\t10",
+          "2\tNULL"
+        ]
+      },
+      "engine": "mariadb",
+      "fixed_default_rows": [
+        "1\t10",
+        "2\tNULL"
+      ],
+      "fixed_off_rows": [
+        "1\t10",
+        "2\tNULL"
+      ],
+      "fixed_version": "12.3.3",
+      "reproduced_2x": true,
+      "single_release_buggy": {
+        "oracle_mismatch": true,
+        "reason_code": "DEGENERATE",
+        "verdict": "ABSTAIN"
+      },
+      "single_release_fixed": {
+        "oracle_mismatch": false,
+        "reason_code": "DIRECT_WITNESS",
+        "verdict": "CERTIFIED"
+      },
+      "surface_invariance": {
+        "plan_invariant": true,
+        "trace_invariant": true
+      },
+      "target": "derived_merge",
+      "title": "Wrong result with grouping select from merged derived table",
+      "url": "https://jira.mariadb.org/browse/MDEV-17846"
+    },
+    {
+      "bug_id": "MDEV-40143",
+      "buggy_compound_off_rows": [
+        "1",
+        "1"
+      ],
+      "buggy_default_rows": [
+        "NULL"
+      ],
+      "buggy_single_off_rows": [
+        "1"
+      ],
+      "buggy_version": "12.3.2",
+      "contamination_sensitivity": {
+        "certifypass_intercepted_and_recovered": true,
+        "fixed_fp": false,
+        "injected_flag": "derived_merge=off",
+        "unreset_blind_false_green": true,
+        "unreset_rows": [
+          "1"
+        ]
+      },
+      "engine": "mariadb",
+      "fixed_default_rows": [
+        "1",
+        "1"
+      ],
+      "fixed_off_rows": [
+        "1",
+        "1"
+      ],
+      "fixed_version": "12.3.3",
+      "reproduced_2x": true,
+      "single_release_buggy": {
+        "oracle_mismatch": true,
+        "reason_code": "DEGENERATE",
+        "verdict": "ABSTAIN"
+      },
+      "single_release_fixed": {
+        "oracle_mismatch": false,
+        "reason_code": "DIRECT_WITNESS",
+        "verdict": "CERTIFIED"
+      },
+      "surface_invariance": {
+        "plan_invariant": true,
+        "trace_invariant": true
+      },
+      "target": "derived_merge",
+      "title": "Inconsistent ST_IsValid() result on CTE over RIGHT JOIN with ST_Dimension()",
+      "url": "https://jira.mariadb.org/browse/MDEV-40143"
+    }
+  ],
+  "engine": "mariadb",
+  "paper_b_overlap": 0,
+  "runtime_seconds": 19.52,
+  "schema_version": "1.0",
+  "summary": {
+    "buggy_single_release_mismatch": 2,
+    "contamination_recovered": 2,
+    "fixed_certified": 2,
+    "fixed_false_positives": 0,
+    "n_bugs": 2,
+    "plan_invariant_post_fix": 2,
+    "reproduced_2x": 2,
+    "trace_invariant_post_fix": 2,
+    "unreset_contamination_false_greens": 2
+  },
+  "versions": [
+    "12.3.2",
+    "12.3.3"
+  ],
+  "zero_llm": true
+}

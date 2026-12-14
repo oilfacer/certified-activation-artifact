@@ -48,6 +48,7 @@ run_from_json() {
     certify_pass_v4.py \
     witness_repair_v4.py \
     eval_bug_recovery.py \
+    eval_mariadb_lts_bugs.py \
     probe_bugs.py \
     build_real_fuzzer_summary.py \
     audit_dqp_full_switches.py \

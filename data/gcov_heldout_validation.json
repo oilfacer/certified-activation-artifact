@@ -1,6 +1,6 @@
 {
-  "abstain_0eq0_cells": 3,
-  "cells": 26,
+  "abstain_0eq0_cells": 6,
+  "cells": 72,
   "engine_version": "9.4.0",
   "gcov_image": "wzd_llm_mysql94_gcov:latest",
   "held_out": true,
@@ -3053,109 +3053,5552 @@
       },
       "slice": "pos_marker",
       "target": "semijoin"
+    },
+    {
+      "cell_id": "ho_dm_bare_proj_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_merge APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"o\",\"eq_ref\",\"primary\",\"\"],[2,\"DERIVED\",\"lineitems\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"o\",\"index\",\"idx_status\",\"using index\"],[1,\"SIMPLE\",\"lineitems\",\"ref\",\"idx_oid\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 40,
+      "gcov_rows_on": 40,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "unmarked_dm_cte",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_three_way_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_merge APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"ref\",\"idx_status\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"\"],[1,\"PRIMARY\",\"<derived#>\",\"ref\",\"<auto_key#>\",\"\"],[2,\"DERIVED\",\"events\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"o\",\"ref\",\"idx_status\",\"using where\"],[1,\"SIMPLE\",\"a\",\"eq_ref\",\"primary\",\"\"],[1,\"SIMPLE\",\"events\",\"ref\",\"idx_aid\",\"using index\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 34,
+      "gcov_rows_on": 34,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "unmarked_dm_cte",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_cte_filter_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_merge APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"o\",\"ref\",\"idx_cid\",\"using index\"],[2,\"DERIVED\",\"accounts\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"accounts\",\"all\",\"\",\"using where\"],[1,\"SIMPLE\",\"o\",\"ref\",\"idx_cid\",\"using index\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 10,
+      "gcov_rows_on": 10,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "unmarked_dm_cte",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_cte_expr_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_merge APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"a\",\"ref\",\"idx_tier\",\"using index\"],[1,\"PRIMARY\",\"<derived#>\",\"ref\",\"<auto_key#>\",\"\"],[2,\"DERIVED\",\"orders\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"a\",\"ref\",\"idx_tier\",\"using index\"],[1,\"SIMPLE\",\"orders\",\"ref\",\"idx_cid\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 8,
+      "gcov_rows_on": 8,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "unmarked_dm_cte",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_blocked_distinct",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"\"],[2,\"DERIVED\",\"orders\",\"all\",\"\",\"using temporary\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"\"],[2,\"DERIVED\",\"orders\",\"all\",\"\",\"using temporary\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 40,
+      "gcov_rows_on": 40,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "unmarked_dm_cte",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_blocked_union",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"\"],[2,\"DERIVED\",\"orders\",\"ref\",\"idx_status\",\"\"],[3,\"UNION\",\"events\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"\"],[2,\"DERIVED\",\"orders\",\"ref\",\"idx_status\",\"\"],[3,\"UNION\",\"events\",\"all\",\"\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 23,
+      "gcov_rows_on": 23,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "unmarked_dm_cte",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_blocked_having",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"using index\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"using index\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 20,
+      "gcov_rows_on": 20,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "unmarked_dm_cte",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_blocked_window",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"\"],[2,\"DERIVED\",\"orders\",\"all\",\"\",\"using filesort\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"\"],[2,\"DERIVED\",\"orders\",\"all\",\"\",\"using filesort\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 1,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 1,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 12,
+      "gcov_rows_on": 12,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "unmarked_dm_cte",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dcp_applied_groupby_cid",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_condition_pushdown APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 10,
+      "gcov_rows_on": 10,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "unmarked_dcp",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_dcp_applied_union_in",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_condition_pushdown APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_status\",\"using index\"],[3,\"UNION\",\"lineitems\",\"index\",\"idx_sku\",\"using index\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"orders\",\"range\",\"primary\",\"using where\"],[3,\"UNION\",\"lineitems\",\"range\",\"primary\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 2
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 8,
+      "gcov_rows_on": 8,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "unmarked_dcp",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_dcp_applied_cte_groupby",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_condition_pushdown APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"lineitems\",\"index\",\"idx_sku\",\"using index\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"lineitems\",\"range\",\"idx_sku\",\"using where; using index\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 5,
+      "gcov_rows_on": 5,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "unmarked_dcp",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_dcp_applied_having_push",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_condition_pushdown APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_status\",\"\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_status\",\"\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 1,
+      "gcov_rows_on": 1,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "unmarked_dcp",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_dcp_blocked_limit_union",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "switch-inert / structural guard: the target pass is absent and no competing pass changes with the switch (derived handling: d_ulim=materialized).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_status\",\"using index\"],[3,\"UNION\",\"lineitems\",\"all\",\"\",\"\"],[4,\"UNION RESULT\",\"<union#,#>\",\"all\",\"\",\"using temporary; using filesort\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_status\",\"using index\"],[3,\"UNION\",\"lineitems\",\"all\",\"\",\"\"],[4,\"UNION RESULT\",\"<union#,#>\",\"all\",\"\",\"using temporary; using filesort\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 15,
+      "gcov_rows_on": 15,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "silent_guard_exit",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_dcp_blocked_window_part",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (condition_to_push='(`d_wpart`.`rk` <= 6)' original='(`d_wpart`.`rk` <= 6)' remaining=None).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"lineitems\",\"all\",\"\",\"using filesort\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"lineitems\",\"all\",\"\",\"using filesort\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 1,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 6,
+      "gcov_rows_on": 6,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "invoked_no_transform",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_s2d_scalar_count_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target subquery_to_derived APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"a\",\"range\",\"idx_tier\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"o\",\"ref\",\"idx_cid\",\"using index\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"a\",\"range\",\"idx_tier\",\"using where; using index\"],[1,\"PRIMARY\",\"<derived#>\",\"ref\",\"<auto_key#>\",\"\"],[2,\"DERIVED\",\"o\",\"index\",\"idx_cid\",\"using index\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over orders: no; 1 outer/unrelated derived wrapper(s) rejected as wrapper contamination",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "derived scalar shape=True (derived=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 1
+        }
+      },
+      "gcov_rows_off": 15,
+      "gcov_rows_on": 15,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_s2d_scalar_min_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target subquery_to_derived APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"ref\",\"idx_status\",\"using index\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"ref\",\"idx_oid\",\"\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"o\",\"ref\",\"idx_status\",\"using index\"],[1,\"PRIMARY\",\"<derived#>\",\"ref\",\"<auto_key#>\",\"\"],[2,\"DERIVED\",\"l\",\"index\",\"idx_oid\",\"\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over lineitems: no; 1 outer/unrelated derived wrapper(s) rejected as wrapper contamination",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "derived scalar shape=True (derived=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 1
+        }
+      },
+      "gcov_rows_off": 13,
+      "gcov_rows_on": 13,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_s2d_table_in_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "PREEMPTED: target applied on the enabling arm, but the off arm is captured by another pass (predicate consumed by an earlier pass: IN (SELECT) -> EXISTS (CORRELATED SELECT); IN (SELECT) -> materialization); the contrast does not isolate the target pass.",
+          "reason_code": "PREEMPTED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"index_subquery\",\"idx_oid\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"o\",\"eq_ref\",\"primary\",\"using index\"],[2,\"DERIVED\",\"l\",\"index\",\"idx_oid\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over lineitems: no; 1 outer/unrelated derived wrapper(s) rejected as wrapper contamination",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "derived scalar shape=True (derived=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 1,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 20,
+      "gcov_rows_on": 20,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_s2d_where_exists_ev_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target subquery_to_derived APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"a\",\"index\",\"idx_tier\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"e\",\"ref\",\"idx_aid\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"DERIVED\",\"e\",\"index\",\"idx_aid\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over events: no; 1 outer/unrelated derived wrapper(s) rejected as wrapper contamination",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "derived scalar shape=True (derived=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 1,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 15,
+      "gcov_rows_on": 15,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_sj_exists_acc_ev_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target semijoin APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": true,
+          "Proxy-Diff": true,
+          "Proxy-Pos": true,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"a\",\"index\",\"idx_tier\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"e\",\"ref\",\"idx_aid\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"<subquery#>\",\"all\",\"\",\"using where\"],[1,\"SIMPLE\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"MATERIALIZED\",\"e\",\"all\",\"\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "ACTIVATED",
+            "detail": "target-specific semijoin marker(s): <subquery>,Materialize",
+            "hits": [
+              "<subquery>",
+              "Materialize"
+            ],
+            "markers": [
+              "semijoin",
+              "firstmatch",
+              "loosescan",
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "semijoin-operator shape=True (subquery=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 1
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 1,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 6,
+      "gcov_rows_on": 6,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "semijoin"
+    },
+    {
+      "cell_id": "ho_sj_in_orders_li_applied",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "switch-inert / structural guard: the target pass is absent and no competing pass changes with the switch (no trace entry for the target pass; its precondition returned false before the trace was emitted (silent guard)).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": false,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"index_subquery\",\"idx_oid\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"l\",\"ref\",\"idx_sku\",\"start temporary\"],[1,\"SIMPLE\",\"o\",\"eq_ref\",\"primary\",\"using index; end temporary\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target-specific semijoin marker(s): none",
+            "hits": [],
+            "markers": [
+              "semijoin",
+              "firstmatch",
+              "loosescan",
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "semijoin-operator shape=False (subquery=False dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 1,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 7,
+      "gcov_rows_on": 7,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "semijoin"
+    },
+    {
+      "cell_id": "ho_mat_applied_lineitems",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "PREEMPTED: the target pass never appears; the predicate is consumed by another pass that changes with the switch (predicate consumed by an earlier pass: IN (SELECT) -> EXISTS (CORRELATED SELECT)).",
+          "reason_code": "PREEMPTED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"a\",\"index\",\"idx_tier\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"a\",\"index\",\"idx_tier\",\"using where; using index\"],[2,\"SUBQUERY\",\"l\",\"all\",\"\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target MATERIALIZED operator over lineitems: no",
+            "hits": [],
+            "markers": [
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "semijoin-operator shape=True (subquery=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 10,
+      "gcov_rows_on": 10,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "materialization"
+    },
+    {
+      "cell_id": "ho_mat_applied_ord_status",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "PREEMPTED: the target pass never appears; the predicate is consumed by another pass that changes with the switch (predicate consumed by an earlier pass: IN (SELECT) -> EXISTS (CORRELATED SELECT)).",
+          "reason_code": "PREEMPTED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_status\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"a\",\"ref\",\"idx_tier\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_status\",\"using where; using index\"],[2,\"SUBQUERY\",\"a\",\"ref\",\"idx_tier\",\"\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target MATERIALIZED operator over accounts: no",
+            "hits": [],
+            "markers": [
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "semijoin-operator shape=True (subquery=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 40,
+      "gcov_rows_on": 40,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "materialization"
+    },
+    {
+      "cell_id": "ho_sentinel_nonempty_dm",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target derived_merge APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"o\",\"ref\",\"idx_cid\",\"using index\"],[2,\"DERIVED\",\"accounts\",\"index_merge\",\"idx_tier,primary\",\"using union(idx_tier,primary); using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"accounts\",\"index_merge\",\"idx_tier,primary\",\"using union(idx_tier,primary); using where\"],[1,\"SIMPLE\",\"o\",\"ref\",\"idx_cid\",\"using index\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 2,
+      "gcov_rows_on": 2,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_sentinel_nonempty_s2d",
+      "eval": {
+        "certify_pass": {
+          "authority": "DIRECT_WITNESS",
+          "reason": "direct witness: target subquery_to_derived APPLIED only on the enabling arm, with structural isolation; control and observability pass. Work=work-neutral (amplification is reported, not required).",
+          "reason_code": "DIRECT_WITNESS",
+          "verdict": "CERTIFIED"
+        },
+        "claims": {
+          "CertifyPass": true,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index_merge\",\"idx_status,primary\",\"using union(idx_status,primary); using where\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"ref\",\"idx_oid\",\"\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"o\",\"index_merge\",\"idx_status,primary\",\"using union(idx_status,primary); using where\"],[1,\"PRIMARY\",\"<derived#>\",\"ref\",\"<auto_key#>\",\"\"],[2,\"DERIVED\",\"l\",\"index\",\"idx_oid\",\"\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over lineitems: no; 1 outer/unrelated derived wrapper(s) rejected as wrapper contamination",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "derived scalar shape=True (derived=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 1
+        }
+      },
+      "gcov_rows_off": 1,
+      "gcov_rows_on": 1,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DIRECT_WITNESS",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_APPLIED",
+        "verdict": "CERTIFIED"
+      },
+      "slice": "pos_marker",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_s2d_blocked_having_min",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "wrapper hijacking: the switch changes an unrelated derived wrapper while the named target pass is not applied (no trace entry for the target pass; its precondition returned false before the trace was emitted (silent guard)).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": false,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"l\",\"all\",\"\",\"\"],[2,\"SUBQUERY\",\"\",\"\",\"\",\"select tables optimized away\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"l\",\"all\",\"\",\"\"],[2,\"SUBQUERY\",\"o\",\"index\",\"idx_status\",\"using index\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over orders: no",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "derived scalar shape=False (derived=False dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 1,
+      "gcov_rows_on": 1,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "silent_guard_exit",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_s2d_blocked_union_orders",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "switch-inert / structural guard: the target pass is absent and no competing pass changes with the switch (no trace entry for the target pass; its precondition returned false before the trace was emitted (silent guard)).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": false,
+          "Proxy-Shape": false,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using index\"],[2,\"DEPENDENT SUBQUERY\",\"e\",\"ref\",\"idx_aid\",\"\"],[3,\"UNCACHEABLE UNION\",\"\",\"\",\"\",\"no tables used\"],[4,\"UNION RESULT\",\"<union#,#>\",\"all\",\"\",\"using temporary\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using index\"],[2,\"DEPENDENT SUBQUERY\",\"e\",\"ref\",\"idx_aid\",\"\"],[3,\"UNCACHEABLE UNION\",\"\",\"\",\"\",\"no tables used\"],[4,\"UNION RESULT\",\"<union#,#>\",\"all\",\"\",\"using temporary\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over events: no",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "derived scalar shape=False (derived=False dependent=True)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 4,
+          "8918": 0,
+          "8967": 0,
+          "8969": 1,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 40,
+      "gcov_rows_on": 40,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "silent_guard_exit",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_s2d_blocked_limit_li",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "switch-inert / structural guard: the target pass is absent and no competing pass changes with the switch (no trace entry for the target pass; its precondition returned false before the trace was emitted (silent guard)).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": false,
+          "Proxy-Shape": false,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using index\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"ref\",\"idx_oid\",\"using filesort\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using index\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"ref\",\"idx_oid\",\"using filesort\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over lineitems: no",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "derived scalar shape=False (derived=False dependent=True)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 1,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 40,
+      "gcov_rows_on": 40,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "silent_guard_exit",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_s2d_blocked_notin_null_ev",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "switch-inert / structural guard: the target pass is absent and no competing pass changes with the switch (predicate consumed by an earlier pass: IN (SELECT) -> EXISTS (CORRELATED SELECT); IN (SELECT) -> materialization).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using where; using index\"],[2,\"SUBQUERY\",\"e\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using where; using index\"],[2,\"SUBQUERY\",\"e\",\"all\",\"\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target derived/materialized rewrite over events: no",
+            "hits": [],
+            "markers": [
+              "<derived",
+              "materialize",
+              "materialized"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "materialized anti-join shape=True (materialized=False dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 22,
+      "gcov_rows_on": 22,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "silent_guard_exit",
+      "target": "subquery_to_derived"
+    },
+    {
+      "cell_id": "ho_sj_notin_nullable_ord_ev",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "switch-inert / structural guard: the target pass is absent and no competing pass changes with the switch (predicate consumed by an earlier pass: IN (SELECT) -> EXISTS (CORRELATED SELECT); IN (SELECT) -> materialization).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using where; using index\"],[2,\"SUBQUERY\",\"e\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_cid\",\"using where; using index\"],[2,\"SUBQUERY\",\"e\",\"all\",\"\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target-specific semijoin marker(s): none",
+            "hits": [],
+            "markers": [
+              "semijoin",
+              "firstmatch",
+              "loosescan",
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "materialized anti-join shape=True (materialized=False dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 28,
+      "gcov_rows_on": 28,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "silent_guard_exit",
+      "target": "semijoin"
+    },
+    {
+      "cell_id": "ho_mat_blocked_corr_li",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "switch-inert / structural guard: the target pass is absent and no competing pass changes with the switch (no trace entry for the target pass; its precondition returned false before the trace was emitted (silent guard)).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": false,
+          "Proxy-Shape": false,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_status\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"ref\",\"idx_oid\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_status\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"l\",\"ref\",\"idx_oid\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target MATERIALIZED operator over lineitems: no",
+            "hits": [],
+            "markers": [
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "semijoin-operator shape=False (subquery=True dependent=True)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 29,
+      "gcov_rows_on": 29,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "silent_guard_exit",
+      "target": "materialization"
+    },
+    {
+      "cell_id": "ho_dcp_invoked_join_nonpush_acc",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (condition_to_push=None original='((`d_acc`.`tot` > (`a`.`tier` * 40)) and (`a`.`aid` = `d_acc`.`cid`))' remaining='((`d_acc`.`tot` > (`a`.`tier` * 40)) and (`a`.`aid` = `d_acc`.`cid`))').",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using where\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using where\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 10,
+      "gcov_rows_on": 10,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "invoked_no_transform",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_dcp_invoked_window_ord",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (condition_to_push='(`d_win2`.`rk` <= 4)' original='(`d_win2`.`rk` <= 4)' remaining=None).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"orders\",\"all\",\"\",\"using filesort\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"orders\",\"all\",\"\",\"using filesort\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 1,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 4,
+      "gcov_rows_on": 4,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "invoked_no_transform",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_dm_invoked_rejected_agg_cte",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": false,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": false
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "masked structural plan diff=False",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_status\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"orders\",\"index\",\"idx_status\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 2,
+      "gcov_rows_on": 2,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "invoked_no_transform",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_wrap_groupby_outer",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"<derived#>\",\"all\",\"\",\"\"],[3,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[3,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 2,
+          "1132": 2,
+          "1156": 0,
+          "1615": 2
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 10,
+      "gcov_rows_on": 10,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "wrapper_hijacking",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_wrap_distinct_outer",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"DERIVED\",\"<derived#>\",\"all\",\"\",\"\"],[3,\"DERIVED\",\"lineitems\",\"all\",\"\",\"using where; using temporary\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[3,\"DERIVED\",\"lineitems\",\"all\",\"\",\"using where; using temporary\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 25,
+      "gcov_rows_on": 25,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "wrapper_hijacking",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_wrap_union_outer",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using filesort\"],[2,\"DERIVED\",\"<derived#>\",\"all\",\"\",\"\"],[3,\"DERIVED\",\"orders\",\"ref\",\"idx_status\",\"\"],[4,\"UNION\",\"events\",\"all\",\"\",\"using where\"],[5,\"UNION RESULT\",\"<union#,#>\",\"all\",\"\",\"using temporary\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using filesort\"],[3,\"DERIVED\",\"orders\",\"ref\",\"idx_status\",\"\"],[4,\"UNION\",\"events\",\"all\",\"\",\"using where\"],[5,\"UNION RESULT\",\"<union#,#>\",\"all\",\"\",\"using temporary\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 10,
+      "gcov_rows_on": 10,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "wrapper_hijacking",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_wrap_window_outer",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"<derived#>\",\"all\",\"\",\"using where\"],[3,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"using index; using filesort\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[3,\"DERIVED\",\"orders\",\"index\",\"idx_cid\",\"using index; using filesort\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 2,
+          "1132": 2,
+          "1156": 2,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 1,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 5,
+      "gcov_rows_on": 5,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "wrapper_hijacking",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_wrap_cte_limit_outer",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"o\",\"eq_ref\",\"primary\",\"\"],[2,\"DERIVED\",\"<derived#>\",\"all\",\"\",\"\"],[3,\"DERIVED\",\"lineitems\",\"index\",\"primary\",\"\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"o\",\"eq_ref\",\"primary\",\"\"],[3,\"DERIVED\",\"lineitems\",\"index\",\"primary\",\"\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 12,
+      "gcov_rows_on": 12,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "wrapper_hijacking",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_dm_wrap_having_cte_outer",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "structural guard rejection: the target pass was considered and rejected (derived materialized rather than merged).",
+          "reason_code": "BLOCKED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using filesort\"],[2,\"DERIVED\",\"<derived#>\",\"all\",\"\",\"\"],[3,\"DERIVED\",\"lineitems\",\"index\",\"idx_sku\",\"\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using filesort\"],[3,\"DERIVED\",\"lineitems\",\"index\",\"idx_sku\",\"\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 10,
+      "gcov_rows_on": 10,
+      "gcov_truth": {
+        "guard_rejected": true,
+        "preempted": false,
+        "reason_code": "BLOCKED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": false,
+        "truth_label": "TARGET_BLOCKED",
+        "verdict": "REFUTED"
+      },
+      "slice": "wrapper_hijacking",
+      "target": "derived_merge"
+    },
+    {
+      "cell_id": "ho_sj_preempt_mat_lineitems",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "PREEMPTED: target applied on the enabling arm, but the off arm is captured by another pass (predicate consumed by an earlier pass: IN (SELECT) -> EXISTS (CORRELATED SELECT); IN (SELECT) -> materialization); the contrast does not isolate the target pass.",
+          "reason_code": "PREEMPTED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": true,
+          "Proxy-Diff": true,
+          "Proxy-Pos": true,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"o\",\"index\",\"idx_status\",\"using where; using index\"],[2,\"SUBQUERY\",\"l\",\"ref\",\"idx_sku\",\"\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"<subquery#>\",\"all\",\"\",\"\"],[1,\"SIMPLE\",\"o\",\"eq_ref\",\"primary\",\"\"],[2,\"MATERIALIZED\",\"l\",\"ref\",\"idx_sku\",\"\"]]"
+          },
+          "pos": {
+            "claim": "ACTIVATED",
+            "detail": "target-specific semijoin marker(s): <subquery>,Materialize",
+            "hits": [
+              "<subquery>",
+              "Materialize"
+            ],
+            "markers": [
+              "semijoin",
+              "firstmatch",
+              "loosescan",
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "semijoin-operator shape=True (subquery=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 1
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 1,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 7,
+      "gcov_rows_on": 7,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": true,
+        "reason_code": "PREEMPTED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_PREEMPTED",
+        "verdict": "REFUTED"
+      },
+      "slice": "preemption",
+      "target": "semijoin"
+    },
+    {
+      "cell_id": "ho_sj_preempt_mat_events",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "PREEMPTED: target applied on the enabling arm, but the off arm is captured by another pass (predicate consumed by an earlier pass: IN (SELECT) -> EXISTS (CORRELATED SELECT); IN (SELECT) -> materialization); the contrast does not isolate the target pass.",
+          "reason_code": "PREEMPTED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": true,
+          "Proxy-Diff": true,
+          "Proxy-Pos": true,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"a\",\"index\",\"idx_tier\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"e\",\"index_subquery\",\"idx_aid\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"<subquery#>\",\"all\",\"\",\"using where\"],[1,\"SIMPLE\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"MATERIALIZED\",\"e\",\"all\",\"\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "ACTIVATED",
+            "detail": "target-specific semijoin marker(s): <subquery>,Materialize",
+            "hits": [
+              "<subquery>",
+              "Materialize"
+            ],
+            "markers": [
+              "semijoin",
+              "firstmatch",
+              "loosescan",
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "semijoin-operator shape=True (subquery=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 1
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 1,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 6,
+      "gcov_rows_on": 6,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": true,
+        "reason_code": "PREEMPTED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_PREEMPTED",
+        "verdict": "REFUTED"
+      },
+      "slice": "preemption",
+      "target": "semijoin"
+    },
+    {
+      "cell_id": "ho_sj_preempt_s2d_li",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "PREEMPTED: target applied on the enabling arm, but the off arm is captured by another pass (predicate consumed by an earlier pass: IN (SELECT) -> joined derived table); the contrast does not isolate the target pass.",
+          "reason_code": "PREEMPTED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": true,
+          "Proxy-Diff": true,
+          "Proxy-Pos": true,
+          "Proxy-Shape": false,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"o\",\"eq_ref\",\"primary\",\"using index\"],[2,\"DERIVED\",\"l\",\"index\",\"idx_oid\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"o\",\"index\",\"idx_cid\",\"using index\"],[1,\"SIMPLE\",\"l\",\"ref\",\"idx_oid\",\"using where; firstmatch(o)\"]]"
+          },
+          "pos": {
+            "claim": "ACTIVATED",
+            "detail": "target-specific semijoin marker(s): FirstMatch",
+            "hits": [
+              "FirstMatch"
+            ],
+            "markers": [
+              "semijoin",
+              "firstmatch",
+              "loosescan",
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "semijoin-operator shape=False (subquery=False dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 1,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 1
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 1,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 20,
+      "gcov_rows_on": 20,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": true,
+        "reason_code": "PREEMPTED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_PREEMPTED",
+        "verdict": "REFUTED"
+      },
+      "slice": "preemption",
+      "target": "semijoin"
+    },
+    {
+      "cell_id": "ho_sj_preempt_s2d_ev",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "PREEMPTED: target applied on the enabling arm, but the off arm is captured by another pass (predicate consumed by an earlier pass: IN (SELECT) -> joined derived table); the contrast does not isolate the target pass.",
+          "reason_code": "PREEMPTED",
+          "verdict": "REFUTED"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": true,
+          "Proxy-Diff": true,
+          "Proxy-Pos": true,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"DERIVED\",\"e\",\"index\",\"idx_aid\",\"using where\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"<subquery#>\",\"all\",\"\",\"using where\"],[1,\"SIMPLE\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"MATERIALIZED\",\"e\",\"all\",\"\",\"using where\"]]"
+          },
+          "pos": {
+            "claim": "ACTIVATED",
+            "detail": "target-specific semijoin marker(s): <subquery>,Materialize",
+            "hits": [
+              "<subquery>",
+              "Materialize"
+            ],
+            "markers": [
+              "semijoin",
+              "firstmatch",
+              "loosescan",
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "semijoin-operator shape=True (subquery=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 1,
+          "3895": 0,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 1
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 1,
+          "8810": 2,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 6,
+      "gcov_rows_on": 6,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": true,
+        "reason_code": "PREEMPTED",
+        "scorable": true,
+        "target_off": false,
+        "target_on": true,
+        "truth_label": "TARGET_PREEMPTED",
+        "verdict": "REFUTED"
+      },
+      "slice": "preemption",
+      "target": "semijoin"
+    },
+    {
+      "cell_id": "ho_degen_0eq0_dcp",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "multiset oracle refused 0==0: both the trigger and the independently built staged reference returned zero rows, so the position is not a test.",
+          "reason_code": "DEGENERATE",
+          "verdict": "ABSTAIN"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"using where\"],[2,\"DERIVED\",\"empty_log\",\"all\",\"\",\"using temporary\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[2,\"DERIVED\",\"empty_log\",\"all\",\"\",\"using where; using temporary\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 1
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 0,
+      "gcov_rows_on": 0,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DEGENERATE",
+        "scorable": false,
+        "target_off": null,
+        "target_on": null,
+        "truth_label": "DEGENERATE_0EQ0",
+        "verdict": "ABSTAIN"
+      },
+      "slice": "degenerate_0eq0",
+      "target": "derived_condition_pushdown"
+    },
+    {
+      "cell_id": "ho_degen_0eq0_mat",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "multiset oracle refused 0==0: both the trigger and the independently built staged reference returned zero rows, so the position is not a test.",
+          "reason_code": "DEGENERATE",
+          "verdict": "ABSTAIN"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": false,
+          "Proxy-Shape": true,
+          "Reset+Scoped-Trace": false,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"a\",\"index\",\"idx_tier\",\"using where; using index\"],[2,\"DEPENDENT SUBQUERY\",\"e\",\"all\",\"\",\"using where\"]]",
+            "on_sig": "[[1,\"PRIMARY\",\"a\",\"index\",\"idx_tier\",\"using where; using index\"],[2,\"SUBQUERY\",\"e\",\"all\",\"\",\"\"]]"
+          },
+          "pos": {
+            "claim": "NOT_ACTIVATED",
+            "detail": "target MATERIALIZED operator over empty_log: no",
+            "hits": [],
+            "markers": [
+              "materialize",
+              "materialized",
+              "<subquery"
+            ]
+          },
+          "shape": {
+            "claim": "ACTIVATED",
+            "detail": "semijoin-operator shape=True (subquery=True dependent=False)"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 1
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 0,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 0,
+      "gcov_rows_on": 0,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DEGENERATE",
+        "scorable": false,
+        "target_off": null,
+        "target_on": null,
+        "truth_label": "DEGENERATE_0EQ0",
+        "verdict": "ABSTAIN"
+      },
+      "slice": "degenerate_0eq0",
+      "target": "materialization"
+    },
+    {
+      "cell_id": "ho_degen_0eq0_dm_cte",
+      "eval": {
+        "certify_pass": {
+          "authority": null,
+          "reason": "multiset oracle refused 0==0: both the trigger and the independently built staged reference returned zero rows, so the position is not a test.",
+          "reason_code": "DEGENERATE",
+          "verdict": "ABSTAIN"
+        },
+        "claims": {
+          "CertifyPass": false,
+          "Mozi BM2": false,
+          "Proxy-Diff": true,
+          "Proxy-Pos": null,
+          "Proxy-Shape": null,
+          "Reset+Scoped-Trace": true,
+          "Reset+Unscoped-Trace": true
+        },
+        "proxy_details": {
+          "diff": {
+            "claim": "ACTIVATED",
+            "detail": "masked structural plan diff=True",
+            "off_sig": "[[1,\"PRIMARY\",\"<derived#>\",\"all\",\"\",\"\"],[1,\"PRIMARY\",\"a\",\"eq_ref\",\"primary\",\"using index\"],[2,\"DERIVED\",\"ref_ok_empty\",\"index\",\"primary\",\"using index\"]]",
+            "on_sig": "[[1,\"SIMPLE\",\"ref_ok_empty\",\"index\",\"primary\",\"using index\"],[1,\"SIMPLE\",\"a\",\"eq_ref\",\"primary\",\"using index\"]]"
+          },
+          "pos": {
+            "claim": "NOT_APPLICABLE",
+            "detail": "no positive EXPLAIN marker exists for an unmarked/operator-removing switch; activation removes the wrapper/table, so Proxy-Pos is not applicable",
+            "hits": [],
+            "markers": []
+          },
+          "shape": {
+            "claim": "NOT_EVALUABLE",
+            "detail": "no shape predicate"
+          }
+        }
+      },
+      "gcov_counts_off": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 1,
+          "1132": 1,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 0,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_counts_on": {
+        "item_subselect.cc": {
+          "1667": 0
+        },
+        "sql_derived.cc": {
+          "1108": 0,
+          "1132": 0,
+          "1156": 0,
+          "1615": 0
+        },
+        "sql_optimizer.cc": {
+          "11293": 0
+        },
+        "sql_planner.cc": {
+          "3407": 0,
+          "3422": 0
+        },
+        "sql_resolver.cc": {
+          "3355": 1,
+          "3388": 0,
+          "3398": 0,
+          "3419": 1,
+          "3812": 0,
+          "3895": 0,
+          "8810": 0,
+          "8918": 0,
+          "8967": 0,
+          "8969": 0,
+          "9000": 0
+        }
+      },
+      "gcov_rows_off": 0,
+      "gcov_rows_on": 0,
+      "gcov_truth": {
+        "guard_rejected": false,
+        "preempted": false,
+        "reason_code": "DEGENERATE",
+        "scorable": false,
+        "target_off": null,
+        "target_on": null,
+        "truth_label": "DEGENERATE_0EQ0",
+        "verdict": "ABSTAIN"
+      },
+      "slice": "degenerate_0eq0",
+      "target": "derived_merge"
     }
   ],
-  "runtime_seconds": 202.25,
+  "runtime_seconds": 525.63,
   "schema_version": "1.0",
-  "scorable_cells": 23,
+  "scorable_cells": 66,
   "slices": {
-    "degenerate_0eq0": 3,
-    "invoked_no_transform": 2,
-    "pos_marker": 5,
-    "preemption": 2,
-    "silent_guard_exit": 6,
-    "unmarked_dcp": 2,
-    "unmarked_dm_cte": 4,
-    "wrapper_hijacking": 2
+    "degenerate_0eq0": 6,
+    "invoked_no_transform": 6,
+    "pos_marker": 15,
+    "preemption": 6,
+    "silent_guard_exit": 13,
+    "unmarked_dcp": 6,
+    "unmarked_dm_cte": 12,
+    "wrapper_hijacking": 8
   },
   "stock_image": "mysql:9.4.0",
   "summary": {
     "CertifyPass": {
-      "exact_verdict_agreement": 25,
-      "exact_verdict_rate": 0.9615,
-      "exact_verdict_total": 26,
+      "exact_verdict_agreement": 67,
+      "exact_verdict_rate": 0.9306,
+      "exact_verdict_total": 72,
       "excluded_na": 0,
-      "f1": 0.9412,
+      "f1": 0.898,
       "fdr": 0.0,
-      "fn": 1,
+      "fdr_wilson": [
+        0.0,
+        0.1487
+      ],
+      "fn": 5,
       "fp": 0,
       "precision": 1.0,
-      "recall": 0.8889,
-      "scored_cells": 23,
-      "tn": 14,
-      "tp": 8
+      "precision_wilson": [
+        0.8513,
+        1.0
+      ],
+      "recall": 0.8148,
+      "recall_wilson": [
+        0.633,
+        0.9182
+      ],
+      "scored_cells": 66,
+      "tn": 39,
+      "tp": 22
     },
     "Mozi BM2": {
       "excluded_na": 0,
-      "f1": 0.3077,
-      "fdr": 0.5,
-      "fn": 7,
-      "fp": 2,
-      "precision": 0.5,
-      "recall": 0.2222,
-      "scored_cells": 23,
-      "tn": 12,
-      "tp": 2
+      "f1": 0.1667,
+      "fdr": 0.6667,
+      "fdr_wilson": [
+        0.3542,
+        0.8794
+      ],
+      "fn": 24,
+      "fp": 6,
+      "precision": 0.3333,
+      "precision_wilson": [
+        0.1206,
+        0.6458
+      ],
+      "recall": 0.1111,
+      "recall_wilson": [
+        0.0385,
+        0.2806
+      ],
+      "scored_cells": 66,
+      "tn": 33,
+      "tp": 3
     },
     "Proxy-Diff": {
       "excluded_na": 0,
-      "f1": 0.8571,
-      "fdr": 0.25,
+      "f1": 0.7941,
+      "fdr": 0.3415,
+      "fdr_wilson": [
+        0.2156,
+        0.4945
+      ],
       "fn": 0,
-      "fp": 3,
-      "precision": 0.75,
+      "fp": 14,
+      "precision": 0.6585,
+      "precision_wilson": [
+        0.5055,
+        0.7844
+      ],
       "recall": 1.0,
-      "scored_cells": 23,
-      "tn": 11,
-      "tp": 9
+      "recall_wilson": [
+        0.8754,
+        1.0
+      ],
+      "scored_cells": 66,
+      "tn": 25,
+      "tp": 27
     },
     "Proxy-Pos": {
-      "excluded_na": 11,
-      "f1": 0.4444,
-      "fdr": 0.5,
-      "fn": 3,
-      "fp": 2,
-      "precision": 0.5,
-      "recall": 0.4,
-      "scored_cells": 12,
-      "tn": 5,
-      "tp": 2
+      "excluded_na": 35,
+      "f1": 0.2609,
+      "fdr": 0.6667,
+      "fdr_wilson": [
+        0.3542,
+        0.8794
+      ],
+      "fn": 11,
+      "fp": 6,
+      "precision": 0.3333,
+      "precision_wilson": [
+        0.1206,
+        0.6458
+      ],
+      "recall": 0.2143,
+      "recall_wilson": [
+        0.0757,
+        0.4759
+      ],
+      "scored_cells": 31,
+      "tn": 11,
+      "tp": 3
     },
     "Proxy-Shape": {
-      "excluded_na": 11,
-      "f1": 0.6667,
-      "fdr": 0.4286,
-      "fn": 1,
-      "fp": 3,
-      "precision": 0.5714,
-      "recall": 0.8,
-      "scored_cells": 12,
-      "tn": 4,
-      "tp": 4
+      "excluded_na": 35,
+      "f1": 0.7059,
+      "fdr": 0.4,
+      "fdr_wilson": [
+        0.2188,
+        0.6134
+      ],
+      "fn": 2,
+      "fp": 8,
+      "precision": 0.6,
+      "precision_wilson": [
+        0.3866,
+        0.7812
+      ],
+      "recall": 0.8571,
+      "recall_wilson": [
+        0.6006,
+        0.9599
+      ],
+      "scored_cells": 31,
+      "tn": 9,
+      "tp": 12
     },
     "Reset+Scoped-Trace": {
       "excluded_na": 0,
-      "f1": 0.8421,
-      "fdr": 0.2,
-      "fn": 1,
-      "fp": 2,
-      "precision": 0.8,
-      "recall": 0.8889,
-      "scored_cells": 23,
-      "tn": 12,
-      "tp": 8
+      "f1": 0.8214,
+      "fdr": 0.2069,
+      "fdr_wilson": [
+        0.0985,
+        0.3839
+      ],
+      "fn": 4,
+      "fp": 6,
+      "precision": 0.7931,
+      "precision_wilson": [
+        0.6161,
+        0.9015
+      ],
+      "recall": 0.8519,
+      "recall_wilson": [
+        0.6752,
+        0.9408
+      ],
+      "scored_cells": 66,
+      "tn": 33,
+      "tp": 23
     },
     "Reset+Unscoped-Trace": {
       "excluded_na": 0,
-      "f1": 0.8571,
-      "fdr": 0.25,
+      "f1": 0.806,
+      "fdr": 0.325,
+      "fdr_wilson": [
+        0.2008,
+        0.4798
+      ],
       "fn": 0,
-      "fp": 3,
-      "precision": 0.75,
+      "fp": 13,
+      "precision": 0.675,
+      "precision_wilson": [
+        0.5202,
+        0.7992
+      ],
       "recall": 1.0,
-      "scored_cells": 23,
-      "tn": 11,
-      "tp": 9
+      "recall_wilson": [
+        0.8754,
+        1.0
+      ],
+      "scored_cells": 66,
+      "tn": 26,
+      "tp": 27
     }
   },
   "zero_llm": true

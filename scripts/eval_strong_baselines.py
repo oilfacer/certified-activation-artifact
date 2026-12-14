@@ -753,7 +753,7 @@ def compute_zero_eq_zero_ledger() -> dict[str, Any]:
     if gcov_path.exists():
         gd = json.loads(gcov_path.read_text(encoding="utf-8"))
         g_degen = [r["cell_id"] for r in gd["records"] if r["gcov_truth"]["reason_code"] == cp.DEGENERATE]
-        g_sent = [r["cell_id"] for r in gd["records"] if r["cell_id"] == "ho_sentinel_nonempty_sj" and r["eval"]["certify_pass"]["verdict"] == cp.CERTIFIED]
+        g_sent = [r["cell_id"] for r in gd["records"] if r["cell_id"].startswith("ho_sentinel_") and r["eval"]["certify_pass"]["verdict"] == cp.CERTIFIED]
         gcov_info = {
             "cells": gd["cells"],
             "abstain_0eq0_count": len(g_degen),
@@ -842,8 +842,8 @@ def compute_unblocking_and_provenance() -> dict[str, Any]:
             "db_scaled_pids": sql_preserved_db_scaled,
         }
 
-    # Verify invariant sums on WitnessRepair & Unguided-Ops
-    for m in ("WitnessRepair", "Unguided-Ops"):
+    # Verify invariant sums across all 6 diagnostic unblocking variants
+    for m in ("WitnessRepair", "Unguided-Ops", "No-DePreempt", "No-Substrate", "No-AST", "OuterWrap"):
         t = tier_summary[m]
         assert t["exact_fixture_preserved"] + t["sql_preserved_db_scaled"] + t["query_relaxed"] + t["hard_negative"] == 64
 
