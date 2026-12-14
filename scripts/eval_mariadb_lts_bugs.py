@@ -32,6 +32,7 @@ ARTIFACT_ROOT = SCRIPT_DIR.parent
 REPO_ROOT = ARTIFACT_ROOT.parent.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import certify_pass_v4 as cp  # noqa: E402
+import docker_pins  # noqa: E402
 
 DEFAULT_OUT = ARTIFACT_ROOT / "data" / "mariadb_lts_regressions.json"
 DEFAULT_WORK_OUT = REPO_ROOT / "paper_a_v4_work" / "data" / "mariadb_lts_regressions.json"
@@ -122,13 +123,14 @@ def _run(cmd: list[str], input_text: str | None = None, check: bool = True) -> s
 
 
 def start_mariadb_container(image: str, version: str, run_id: str) -> str:
+    run_image = docker_pins.resolve_image(image)
     ver_slug = version.replace(".", "")
     cname = f"{CONTAINER_PREFIX}{ver_slug}-{run_id}"
     _run(["docker", "rm", "-fv", cname], check=False)
     _run([
         "docker", "run", "-d", "--name", cname,
         "-e", "MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1",
-        image,
+        run_image,
     ])
     for _ in range(120):
         # Official entrypoint runs initdb with --skip-networking; TCP 127.0.0.1 only succeeds once final server is up

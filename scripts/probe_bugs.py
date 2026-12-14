@@ -16,6 +16,11 @@ import sys
 import time
 import uuid
 
+_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+import docker_pins
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 DB = "paper_a_s1_bugs"
@@ -56,7 +61,7 @@ def ensure_container(engine, version, timeout=90):
     key = (engine, version)
     if key in ACTIVE_CONTAINERS:
         return ACTIVE_CONTAINERS[key]
-    image = image_for(engine, version)
+    image = docker_pins.resolve_image(image_for(engine, version))
     cname = ephemeral_container_name(engine, version)
     subprocess.run(["docker", "rm", "-fv", cname], capture_output=True, text=True)
     if engine == "mariadb":

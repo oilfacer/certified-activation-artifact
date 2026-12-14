@@ -4,8 +4,8 @@
 
 Audits ALL 25 switches from ``MySQLSetGenerator.getAllOptimizer()`` AND all logged
 ``/*+ ... */`` optimizer-hint variants across genuinely deduplicated distinct queries
-from all 19 archived DQP logs (``code/evidence/62_rq7_oracle_reach/logs.tar.gz``) in a
-fresh ephemeral ``paper-a-rev-dqp-*`` container (never touching existing containers).
+from all 19 archived DQP logs (``raw_inputs/62_rq7_oracle_reach/dqp_logs.tar.gz``) in a
+fresh ephemeral ``paper-a-smoke-dqp-*`` container (never touching existing containers).
 
 Sampling 20 genuinely distinct non-hint SELECT queries per log (up to 380 distinct
 queries) eliminates the 10x duplicate-query bias caused by SQLancer DQP logging 75
@@ -21,20 +21,27 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+import docker_pins
+
 try:
     import pymysql
 except Exception:  # pragma: no cover - --selftest runs without pymysql
     pymysql = None
 
-ARTIFACT_ROOT = Path(__file__).resolve().parent.parent
+ARTIFACT_ROOT = _SCRIPTS_DIR.parent
 REPO_ROOT = ARTIFACT_ROOT.parent.parent
-DEFAULT_TAR = REPO_ROOT / "code" / "evidence" / "62_rq7_oracle_reach" / "logs.tar.gz"
+DEFAULT_TAR = ARTIFACT_ROOT / "raw_inputs" / "62_rq7_oracle_reach" / "dqp_logs.tar.gz"
 DEFAULT_OUT = ARTIFACT_ROOT / "data" / "dqp_full_switch_audit.json"
 DEFAULT_WORK_OUT = REPO_ROOT / "paper_a_v4_work" / "data" / "dqp_full_switch_audit.json"
 
@@ -331,17 +338,18 @@ def detect_switch_trace(sw: str, sig: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Ephemeral MySQL 9.7.1 container management (strictly paper-a-rev-dqp-*)
+# Ephemeral MySQL 9.7.1 container management (strictly paper-a-smoke-dqp-*)
 # ---------------------------------------------------------------------------
 def start_mysql_container(image: str = MYSQL_IMAGE, timeout_s: int = 90) -> tuple[str, int]:
-    cname = f"paper-a-rev-dqp-mysql971-{os.getpid()}"
+    run_image = docker_pins.resolve_image(image)
+    cname = f"paper-a-smoke-dqp-mysql971-{os.getpid()}"
     subprocess.run(["docker", "rm", "-fv", cname], capture_output=True, text=True)
     res = subprocess.run(
         [
             "docker", "run", "-d", "--name", cname,
             "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=1",
             "-p", "127.0.0.1::3306",
-            image, "--innodb-use-native-aio=0",
+            run_image, "--innodb-use-native-aio=0",
         ],
         capture_output=True, text=True,
     )
@@ -838,8 +846,13 @@ def run_live_audit(tar_path: Path) -> dict[str, Any]:
         "schema_version": "2.0",
         "zero_llm": True,
         "deduplicated": True,
-        "engine": {"family": "mysql", "version": str(ver), "image": MYSQL_IMAGE},
-        "source_corpus": "code/evidence/62_rq7_oracle_reach/logs.tar.gz (logs/DQP/*-cur.log)",
+        "engine": {
+            "family": "mysql",
+            "version": str(ver),
+            "image": MYSQL_IMAGE,
+            "image_digest": docker_pins.pinned_digest_for(MYSQL_IMAGE),
+        },
+        "source_corpus": "raw_inputs/62_rq7_oracle_reach/dqp_logs.tar.gz (logs/DQP/*-cur.log)",
         "switches_source": "SQLancer 2.0.0 MySQLSetGenerator.getAllOptimizer() (25 switches)",
         "databases": len(logs),
         "multi_table_databases": multi_table_dbs,
@@ -904,7 +917,18 @@ def run_selftest() -> None:
         "steps": [{"transformation": {"from": "scalar subquery", "to": "derived table"}}]
     })
     assert detect_switch_trace("subquery_to_derived", sig_s2d) == "TRACE_APPLIED"
-    print("audit_dqp_full_switches.py --selftest: PASS")
+
+    assert DEFAULT_TAR.is_file(), f"Missing bundled DQP log tarball: {DEFAULT_TAR}"
+    with tempfile.TemporaryDirectory(prefix="dqp_selftest_") as td:
+        logs = extract_dqp_logs(DEFAULT_TAR, Path(td))
+        assert len(logs) == 19, f"Expected 19 DQP logs in {DEFAULT_TAR}, got {len(logs)}"
+        total_distinct = 0
+        for lp in logs:
+            stmts = parse_log_text(lp.read_text(encoding="utf-8", errors="replace"))
+            _setup, q_bundles = collect_distinct_queries_with_hints(stmts, PER_LOG_DISTINCT)
+            total_distinct += len(q_bundles)
+        assert total_distinct >= 300, f"Unexpectedly few distinct DQP queries: {total_distinct}"
+    print(f"audit_dqp_full_switches.py --selftest: PASS (19 DQP logs, {total_distinct} distinct queries)")
 
 
 def main() -> None:

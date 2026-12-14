@@ -78,6 +78,11 @@ import tempfile
 import time
 from collections import Counter, OrderedDict
 
+_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+import docker_pins
+
 try:
     import pymysql
 except Exception:  # pragma: no cover - the live harness needs it, selftest does not
@@ -892,7 +897,9 @@ def ensure_mariadb_companion(spec=None):
     spec = spec or ENGINES["mariadb1233"]
     name = spec.get("companion") or MARIADB_COMPANION
     port = int(spec.get("companion_port") or spec["port"])
-    image = spec.get("companion_image") or spec.get("image") or "mariadb:12.3.3"
+    image = docker_pins.resolve_image(
+        spec.get("companion_image") or spec.get("image") or "mariadb:12.3.3"
+    )
     inspect = _docker("inspect", name, "--format", "{{.State.Status}}")
     status = (inspect.stdout or "").strip()
     if inspect.returncode != 0:

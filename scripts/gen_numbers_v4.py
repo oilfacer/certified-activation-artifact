@@ -191,15 +191,22 @@ def _emit_revision_macros(lines: list[str], data_dir: Path) -> None:
     emit(lines, "numDqpMtHintTopOnePct", fmt_pct(mt_h["top_hints"][0]["plan_changed_rate"], 1))
     emit(lines, "numDqpMtHintTopTwoPct", fmt_pct(mt_h["top_hints"][1]["plan_changed_rate"], 1))
 
+    sqlc_prov = dqp_mt["sqlancer_provenance"]
+    emit(lines, "sqlancerMainShaShort", sqlc_prov["commit"][:8])
+    emit(lines, "sqlancerMainDate", sqlc_prov["commit_date"][:10])
+    emit(lines, "sqlancerPomVer", str(sqlc_prov["pom_xml_version"]))
+    emit(lines, "sqlancerVtwoTagShaShort", sqlc_prov["v2_0_0_release_tag_commit"][:8])
+    emit(lines, "sqlancerVtwoTagDate", str(sqlc_prov["v2_0_0_release_date"]))
+
     lines.append("")
-    lines.append("% --- Strong Baselines, Mozi Recall, Trace-First Overhead & 0=0 Ledger ---")
+    lines.append("% --- Strong Baselines, Mozi Recall, Component Ablation Divergence & Trace-First Overhead ---")
     mz = sbase["mozi_2577"]
     emit(lines, "numMzPoolTrueAct", fmt_int(mz["total_true_activations"]))
     emit(lines, "numMzMyTrueAct", fmt_int(mz["mysql"]["true_activations"]))
     emit(lines, "numMzMdbTrueAct", fmt_int(mz["mariadb"]["true_activations"]))
     for eng_k, epfx in [("mysql", "MzMy"), ("mariadb", "MzMdb")]:
         em = mz[eng_k]["methods"]
-        for mkey, mpfx in [("Mozi_BM1", "BmOne"), ("Mozi_BM2", "BmTwo"), ("FullSweep_PlanDiff", "Gate"), ("CertifyPass_Direct", "Cp")]:
+        for mkey, mpfx in [("Mozi_BM1", "BmOne"), ("Mozi_BM2", "BmTwo"), ("FullSweep_PlanDiff", "Gate")]:
             mv = em[mkey]
             emit(lines, f"num{epfx}{mpfx}TP", fmt_int(mv["tp"]))
             emit(lines, f"num{epfx}{mpfx}FP", fmt_int(mv["fp"]))
@@ -208,7 +215,7 @@ def _emit_revision_macros(lines: list[str], data_dir: Path) -> None:
             emit(lines, f"num{epfx}{mpfx}FdrPct", fmt_pct(mv["fdr"], 1))
             emit(lines, f"num{epfx}{mpfx}Fone", fmt_f(mv["f1"], 3))
     pm = mz["pooled"]
-    for mkey, mpfx in [("Mozi_BM1", "BmOne"), ("Mozi_BM2", "BmTwo"), ("FullSweep_PlanDiff", "Gate"), ("CertifyPass_Direct", "Cp")]:
+    for mkey, mpfx in [("Mozi_BM1", "BmOne"), ("Mozi_BM2", "BmTwo"), ("FullSweep_PlanDiff", "Gate")]:
         mv = pm[mkey]
         emit(lines, f"numMzPool{mpfx}Claims", fmt_int(mv["claims"]))
         emit(lines, f"numMzPool{mpfx}TP", fmt_int(mv["tp"]))
@@ -220,38 +227,47 @@ def _emit_revision_macros(lines: list[str], data_dir: Path) -> None:
         emit(lines, f"numMzPool{mpfx}Fone", fmt_f(mv["f1"], 3))
 
     cal432 = sbase["calibration_432"]
-    sb_map = [
-        ("Proxy_Pos_AppOnly", "SbPos"),
-        ("Mozi_BM2_AllScorable", "SbBmTwo"),
-        ("Proxy_Shape", "SbShp"),
-        ("Proxy_Diff", "SbDif"),
-        ("Reset_Unscoped_Trace_Pure", "SbUnsc"),
-        ("Reset_Scoped_Trace_NoPreempt_Pure", "SbScpPure"),
-        ("Reset_Scoped_Struct_NoPreempt", "SbScpSt"),
-        ("TraceFirst_NoWork", "SbTfNoWk"),
-        ("TraceFirst_WorkOnDemand", "SbTfOnDem"),
-        ("Full_3Pillar_CertifyPass", "SbCp"),
+    ref_cnt = cal432["full_certifypass_reference_counts"]
+    emit(lines, "numCalRefCert", fmt_int(ref_cnt["certified"]))
+    emit(lines, "numCalRefRefuted", fmt_int(ref_cnt["refuted"]))
+    emit(lines, "numCalRefAbstain", fmt_int(ref_cnt["abstain"]))
+    emit(lines, "numCalRefScorable", fmt_int(cal432["scorable_cells"]))
+
+    div_map = [
+        ("Proxy_Pos_AppOnly", "DivPos"),
+        ("Mozi_BM2_AllScorable", "DivBmTwo"),
+        ("Proxy_Shape", "DivShp"),
+        ("Proxy_Diff", "DivDif"),
+        ("Reset_Unscoped_Trace_Pure", "DivUnsc"),
+        ("Reset_Scoped_Trace_NoPreempt_Pure", "DivScpPure"),
+        ("Reset_Scoped_Struct_NoPreempt", "DivScpSt"),
+        ("TraceFirst_NoWork", "DivTfNoWk"),
     ]
-    for mkey, mpfx in sb_map:
-        mv = cal432["methods"][mkey]
+    for mkey, mpfx in div_map:
+        mv = cal432["ablation_divergence"][mkey]
         emit(lines, f"num{mpfx}N", fmt_int(mv["scored_cells"]))
         emit(lines, f"num{mpfx}ExclNA", fmt_int(mv["excluded_na"]))
-        emit(lines, f"num{mpfx}TP", fmt_int(mv["tp"]))
-        emit(lines, f"num{mpfx}FP", fmt_int(mv["fp"]))
-        emit(lines, f"num{mpfx}FN", fmt_int(mv["fn"]))
-        emit(lines, f"num{mpfx}Prec", fmt_f(mv["precision"], 3))
-        emit(lines, f"num{mpfx}FdrPct", fmt_pct(mv["fdr"], 1))
-        emit(lines, f"num{mpfx}Rec", fmt_f(mv["recall"], 3))
-        emit(lines, f"num{mpfx}RecPct", fmt_pct(mv["recall"], 1))
-        emit(lines, f"num{mpfx}Fone", fmt_f(mv["f1"], 3))
+        emit(lines, f"num{mpfx}Claims", fmt_int(mv["variant_claims"]))
+        emit(lines, f"num{mpfx}Match", fmt_int(mv["verdicts_matching_full"]))
+        emit(lines, f"num{mpfx}Extra", fmt_int(mv["divergent_claims_extra"]))
+        emit(lines, f"num{mpfx}Omit", fmt_int(mv["divergent_omissions"]))
+        emit(lines, f"num{mpfx}AgreeCert", fmt_int(mv["agree_certified"]))
+        emit(lines, f"num{mpfx}AgreeRef", fmt_int(mv["agree_refuted"]))
+        emit(lines, f"num{mpfx}AgreePct", fmt_pct(mv["agreement_rate"], 1))
+        emit(lines, f"num{mpfx}AgreeCI", fmt_ci_pct(mv["agreement_rate_wilson"][0], mv["agreement_rate_wilson"][1], 1))
+        emit(lines, f"num{mpfx}ExtraRatePct", fmt_pct(mv["extra_claim_rate_among_claims"], 1))
+        emit(lines, f"num{mpfx}CaptPct", fmt_pct(mv["full_certified_capture_rate"], 1))
 
     sm = cal432["diff_wrapper_sample_mix"]
     emit(lines, "numSbDiffWrapCells", fmt_int(sm["r03_r07_wrapper_cells"]))
     emit(lines, "numSbDiffWrapFPs", fmt_int(sm["r03_r07_wrapper_fps"]))
+    emit(lines, "numSbDiffAllFP", fmt_int(sm["all_scorable"]["fp"]))
+    emit(lines, "numSbDiffAllPrecPct", fmt_pct(sm["all_scorable"]["precision"], 1))
     now = sm["excluding_r03_r07_wrappers"]
     emit(lines, "numSbDiffNoWrapN", fmt_int(now["scored_cells"]))
     emit(lines, "numSbDiffNoWrapFP", fmt_int(now["fp"]))
     emit(lines, "numSbDiffNoWrapPrec", fmt_f(now["precision"], 3))
+    emit(lines, "numSbDiffNoWrapPrecPct", fmt_pct(now["precision"], 1))
     emit(lines, "numSbDiffNoWrapFdrPct", fmt_pct(now["fdr"], 1))
 
     ccis = cal432["cluster_cis"]
@@ -328,6 +344,221 @@ def _emit_revision_macros(lines: list[str], data_dir: Path) -> None:
     emit(lines, "numMdbLtsTraceInv", fmt_int(msum["trace_invariant_post_fix"]))
     emit(lines, "numMdbLtsContamFG", fmt_int(msum["unreset_contamination_false_greens"]))
     emit(lines, "numMdbLtsContamRec", fmt_int(msum["contamination_recovered"]))
+
+    _emit_real_workload_macros(lines, data_dir)
+    _emit_ci_gating_macros(lines, data_dir)
+
+
+def _emit_real_workload_macros(lines: list[str], data_dir: Path) -> None:
+    """Emit macros for the 220-cell MySQL 9.4.0 C++ PassProbe real-workload benchmark."""
+    rw = load_json(data_dir / "real_workload_probe_results.json")
+    rw_c = load_json(data_dir / "real_workload_corpus_frozen.json")
+    gt = rw["ground_truth_stats"]
+    cnt = rw_c["counts"]
+    by_src = cnt["by_source"]
+    by_struct = cnt["by_structure"]
+
+    lines.append("")
+    lines.append("% --- 220-Cell Frozen Real-Workload MySQL 9.4.0 C++ PassProbe Benchmark ---")
+    n_tot = int(gt["total_cells"])
+    n_texec = int(gt["T_exec_true"])
+    n_tiso = int(gt["T_isolated_true"])
+    n_preempt = int(gt["T_exec_true_but_preempted_off"])
+    n_zero = int(gt["zero_eq_zero_cells"])
+    n_mtr = int(by_src["mysql_mtr"])
+    n_sqlc = n_tot - n_mtr
+    emit(lines, "numRwCells", fmt_int(n_tot))
+    emit(lines, "numRwPerRule", fmt_int(next(iter(cnt["by_rule"].values()))))
+    emit(lines, "numRwMtr", fmt_int(n_mtr))
+    emit(lines, "numRwSqlancer", fmt_int(n_sqlc))
+    emit(lines, "numRwSqlcPqs", fmt_int(by_src["sqlancer_pqs"]))
+    emit(lines, "numRwSqlcDqp", fmt_int(by_src["sqlancer_dqp"]))
+    emit(lines, "numRwSqlcEet", fmt_int(by_src["sqlancer_eet"]))
+    emit(lines, "numRwSqlcTlp", fmt_int(by_src["sqlancer_tlp_where"]))
+    emit(lines, "numRwMultiBlock", fmt_int(by_struct["multi_block"]))
+    emit(lines, "numRwSingleBlock", fmt_int(by_struct["single_block"]))
+    emit(lines, "numRwMtrFiles", fmt_int(len(rw_c["provenance"]["mysql_mtr_files"])))
+    emit(lines, "numRwTexec", fmt_int(n_texec))
+    emit(lines, "numRwTiso", fmt_int(n_tiso))
+    emit(lines, "numRwPreemptOff", fmt_int(n_preempt))
+    emit(lines, "numRwPreemptOffPct", fmt_pct(n_preempt / max(1, n_texec), 1))
+    emit(lines, "numRwZeroEqZero", fmt_int(n_zero))
+    emit(lines, "numRwZeroEqZeroPct", fmt_pct(n_zero / max(1, n_tot), 1))
+    emit(lines, "numRwNonVac", fmt_int(n_tot - n_zero))
+    emit(lines, "numRwOtherBlockOn", fmt_int(gt["other_block_committed_on_cells"]))
+    emit(lines, "numRwProbeRowsMatch", fmt_int(gt["rows_equal_cells"]))
+    emit(lines, "rwCorpusShaShort", str(rw["corpus_sha256"])[:8])
+
+    rw_methods = [
+        ("Proxy-Diff", "Dif"),
+        ("Mozi BM2", "BmTwo"),
+        ("Reset+Unscoped-Trace", "Unsc"),
+        ("StrongTrace+Abstain", "St"),
+        ("CertifyPass", "Cp"),
+    ]
+    for tkey, tpfx in [("T_exec", "RwExec"), ("T_isolated", "RwIso")]:
+        ov = rw["summary"][tkey]["overall"]
+        for mkey, mpfx in rw_methods:
+            mv = ov[mkey]
+            emit(lines, f"num{tpfx}{mpfx}Scored", fmt_int(mv["scored_cells"]))
+            emit(lines, f"num{tpfx}{mpfx}Claims", fmt_int(mv["claims"]))
+            emit(lines, f"num{tpfx}{mpfx}TP", fmt_int(mv["tp"]))
+            emit(lines, f"num{tpfx}{mpfx}FP", fmt_int(mv["fp"]))
+            emit(lines, f"num{tpfx}{mpfx}FN", fmt_int(mv["fn"]))
+            emit(lines, f"num{tpfx}{mpfx}TN", fmt_int(mv["tn"]))
+            emit(lines, f"num{tpfx}{mpfx}Abs", fmt_int(mv["abstain_count"]))
+            emit(lines, f"num{tpfx}{mpfx}AbsPos", fmt_int(mv["abstain_on_positive"]))
+            emit(lines, f"num{tpfx}{mpfx}AbsNeg", fmt_int(mv["abstain_on_negative"]))
+            emit(lines, f"num{tpfx}{mpfx}AbsPct", fmt_pct(mv["abstain_rate"], 1))
+            emit(lines, f"num{tpfx}{mpfx}Prec", fmt_f(mv["precision"], 3))
+            emit(lines, f"num{tpfx}{mpfx}PrecPct", fmt_pct(mv["precision"], 1))
+            emit(lines, f"num{tpfx}{mpfx}PrecCI", fmt_ci_pct(mv["precision_wilson"][0], mv["precision_wilson"][1], 1))
+            emit(lines, f"num{tpfx}{mpfx}PrecCIF", fmt_ci_f(mv["precision_wilson"][0], mv["precision_wilson"][1], 3))
+            emit(lines, f"num{tpfx}{mpfx}FdrPct", fmt_pct(mv["fdr"], 1))
+            emit(lines, f"num{tpfx}{mpfx}FdrCI", fmt_ci_pct(mv["fdr_wilson"][0], mv["fdr_wilson"][1], 1))
+            emit(lines, f"num{tpfx}{mpfx}RecNa", fmt_f(mv["recall_non_abstain"], 3))
+            emit(lines, f"num{tpfx}{mpfx}RecNaPct", fmt_pct(mv["recall_non_abstain"], 1))
+            emit(lines, f"num{tpfx}{mpfx}RecNaCI", fmt_ci_pct(mv["recall_non_abstain_wilson"][0], mv["recall_non_abstain_wilson"][1], 1))
+            emit(lines, f"num{tpfx}{mpfx}RecAll", fmt_f(mv["recall_all"], 3))
+            emit(lines, f"num{tpfx}{mpfx}RecAllPct", fmt_pct(mv["recall_all"], 1))
+            emit(lines, f"num{tpfx}{mpfx}RecAllCI", fmt_ci_pct(mv["recall_all_wilson"][0], mv["recall_all_wilson"][1], 1))
+            emit(lines, f"num{tpfx}{mpfx}MissPct", fmt_pct(1.0 - float(mv["recall_all"]), 1))
+            emit(lines, f"num{tpfx}{mpfx}FoneNa", fmt_f(mv["f1_non_abstain"], 3))
+            emit(lines, f"num{tpfx}{mpfx}FoneAll", fmt_f(mv["f1_all"], 3))
+
+        nv = rw["summary"][tkey]["non_vacuous_overall"]
+        nv_pfx = "RwNvExec" if tkey == "T_exec" else "RwNvIso"
+        for mkey, mpfx in rw_methods:
+            mv = nv[mkey]
+            emit(lines, f"num{nv_pfx}{mpfx}TP", fmt_int(mv["tp"]))
+            emit(lines, f"num{nv_pfx}{mpfx}FP", fmt_int(mv["fp"]))
+            emit(lines, f"num{nv_pfx}{mpfx}FN", fmt_int(mv["fn"]))
+            emit(lines, f"num{nv_pfx}{mpfx}PrecPct", fmt_pct(mv["precision"], 1))
+            emit(lines, f"num{nv_pfx}{mpfx}FdrPct", fmt_pct(mv["fdr"], 1))
+            emit(lines, f"num{nv_pfx}{mpfx}RecAllPct", fmt_pct(mv["recall_all"], 1))
+            emit(lines, f"num{nv_pfx}{mpfx}FoneAll", fmt_f(mv["f1_all"], 3))
+
+    rule_map = [
+        ("derived_merge", "Dm"),
+        ("derived_condition_pushdown", "Dcp"),
+        ("subquery_to_derived", "Std"),
+        ("semijoin", "Sj"),
+        ("materialization", "Mat"),
+    ]
+    for rkey, rpfx in rule_map:
+        rt = gt["by_rule_truth"][rkey]
+        emit(lines, f"numRwRule{rpfx}N", fmt_int(rt["total"]))
+        emit(lines, f"numRwRule{rpfx}Texec", fmt_int(rt["T_exec_true"]))
+        emit(lines, f"numRwRule{rpfx}Tiso", fmt_int(rt["T_isolated_true"]))
+        emit(lines, f"numRwRule{rpfx}Zero", fmt_int(rt["zero_eq_zero"]))
+        for tkey, tpfx in [("T_exec", "RwExec"), ("T_isolated", "RwIso")]:
+            for mkey, mpfx in [("StrongTrace+Abstain", "St"), ("CertifyPass", "Cp")]:
+                mv = rw["summary"][tkey]["by_rule"][rkey][mkey]
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}TP", fmt_int(mv["tp"]))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}FP", fmt_int(mv["fp"]))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}FN", fmt_int(mv["fn"]))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}Abs", fmt_int(mv["abstain_count"]))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}AbsPos", fmt_int(mv["abstain_on_positive"]))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}Prec", fmt_f(mv["precision"], 3))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}PrecPct", fmt_pct(mv["precision"], 1))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}FdrPct", fmt_pct(mv["fdr"], 1))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}RecNa", fmt_f(mv["recall_non_abstain"], 3))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}RecNaPct", fmt_pct(mv["recall_non_abstain"], 1))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}RecAll", fmt_f(mv["recall_all"], 3))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}RecAllPct", fmt_pct(mv["recall_all"], 1))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}FoneNa", fmt_f(mv["f1_non_abstain"], 3))
+                emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}FoneAll", fmt_f(mv["f1_all"], 3))
+
+    da = rw["disagreement_audit"]
+    dc = da["counts"]
+    cat1_bd = dc["cat_i_breakdown"]
+    cat1_preempt = sum(v for k, v in cat1_bd.items() if k.startswith("competitor_preemption_off:"))
+    cat1_vac = int(cat1_bd.get("vacuous_0eq0", 0))
+    cat2_bd = dc["cat_ii_breakdown"]
+    cat3_bd = dc["cat_iii_breakdown"]
+    dm_dcp_fps = sum(
+        1 for r in rw["records"]
+        if r["target_rule"] == "derived_merge"
+        and r["predictors"]["CertifyPass"]["verdict"] == "ACCEPT"
+        and not r["ground_truth"]["T_isolated"]
+        and "derived_condition_pushdown" in r["ground_truth"]["competitor_committed_off"]
+    )
+    emit(lines, "numRwDisTotal", fmt_int(da["total_verdict_disagreements"]))
+    emit(lines, "numRwDisCatOne", fmt_int(dc["cat_i_confounder_caught_by_certifypass"]))
+    emit(lines, "numRwDisPreempt", fmt_int(cat1_preempt))
+    emit(lines, "numRwDisVacOnly", fmt_int(cat1_vac))
+    emit(lines, "numRwDisCatTwo", fmt_int(dc["cat_ii_valid_isolated_cost_of_certifypass"]))
+    emit(lines, "numRwDisUnscopedBlockedBy", fmt_int(cat2_bd.get("PREEMPTED", 0)))
+    emit(lines, "numRwDisDupWeedConflict", fmt_int(cat2_bd.get("trace_plan_conflict", 0)))
+    emit(lines, "numRwDisCatThree", fmt_int(dc["cat_iii_other_disagreements"]))
+    emit(lines, "numRwDisNonAcceptRejAbs", fmt_int(cat3_bd.get("non_accept_diff_st=REJECT_cp=ABSTAIN", 0)))
+    emit(lines, "numRwDisNonAcceptAbsRej", fmt_int(cat3_bd.get("non_accept_diff_st=ABSTAIN_cp=REJECT", 0)))
+    emit(lines, "numRwCpDmDcpFP", fmt_int(dm_dcp_fps))
+    emit(lines, "numRwDisStOnlyTexec", fmt_int(dc["strong_trace_accepted_certifypass_did_not_T_exec_true"]))
+    emit(lines, "numRwDisStOnlyTiso", fmt_int(dc["strong_trace_accepted_certifypass_did_not_T_isolated_true"]))
+    emit(lines, "numRwDisStOnlyZero", fmt_int(dc["strong_trace_accepted_certifypass_did_not_0eq0"]))
+
+
+def _emit_ci_gating_macros(lines: list[str], data_dir: Path) -> None:
+    """Emit macros for the Clean CI Gating Comparison (Panel A natural + Panel B faults)."""
+    ci = load_json(data_dir / "ci_gating_comparison.json")
+    inv = ci["design_invariants"]
+
+    lines.append("")
+    lines.append("% --- Clean CI Gating Comparison (Panel A n=22 / Panel B n=11, Oracles 1 & 2) ---")
+    emit(lines, "numCiPaPairs", fmt_int(inv["panel_a_distinct_pairs"]))
+    emit(lines, "numCiPaBuilds", fmt_int(inv["panel_a_build_evaluations"]))
+    emit(lines, "numCiPaMysql", fmt_int(inv["panel_a_mysql_pairs"]))
+    emit(lines, "numCiPaMdb", fmt_int(inv["panel_a_mariadb_pairs"]))
+    emit(lines, "numCiPaOverlaps", fmt_int(len(inv["cross_role_overlaps_deduplicated"])))
+    emit(lines, "numCiPbPairs", fmt_int(inv["panel_b_pairs"]))
+    emit(lines, "numCiPbBuilds", fmt_int(inv["panel_b_build_evaluations"]))
+    emit(lines, "numCiDockerImages", fmt_int(len(ci["docker_images_used"])))
+
+    pol_map = [
+        ("OrigOracle", "Orig"),
+        ("SimpleTraceGate_Raw", "StRaw"),
+        ("SimpleTraceGate_With0eq0", "StZero"),
+        ("SimpleTraceGate_Matched", "StMat"),
+        ("CertifyPass", "Cp"),
+    ]
+    for pkey, ppfx in [("panel_a_natural", "CiPa"), ("panel_b_harness_faults", "CiPb")]:
+        pnl = ci[pkey]
+        for okey, opfx in [
+            ("oracle1_diff_on_off_summary", "Diff"),
+            ("oracle2_fixed_expected_summary", "Fix"),
+        ]:
+            pols = pnl[okey]["policies"]
+            for pol_name, pol_pfx in pol_map:
+                pv = pols[pol_name]
+                base = f"num{ppfx}{opfx}{pol_pfx}"
+                emit(lines, f"{base}BugFG", fmt_int(pv["buggy_false_greens"]))
+                emit(lines, f"{base}BugFail", fmt_int(pv["buggy_caught_oracle_fail"]))
+                emit(lines, f"{base}BugRef", fmt_int(pv["buggy_intercepted_refuted"]))
+                emit(lines, f"{base}BugAbs", fmt_int(pv["buggy_intercepted_abstained"]))
+                emit(lines, f"{base}BugNotGreen", fmt_int(pv["buggy_not_green_total"]))
+                emit(lines, f"{base}FixTG", fmt_int(pv["fixed_true_greens"]))
+                emit(lines, f"{base}FixInt", fmt_int(pv["fixed_intercepted_total"]))
+                emit(lines, f"{base}BrkFix", fmt_int(pv["fixed_broken_fixture"]))
+                emit(lines, f"{base}FBlk", fmt_int(pv["fixed_false_block_or_0eq0"]))
+                if pol_name == "SimpleTraceGate_Matched":
+                    mc = pv["matched_calibration"]
+                    emit(lines, f"{base}ExpBugFG", fmt_f(mc["analytical_expected_buggy_false_greens"], 2))
+                    emit(lines, f"{base}NuisExpBugFG", fmt_f(mc["nuisance_matched_expected_buggy_false_greens"], 2))
+                    emit(lines, f"{base}P", fmt_f(mc["uniform_abstention_rate_p"], 2))
+                    emit(lines, f"{base}NuisP", fmt_f(mc["nuisance_matched_p"], 2))
+                if pol_name == "CertifyPass":
+                    sub = pv.get("fixed_interception_sub_breakdown", {})
+                    emit(lines, f"{base}SubNoSurf", fmt_int(sub.get("no_surface", 0)))
+                    emit(lines, f"{base}SubPreempt", fmt_int(sub.get("off_arm_preempt", 0)))
+                    emit(lines, f"{base}SubZero", fmt_int(sub.get("zero_eq_zero", 0)))
+                    emit(lines, f"{base}SubCtrlContam", fmt_int(sub.get("control_contamination", 0)))
+                    emit(lines, f"{base}SubWrapHijack", fmt_int(sub.get("wrapper_hijack", 0)))
+                    emit(
+                        lines,
+                        f"{base}SubPassNotExec",
+                        fmt_int(sub.get("pass_not_executed", 0) + sub.get("pass_not_executed_0eq0", 0)),
+                    )
 
 
 def render_numbers(data_dir: Path, integ_dir: Path | None = None) -> str:
@@ -1482,19 +1713,42 @@ def run_selftest(data_dir: Path, integ_dir: Path | None) -> None:
     assert mdb_lts["summary"]["n_bugs"] == 2 and mdb_lts["summary"]["fixed_false_positives"] == 0
     dqp_mt = load_json(data_dir / "dqp_multitable_control.json")
     assert dqp_mt["multi_table_databases"] >= 1 and dqp_mt["queries_with_join"] > 0
+    assert dqp_mt["sqlancer_provenance"]["commit"] == "a513c87781ed879e5aae6bc78f8b6c6056bd7a99"
     sbase = load_json(data_dir / "strong_baseline_comparison.json")
     assert sbase["live_trace_first_30"]["trace_first_verdict_agreement"] == 30
     assert sbase["mozi_2577"]["pooled"]["Mozi_BM2"]["fn"] == 53
+    assert "CertifyPass_Direct" not in sbase["mozi_2577"]["pooled"]
+    assert "methods" not in sbase["calibration_432"]
+    assert "Full_3Pillar_CertifyPass" not in sbase["calibration_432"]["ablation_divergence"]
+    assert "TraceFirst_WorkOnDemand" not in sbase["calibration_432"]["ablation_divergence"]
+
+    rw = load_json(data_dir / "real_workload_probe_results.json")
+    assert rw["ground_truth_stats"]["total_cells"] == 220
+    assert rw["ground_truth_stats"]["T_exec_true"] == 105
+    assert rw["ground_truth_stats"]["T_isolated_true"] == 67
+    assert rw["ground_truth_stats"]["stock_rows_match_probe_all"] is True
+
+    ci = load_json(data_dir / "ci_gating_comparison.json")
+    assert ci["design_invariants"]["panel_a_distinct_pairs"] == 22
+    assert ci["design_invariants"]["panel_b_pairs"] == 11
+    assert ci["paper_b_overlap"] == 0
+
+    for removed_self_cmp in ("numMzPoolCp", "numMzMyCp", "numMzMdbCp", "numSbCp", "numSbTfOnDem", "6a198da"):
+        assert removed_self_cmp not in rendered, f"Removed/stale token {removed_self_cmp!r} in rendered macros"
 
     macro_lines = [ln for ln in rendered.splitlines() if ln.startswith(r"\newcommand{")]
-    assert len(macro_lines) >= 150, f"Unexpectedly few macros emitted: {len(macro_lines)}"
+    assert len(macro_lines) >= 400, f"Unexpectedly few macros emitted: {len(macro_lines)}"
+    seen_names: set[str] = set()
     for ln in macro_lines:
         m = re.match(r"^\\newcommand\{\\([A-Za-z]+)\}\{.*\}$", ln)
         assert m is not None, f"Invalid macro line: {ln}"
+        mname = m.group(1)
+        assert mname not in seen_names, f"Duplicate macro emitted: \\{mname}"
+        seen_names.add(mname)
 
     print(
         f"gen_numbers_v4.py --selftest: PASS "
-        f"({len(macro_lines)} macros, zero forbidden imports/tokens, pure-letter names)"
+        f"({len(macro_lines)} unique macros, zero forbidden/self-comparison tokens, pure-letter names)"
     )
 
 

@@ -45,6 +45,7 @@ EOF
 run_from_json() {
   echo "=== [1/4] Running --selftest on all artifact scripts ==="
   for s in \
+    docker_pins.py \
     certify_pass_v4.py \
     witness_repair_v4.py \
     eval_bug_recovery.py \
@@ -56,6 +57,9 @@ run_from_json() {
     validate_gcov_heldout.py \
     audit_dqp_multitable_control.py \
     eval_strong_baselines.py \
+    freeze_real_workload_corpus.py \
+    eval_real_workload_probe.py \
+    eval_ci_gating.py \
     gen_numbers_v4.py \
     gen_figures_v4.py \
     audit_zero_llm.py
@@ -154,22 +158,26 @@ PY
 
 run_live_smoke() {
   LIVE_MODE=1
-  echo "=== [1/4] Launching ephemeral paper-a-smoke-* containers ==="
-  local port_my port_md c_my c_md
+  echo "=== [1/4] Launching ephemeral paper-a-smoke-* containers (pinned @sha256 digests) ==="
+  local port_my port_md c_my c_md img_my img_md
   port_my="$(free_port)"
   port_md="$(free_port)"
   c_my="paper-a-smoke-mysql974-$$"
   c_md="paper-a-smoke-mdb1233-$$"
+  img_my="$(python3 "$ART/scripts/docker_pins.py" --resolve mysql:9.7.4)"
+  img_md="$(python3 "$ART/scripts/docker_pins.py" --resolve mariadb:12.3.3)"
+  echo "  MySQL 9.7.4 pinned ref:   $img_my"
+  echo "  MariaDB 12.3.3 pinned ref: $img_md"
 
   docker run -d --name "$c_my" \
     -e MYSQL_ALLOW_EMPTY_PASSWORD=1 \
     -p "127.0.0.1:${port_my}:3306" \
-    mysql:9.7.4 --innodb-use-native-aio=0 >/dev/null
+    "$img_my" --innodb-use-native-aio=0 >/dev/null
 
   docker run -d --name "$c_md" \
     -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 \
     -p "127.0.0.1:${port_md}:3306" \
-    mariadb:12.3.3 --performance-schema=ON >/dev/null
+    "$img_md" --performance-schema=ON >/dev/null
 
   wait_tcp_db "127.0.0.1" "$port_my" "" "$c_my"
   wait_tcp_db "127.0.0.1" "$port_md" "" "$c_md"

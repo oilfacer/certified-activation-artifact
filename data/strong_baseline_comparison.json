@@ -1,5 +1,215 @@
 {
   "calibration_432": {
+    "ablation_divergence": {
+      "Mozi_BM2_AllScorable": {
+        "agree_certified": 108,
+        "agree_refuted": 215,
+        "agreement_rate": 0.8157,
+        "agreement_rate_wilson": [
+          0.7745,
+          0.8508
+        ],
+        "divergent_claims_extra": 3,
+        "divergent_omissions": 70,
+        "excluded_na": 0,
+        "extra_claim_rate_among_claims": 0.027,
+        "extra_claim_rate_wilson": [
+          0.0092,
+          0.0765
+        ],
+        "full_certified_capture_rate": 0.6067,
+        "full_certified_capture_wilson": [
+          0.5335,
+          0.6755
+        ],
+        "ref_certified_in_scope": 178,
+        "scored_cells": 396,
+        "variant_claims": 111,
+        "verdicts_matching_full": 323
+      },
+      "Proxy_Diff": {
+        "agree_certified": 178,
+        "agree_refuted": 125,
+        "agreement_rate": 0.7652,
+        "agreement_rate_wilson": [
+          0.721,
+          0.8042
+        ],
+        "divergent_claims_extra": 93,
+        "divergent_omissions": 0,
+        "excluded_na": 0,
+        "extra_claim_rate_among_claims": 0.3432,
+        "extra_claim_rate_wilson": [
+          0.2892,
+          0.4015
+        ],
+        "full_certified_capture_rate": 1.0,
+        "full_certified_capture_wilson": [
+          0.9789,
+          1.0
+        ],
+        "ref_certified_in_scope": 178,
+        "scored_cells": 396,
+        "variant_claims": 271,
+        "verdicts_matching_full": 303
+      },
+      "Proxy_Pos_AppOnly": {
+        "agree_certified": 108,
+        "agree_refuted": 75,
+        "agreement_rate": 0.9839,
+        "agreement_rate_wilson": [
+          0.9537,
+          0.9945
+        ],
+        "divergent_claims_extra": 3,
+        "divergent_omissions": 0,
+        "excluded_na": 210,
+        "extra_claim_rate_among_claims": 0.027,
+        "extra_claim_rate_wilson": [
+          0.0092,
+          0.0765
+        ],
+        "full_certified_capture_rate": 1.0,
+        "full_certified_capture_wilson": [
+          0.9657,
+          1.0
+        ],
+        "ref_certified_in_scope": 108,
+        "scored_cells": 186,
+        "variant_claims": 111,
+        "verdicts_matching_full": 183
+      },
+      "Proxy_Shape": {
+        "agree_certified": 178,
+        "agree_refuted": 175,
+        "agreement_rate": 0.8914,
+        "agreement_rate_wilson": [
+          0.8569,
+          0.9184
+        ],
+        "divergent_claims_extra": 43,
+        "divergent_omissions": 0,
+        "excluded_na": 0,
+        "extra_claim_rate_among_claims": 0.1946,
+        "extra_claim_rate_wilson": [
+          0.1478,
+          0.2518
+        ],
+        "full_certified_capture_rate": 1.0,
+        "full_certified_capture_wilson": [
+          0.9789,
+          1.0
+        ],
+        "ref_certified_in_scope": 178,
+        "scored_cells": 396,
+        "variant_claims": 221,
+        "verdicts_matching_full": 353
+      },
+      "Reset_Scoped_Struct_NoPreempt": {
+        "agree_certified": 175,
+        "agree_refuted": 215,
+        "agreement_rate": 0.9848,
+        "agreement_rate_wilson": [
+          0.9673,
+          0.993
+        ],
+        "divergent_claims_extra": 3,
+        "divergent_omissions": 3,
+        "excluded_na": 0,
+        "extra_claim_rate_among_claims": 0.0169,
+        "extra_claim_rate_wilson": [
+          0.0057,
+          0.0484
+        ],
+        "full_certified_capture_rate": 0.9831,
+        "full_certified_capture_wilson": [
+          0.9516,
+          0.9943
+        ],
+        "ref_certified_in_scope": 178,
+        "scored_cells": 396,
+        "variant_claims": 178,
+        "verdicts_matching_full": 390
+      },
+      "Reset_Scoped_Trace_NoPreempt_Pure": {
+        "agree_certified": 165,
+        "agree_refuted": 215,
+        "agreement_rate": 0.9596,
+        "agreement_rate_wilson": [
+          0.9354,
+          0.975
+        ],
+        "divergent_claims_extra": 3,
+        "divergent_omissions": 13,
+        "excluded_na": 0,
+        "extra_claim_rate_among_claims": 0.0179,
+        "extra_claim_rate_wilson": [
+          0.0061,
+          0.0512
+        ],
+        "full_certified_capture_rate": 0.927,
+        "full_certified_capture_wilson": [
+          0.8791,
+          0.9568
+        ],
+        "ref_certified_in_scope": 178,
+        "scored_cells": 396,
+        "variant_claims": 168,
+        "verdicts_matching_full": 380
+      },
+      "Reset_Unscoped_Trace_Pure": {
+        "agree_certified": 165,
+        "agree_refuted": 125,
+        "agreement_rate": 0.7323,
+        "agreement_rate_wilson": [
+          0.6866,
+          0.7735
+        ],
+        "divergent_claims_extra": 93,
+        "divergent_omissions": 13,
+        "excluded_na": 0,
+        "extra_claim_rate_among_claims": 0.3605,
+        "extra_claim_rate_wilson": [
+          0.3043,
+          0.4207
+        ],
+        "full_certified_capture_rate": 0.927,
+        "full_certified_capture_wilson": [
+          0.8791,
+          0.9568
+        ],
+        "ref_certified_in_scope": 178,
+        "scored_cells": 396,
+        "variant_claims": 258,
+        "verdicts_matching_full": 290
+      },
+      "TraceFirst_NoWork": {
+        "agree_certified": 175,
+        "agree_refuted": 218,
+        "agreement_rate": 0.9924,
+        "agreement_rate_wilson": [
+          0.978,
+          0.9974
+        ],
+        "divergent_claims_extra": 0,
+        "divergent_omissions": 3,
+        "excluded_na": 0,
+        "extra_claim_rate_among_claims": 0.0,
+        "extra_claim_rate_wilson": [
+          0.0,
+          0.0215
+        ],
+        "full_certified_capture_rate": 0.9831,
+        "full_certified_capture_wilson": [
+          0.9516,
+          0.9943
+        ],
+        "ref_certified_in_scope": 178,
+        "scored_cells": 396,
+        "variant_claims": 175,
+        "verdicts_matching_full": 393
+      }
+    },
     "abstain_cells": 36,
     "cluster_cis": {
       "bootstrap_reps": 10000,
@@ -97,8 +307,10 @@
           "point": 0.8054
         }
       },
+      "reference_note": "Cluster-bootstrap 95% CIs for proxy divergence relative to Full 3-Pillar CertifyPass verdicts (and Full CertifyPass certification rate) across rule families and query templates.",
       "seed": 202604
     },
+    "comparison_semantics": "component_ablation_verdict_divergence_vs_full_certifypass",
     "diff_wrapper_sample_mix": {
       "all_scorable": {
         "claims": 271,
@@ -151,266 +363,23 @@
         "tp": 178
       },
       "r03_r07_wrapper_cells": 90,
-      "r03_r07_wrapper_fps": 90
+      "r03_r07_wrapper_fps": 90,
+      "reference_note": "Proxy-Diff sensitivity relative to Full 3-Pillar CertifyPass verdicts on the 396 scorable calibration cells (90/93 extra claims come from R03/R07 wrapper cells; 98.34% agreement-among-claims without wrappers)."
     },
-    "methods": {
-      "Full_3Pillar_CertifyPass": {
-        "claims": 178,
-        "excluded_na": 0,
-        "f1": 1.0,
-        "fdr": 0.0,
-        "fdr_wilson": [
-          0.0,
-          0.0211
-        ],
-        "fn": 0,
-        "fp": 0,
-        "precision": 1.0,
-        "precision_wilson": [
-          0.9789,
-          1.0
-        ],
-        "recall": 1.0,
-        "recall_wilson": [
-          0.9789,
-          1.0
-        ],
-        "scored_cells": 396,
-        "tn": 218,
-        "tp": 178
-      },
-      "Mozi_BM2_AllScorable": {
-        "claims": 111,
-        "excluded_na": 0,
-        "f1": 0.7474,
-        "fdr": 0.027,
-        "fdr_wilson": [
-          0.0092,
-          0.0765
-        ],
-        "fn": 70,
-        "fp": 3,
-        "precision": 0.973,
-        "precision_wilson": [
-          0.9235,
-          0.9908
-        ],
-        "recall": 0.6067,
-        "recall_wilson": [
-          0.5335,
-          0.6755
-        ],
-        "scored_cells": 396,
-        "tn": 215,
-        "tp": 108
-      },
-      "Proxy_Diff": {
-        "claims": 271,
-        "excluded_na": 0,
-        "f1": 0.7929,
-        "fdr": 0.3432,
-        "fdr_wilson": [
-          0.2892,
-          0.4015
-        ],
-        "fn": 0,
-        "fp": 93,
-        "precision": 0.6568,
-        "precision_wilson": [
-          0.5985,
-          0.7108
-        ],
-        "recall": 1.0,
-        "recall_wilson": [
-          0.9789,
-          1.0
-        ],
-        "scored_cells": 396,
-        "tn": 125,
-        "tp": 178
-      },
-      "Proxy_Pos_AppOnly": {
-        "claims": 111,
-        "excluded_na": 210,
-        "f1": 0.9863,
-        "fdr": 0.027,
-        "fdr_wilson": [
-          0.0092,
-          0.0765
-        ],
-        "fn": 0,
-        "fp": 3,
-        "precision": 0.973,
-        "precision_wilson": [
-          0.9235,
-          0.9908
-        ],
-        "recall": 1.0,
-        "recall_wilson": [
-          0.9657,
-          1.0
-        ],
-        "scored_cells": 186,
-        "tn": 75,
-        "tp": 108
-      },
-      "Proxy_Shape": {
-        "claims": 221,
-        "excluded_na": 0,
-        "f1": 0.8922,
-        "fdr": 0.1946,
-        "fdr_wilson": [
-          0.1478,
-          0.2518
-        ],
-        "fn": 0,
-        "fp": 43,
-        "precision": 0.8054,
-        "precision_wilson": [
-          0.7482,
-          0.8522
-        ],
-        "recall": 1.0,
-        "recall_wilson": [
-          0.9789,
-          1.0
-        ],
-        "scored_cells": 396,
-        "tn": 175,
-        "tp": 178
-      },
-      "Reset_Scoped_Struct_NoPreempt": {
-        "claims": 178,
-        "excluded_na": 0,
-        "f1": 0.9831,
-        "fdr": 0.0169,
-        "fdr_wilson": [
-          0.0057,
-          0.0484
-        ],
-        "fn": 3,
-        "fp": 3,
-        "precision": 0.9831,
-        "precision_wilson": [
-          0.9516,
-          0.9943
-        ],
-        "recall": 0.9831,
-        "recall_wilson": [
-          0.9516,
-          0.9943
-        ],
-        "scored_cells": 396,
-        "tn": 215,
-        "tp": 175
-      },
-      "Reset_Scoped_Trace_NoPreempt_Pure": {
-        "claims": 168,
-        "excluded_na": 0,
-        "f1": 0.9538,
-        "fdr": 0.0179,
-        "fdr_wilson": [
-          0.0061,
-          0.0512
-        ],
-        "fn": 13,
-        "fp": 3,
-        "precision": 0.9821,
-        "precision_wilson": [
-          0.9488,
-          0.9939
-        ],
-        "recall": 0.927,
-        "recall_wilson": [
-          0.8791,
-          0.9568
-        ],
-        "scored_cells": 396,
-        "tn": 215,
-        "tp": 165
-      },
-      "Reset_Unscoped_Trace_Pure": {
-        "claims": 258,
-        "excluded_na": 0,
-        "f1": 0.7569,
-        "fdr": 0.3605,
-        "fdr_wilson": [
-          0.3043,
-          0.4207
-        ],
-        "fn": 13,
-        "fp": 93,
-        "precision": 0.6395,
-        "precision_wilson": [
-          0.5793,
-          0.6957
-        ],
-        "recall": 0.927,
-        "recall_wilson": [
-          0.8791,
-          0.9568
-        ],
-        "scored_cells": 396,
-        "tn": 125,
-        "tp": 165
-      },
-      "TraceFirst_NoWork": {
-        "claims": 175,
-        "excluded_na": 0,
-        "f1": 0.9915,
-        "fdr": 0.0,
-        "fdr_wilson": [
-          0.0,
-          0.0215
-        ],
-        "fn": 3,
-        "fp": 0,
-        "precision": 1.0,
-        "precision_wilson": [
-          0.9785,
-          1.0
-        ],
-        "recall": 0.9831,
-        "recall_wilson": [
-          0.9516,
-          0.9943
-        ],
-        "scored_cells": 396,
-        "tn": 218,
-        "tp": 175
-      },
-      "TraceFirst_WorkOnDemand": {
-        "claims": 178,
-        "excluded_na": 0,
-        "f1": 1.0,
-        "fdr": 0.0,
-        "fdr_wilson": [
-          0.0,
-          0.0211
-        ],
-        "fn": 0,
-        "fp": 0,
-        "precision": 1.0,
-        "precision_wilson": [
-          0.9789,
-          1.0
-        ],
-        "recall": 1.0,
-        "recall_wilson": [
-          0.9789,
-          1.0
-        ],
-        "scored_cells": 396,
-        "tn": 218,
-        "tp": 178
-      }
+    "full_certifypass_reference_counts": {
+      "abstain": 36,
+      "certified": 178,
+      "note": "Reference verdict distribution only; independent ground-truth accuracy is measured on external C++ gcov/PassProbe benchmarks, never by self-scoring Full CertifyPass.",
+      "refuted": 218
     },
+    "reference_label": "Full_3Pillar_CertifyPass (component-ablation reference; not self-scored)",
     "scorable_cells": 396,
     "total_cells": 432
   },
   "live_trace_first_30": {
     "cells": 30,
     "engine": "mysql:9.7.4",
+    "engine_digest": "mysql@sha256:86b390ef642f89a0157d6215dee33ddc928b8b0ecab173117f56f6c40cb24eab",
     "records": [
       {
         "cell_id": "mysql974-R01-base-calib_base",
@@ -788,31 +757,6 @@
     "mariadb": {
       "cells": 1098,
       "methods": {
-        "CertifyPass_Direct": {
-          "claims": 58,
-          "excluded_na": 0,
-          "f1": 1.0,
-          "fdr": 0.0,
-          "fdr_wilson": [
-            0.0,
-            0.0621
-          ],
-          "fn": 0,
-          "fp": 0,
-          "precision": 1.0,
-          "precision_wilson": [
-            0.9379,
-            1.0
-          ],
-          "recall": 1.0,
-          "recall_wilson": [
-            0.9379,
-            1.0
-          ],
-          "scored_cells": 1098,
-          "tn": 1040,
-          "tp": 58
-        },
         "FullSweep_PlanDiff": {
           "claims": 57,
           "excluded_na": 0,
@@ -957,36 +901,12 @@
           "true_activations": 18
         }
       },
+      "reference_label": "optimizer_trace_toggle (not self-scored)",
       "true_activations": 58
     },
     "mysql": {
       "cells": 1479,
       "methods": {
-        "CertifyPass_Direct": {
-          "claims": 105,
-          "excluded_na": 0,
-          "f1": 1.0,
-          "fdr": 0.0,
-          "fdr_wilson": [
-            0.0,
-            0.0353
-          ],
-          "fn": 0,
-          "fp": 0,
-          "precision": 1.0,
-          "precision_wilson": [
-            0.9647,
-            1.0
-          ],
-          "recall": 1.0,
-          "recall_wilson": [
-            0.9647,
-            1.0
-          ],
-          "scored_cells": 1479,
-          "tn": 1374,
-          "tp": 105
-        },
         "FullSweep_PlanDiff": {
           "claims": 108,
           "excluded_na": 0,
@@ -1153,34 +1073,10 @@
           "true_activations": 33
         }
       },
+      "reference_label": "optimizer_trace_toggle (not self-scored)",
       "true_activations": 105
     },
     "pooled": {
-      "CertifyPass_Direct": {
-        "claims": 163,
-        "excluded_na": 0,
-        "f1": 1.0,
-        "fdr": 0.0,
-        "fdr_wilson": [
-          0.0,
-          0.023
-        ],
-        "fn": 0,
-        "fp": 0,
-        "precision": 1.0,
-        "precision_wilson": [
-          0.977,
-          1.0
-        ],
-        "recall": 1.0,
-        "recall_wilson": [
-          0.977,
-          1.0
-        ],
-        "scored_cells": 2577,
-        "tn": 2414,
-        "tp": 163
-      },
       "FullSweep_PlanDiff": {
         "claims": 165,
         "excluded_na": 0,
@@ -1257,11 +1153,12 @@
         "tp": 110
       }
     },
+    "reference_label": "optimizer_trace_toggle (not self-scored)",
     "total_cells": 2577,
     "total_true_activations": 163
   },
-  "runtime_seconds": 32.81,
-  "schema_version": 1,
+  "runtime_seconds": 1.32,
+  "schema_version": 2,
   "unblocking_and_provenance": {
     "role_b1_provenance": [
       {

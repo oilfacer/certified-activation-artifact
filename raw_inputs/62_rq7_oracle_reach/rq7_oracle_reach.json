@@ -1,0 +1,526 @@
+{
+ "control": {
+  "substrate_errors": {
+   "plain": [],
+   "idx": [],
+   "wide_idx": []
+  },
+  "observations": 2346,
+  "fired": {
+   "subquery_to_derived": 453,
+   "semijoin": 252,
+   "materialization": 33,
+   "derived_merge": 99,
+   "derived_condition_pushdown": 207,
+   "loosescan": 37,
+   "firstmatch": 6,
+   "duplicateweedout": 194
+  },
+  "examples": {
+   "semijoin": {
+    "sc": "SC1",
+    "name": "rollup-where-exists",
+    "side": "default",
+    "variant": "plain",
+    "sql": "SELECT t0.c0, COUNT(*) AS n FROM t0 WHERE EXISTS(SELECT 1 FROM t1 WHERE t1.c0 = t0.c0) GROUP BY t0.c0 WITH ROLLUP"
+   },
+   "duplicateweedout": {
+    "sc": "SC1",
+    "name": "rollup-where-exists",
+    "side": "default",
+    "variant": "plain",
+    "sql": "SELECT t0.c0, COUNT(*) AS n FROM t0 WHERE EXISTS(SELECT 1 FROM t1 WHERE t1.c0 = t0.c0) GROUP BY t0.c0 WITH ROLLUP"
+   },
+   "materialization": {
+    "sc": "SC4",
+    "name": "not-exists",
+    "side": "default",
+    "variant": "plain",
+    "sql": "SELECT t0.c0 FROM t0 WHERE NOT EXISTS(SELECT 1 FROM t1 WHERE t1.c0 = t0.c0) ORDER BY t0.id"
+   },
+   "derived_merge": {
+    "sc": "DT",
+    "name": "dt-merge-simple",
+    "side": "default",
+    "variant": "plain",
+    "sql": "SELECT dv.c0, dv.c1 FROM (SELECT c0, c1 FROM t0) dv WHERE dv.c0 > 10 ORDER BY dv.c0"
+   },
+   "derived_condition_pushdown": {
+    "sc": "DT",
+    "name": "dt-group-pushdown",
+    "side": "default",
+    "variant": "plain",
+    "sql": "SELECT dv.c0, dv.s FROM (SELECT c0, SUM(c1) AS s FROM t0 GROUP BY c0) dv WHERE dv.c0 = 10"
+   },
+   "subquery_to_derived": {
+    "sc": "SC1",
+    "name": "rollup-count",
+    "side": "subquery_to_derived=on",
+    "variant": "plain",
+    "sql": "SELECT t0.c0, (SELECT COUNT(*) FROM t1 WHERE t1.c0 = t0.c0) AS cnt FROM t0 GROUP BY t0.c0 WITH ROLLUP"
+   },
+   "firstmatch": {
+    "sc": "SC4",
+    "name": "not-exists",
+    "side": "materialization=off",
+    "variant": "plain",
+    "sql": "SELECT t0.c0 FROM t0 WHERE NOT EXISTS(SELECT 1 FROM t1 WHERE t1.c0 = t0.c0) ORDER BY t0.id"
+   },
+   "loosescan": {
+    "sc": "SC1",
+    "name": "rollup-where-exists",
+    "side": "default",
+    "variant": "idx",
+    "sql": "SELECT t0.c0, COUNT(*) AS n FROM t0 WHERE EXISTS(SELECT 1 FROM t1 WHERE t1.c0 = t0.c0) GROUP BY t0.c0 WITH ROLLUP"
+   }
+  },
+  "validated": [
+   "derived_condition_pushdown",
+   "derived_merge",
+   "duplicateweedout",
+   "firstmatch",
+   "loosescan",
+   "materialization",
+   "semijoin",
+   "subquery_to_derived"
+  ],
+  "unvalidated": []
+ },
+ "detectors_validated": [
+  "derived_condition_pushdown",
+  "derived_merge",
+  "duplicateweedout",
+  "firstmatch",
+  "loosescan",
+  "materialization",
+  "semijoin",
+  "subquery_to_derived"
+ ],
+ "detectors_unvalidated": [],
+ "max_traced_per_oracle": 4000,
+ "seed": 424242,
+ "oracles": {
+  "PQS": {
+   "traced_statements": 4000,
+   "logs_total": 683,
+   "logs_usable": 675,
+   "per_log_cap": 50,
+   "stats": {
+    "stmts": 8160,
+    "executed": 7760,
+    "stmt_errors": 985,
+    "traced": 4000,
+    "global_downgraded": 117,
+    "trace_empty": 0,
+    "trace_truncated": 0,
+    "trace_parse_fail": 0,
+    "trace_fetch_err": 0,
+    "dqe_columns_added": 0,
+    "logs_replayed": 108
+   },
+   "statement_kinds": {
+    "DELETE": 400,
+    "UPDATE": 304,
+    "SELECT": 3296
+   },
+   "applied": {
+    "subquery_to_derived": 455,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 140,
+    "derived_condition_pushdown": 167,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "applied_on_real_subquery": {
+    "subquery_to_derived": 224,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 140,
+    "derived_condition_pushdown": 167,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rejected": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 1720,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rewrites_reached": [
+    "derived_condition_pushdown",
+    "derived_merge",
+    "subquery_to_derived"
+   ],
+   "rewrites_reached_on_real_subquery": [
+    "derived_condition_pushdown",
+    "derived_merge",
+    "subquery_to_derived"
+   ],
+   "reach_of_8": 3,
+   "reach_of_validated": "3/8",
+   "reach_nondegenerate_of_validated": "3/8",
+   "activation_density": 0.1842,
+   "features": {
+    "subquery_over_table": 1629,
+    "subquery_over_table_outside_from": 0,
+    "const_subquery_no_from": 1946,
+    "derived_table": 1629,
+    "in_subquery": 0,
+    "exists_subquery": 1946,
+    "window_function": 0,
+    "cte": 0,
+    "set_operation": 0,
+    "group_by": 1666,
+    "having": 0,
+    "rollup": 0,
+    "outer_join": 0,
+    "aggregate": 0,
+    "distinct": 1071,
+    "case_expr": 740,
+    "optimizer_hint": 0
+   },
+   "switch_flips_with_validated_detector": 0,
+   "vacuous_switch_flips": 0,
+   "vacuity_rate": null
+  },
+  "TLP_WHERE": {
+   "traced_statements": 4000,
+   "logs_total": 6,
+   "logs_usable": 5,
+   "per_log_cap": 800,
+   "stats": {
+    "stmts": 4202,
+    "executed": 4182,
+    "stmt_errors": 28,
+    "traced": 4000,
+    "global_downgraded": 4,
+    "trace_empty": 0,
+    "trace_truncated": 0,
+    "trace_parse_fail": 0,
+    "trace_fetch_err": 0,
+    "dqe_columns_added": 0,
+    "logs_replayed": 5
+   },
+   "statement_kinds": {
+    "DELETE": 26,
+    "UPDATE": 17,
+    "SELECT": 3957
+   },
+   "applied": {
+    "subquery_to_derived": 232,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "applied_on_real_subquery": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rejected": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 232,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rewrites_reached": [
+    "subquery_to_derived"
+   ],
+   "rewrites_reached_on_real_subquery": [],
+   "reach_of_8": 1,
+   "reach_of_validated": "1/8",
+   "reach_nondegenerate_of_validated": "0/8",
+   "activation_density": 0.058,
+   "features": {
+    "subquery_over_table": 0,
+    "subquery_over_table_outside_from": 0,
+    "const_subquery_no_from": 438,
+    "derived_table": 0,
+    "in_subquery": 0,
+    "exists_subquery": 438,
+    "window_function": 0,
+    "cte": 0,
+    "set_operation": 1389,
+    "group_by": 0,
+    "having": 0,
+    "rollup": 0,
+    "outer_join": 0,
+    "aggregate": 0,
+    "distinct": 0,
+    "case_expr": 176,
+    "optimizer_hint": 0
+   },
+   "switch_flips_with_validated_detector": 0,
+   "vacuous_switch_flips": 0,
+   "vacuity_rate": null
+  },
+  "DQP": {
+   "traced_statements": 4000,
+   "logs_total": 19,
+   "logs_usable": 19,
+   "per_log_cap": 211,
+   "stats": {
+    "stmts": 4768,
+    "executed": 4692,
+    "stmt_errors": 180,
+    "traced": 4000,
+    "global_downgraded": 20,
+    "trace_empty": 0,
+    "trace_truncated": 0,
+    "trace_parse_fail": 0,
+    "trace_fetch_err": 0,
+    "dqe_columns_added": 0,
+    "logs_replayed": 19
+   },
+   "statement_kinds": {
+    "DELETE": 72,
+    "UPDATE": 57,
+    "SELECT": 3871
+   },
+   "applied": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "applied_on_real_subquery": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rejected": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rewrites_reached": [],
+   "rewrites_reached_on_real_subquery": [],
+   "reach_of_8": 0,
+   "reach_of_validated": "0/8",
+   "reach_nondegenerate_of_validated": "0/8",
+   "activation_density": 0.0,
+   "features": {
+    "subquery_over_table": 0,
+    "subquery_over_table_outside_from": 0,
+    "const_subquery_no_from": 432,
+    "derived_table": 0,
+    "in_subquery": 0,
+    "exists_subquery": 432,
+    "window_function": 0,
+    "cte": 0,
+    "set_operation": 0,
+    "group_by": 1733,
+    "having": 0,
+    "rollup": 0,
+    "outer_join": 0,
+    "aggregate": 0,
+    "distinct": 1426,
+    "case_expr": 19,
+    "optimizer_hint": 1308
+   },
+   "switch_flips_with_validated_detector": 0,
+   "vacuous_switch_flips": 0,
+   "vacuity_rate": null
+  },
+  "DQE": {
+   "traced_statements": 3986,
+   "logs_total": 7,
+   "logs_usable": 7,
+   "per_log_cap": 572,
+   "stats": {
+    "stmts": 4284,
+    "executed": 4257,
+    "stmt_errors": 68,
+    "traced": 3986,
+    "global_downgraded": 9,
+    "trace_empty": 0,
+    "trace_truncated": 0,
+    "trace_parse_fail": 0,
+    "trace_fetch_err": 0,
+    "dqe_columns_added": 21,
+    "logs_replayed": 7
+   },
+   "statement_kinds": {
+    "DELETE": 33,
+    "UPDATE": 22,
+    "SELECT": 3931
+   },
+   "applied": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "applied_on_real_subquery": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rejected": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rewrites_reached": [],
+   "rewrites_reached_on_real_subquery": [],
+   "reach_of_8": 0,
+   "reach_of_validated": "0/8",
+   "reach_nondegenerate_of_validated": "0/8",
+   "activation_density": 0.0,
+   "features": {
+    "subquery_over_table": 0,
+    "subquery_over_table_outside_from": 0,
+    "const_subquery_no_from": 8,
+    "derived_table": 0,
+    "in_subquery": 0,
+    "exists_subquery": 8,
+    "window_function": 0,
+    "cte": 0,
+    "set_operation": 0,
+    "group_by": 0,
+    "having": 0,
+    "rollup": 0,
+    "outer_join": 0,
+    "aggregate": 0,
+    "distinct": 0,
+    "case_expr": 5,
+    "optimizer_hint": 0
+   },
+   "switch_flips_with_validated_detector": 0,
+   "vacuous_switch_flips": 0,
+   "vacuity_rate": null
+  },
+  "EET": {
+   "traced_statements": 4000,
+   "logs_total": 610,
+   "logs_usable": 608,
+   "per_log_cap": 50,
+   "stats": {
+    "stmts": 7919,
+    "executed": 7599,
+    "stmt_errors": 1592,
+    "traced": 4000,
+    "global_downgraded": 110,
+    "trace_empty": 0,
+    "trace_truncated": 0,
+    "trace_parse_fail": 0,
+    "trace_fetch_err": 0,
+    "dqe_columns_added": 0,
+    "logs_replayed": 80
+   },
+   "statement_kinds": {
+    "DELETE": 301,
+    "SELECT": 3489,
+    "UPDATE": 210
+   },
+   "applied": {
+    "subquery_to_derived": 436,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "applied_on_real_subquery": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 0,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rejected": {
+    "subquery_to_derived": 0,
+    "semijoin": 0,
+    "materialization": 0,
+    "derived_merge": 436,
+    "derived_condition_pushdown": 0,
+    "loosescan": 0,
+    "firstmatch": 0,
+    "duplicateweedout": 0
+   },
+   "rewrites_reached": [
+    "subquery_to_derived"
+   ],
+   "rewrites_reached_on_real_subquery": [],
+   "reach_of_8": 1,
+   "reach_of_validated": "1/8",
+   "reach_nondegenerate_of_validated": "0/8",
+   "activation_density": 0.109,
+   "features": {
+    "subquery_over_table": 0,
+    "subquery_over_table_outside_from": 0,
+    "const_subquery_no_from": 1300,
+    "derived_table": 0,
+    "in_subquery": 0,
+    "exists_subquery": 1300,
+    "window_function": 0,
+    "cte": 0,
+    "set_operation": 0,
+    "group_by": 0,
+    "having": 0,
+    "rollup": 0,
+    "outer_join": 0,
+    "aggregate": 0,
+    "distinct": 0,
+    "case_expr": 742,
+    "optimizer_hint": 0
+   },
+   "switch_flips_with_validated_detector": 0,
+   "vacuous_switch_flips": 0,
+   "vacuity_rate": null
+  }
+ }
+}

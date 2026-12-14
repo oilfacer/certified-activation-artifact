@@ -3,14 +3,17 @@
 """Controlled multi-table SQLancer DQP ablation across all 25 optimizer switches + hints.
 
 Replicates the deduplicated 25-switch + full-hint DQP audit from
-``audit_dqp_full_switches.py`` on a patched copy of SQLancer in a temporary
-build directory where the ``MySQLProvider.java`` table-count bound
-``Randomly.getNotCachedInteger(1, 2)`` (which pins SQLancer 2.0.0/main to
-1-table schemas) is relaxed to ``Randomly.getNotCachedInteger(2, 5)`` (yielding
-2-4 tables per generated database) and container-incompatible ``COMPRESSION``
-clauses are pinned to ``'NONE'``.
+``audit_dqp_full_switches.py`` on a patched copy of upstream ``sqlancer/sqlancer``
+``main`` (commit ``a513c87781ed879e5aae6bc78f8b6c6056bd7a99``, whose ``pom.xml`` still
+declares ``<version>2.0.0</version>``; distinct from the 2022 ``v2.0.0`` release tag
+``77a5fd6b768d23e20a08b2dd603c724dcde54b87``, which lacks ``DQP``/``DQE``/``EET`` and
+uses ``Randomly.smallNumber() + 1``) in a temporary build directory where the
+``MySQLProvider.java`` table-count bound ``Randomly.getNotCachedInteger(1, 2)`` (which
+pins upstream ``sqlancer/main`` to 1-table schemas) is relaxed to
+``Randomly.getNotCachedInteger(2, 5)`` (yielding 2-4 tables per generated database) and
+container-incompatible ``COMPRESSION`` clauses are pinned to ``'NONE'``.
 
-Runs strictly against a brand-new ephemeral ``paper-a-rev-sqlancer-mt-*``
+Runs strictly against a brand-new ephemeral ``paper-a-sqlmt-*`` pinned
 ``mysql:9.7.1`` container and never touches any pre-existing container.
 Zero LLM calls and zero forbidden network imports.
 """
@@ -35,6 +38,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 import audit_dqp_full_switches as adqp
+import docker_pins
 
 try:
     import pymysql
@@ -43,7 +47,27 @@ except Exception:  # pragma: no cover - --selftest runs offline
 
 ARTIFACT_ROOT = _SCRIPTS_DIR.parent
 REPO_ROOT = ARTIFACT_ROOT.parent.parent
-SQLANCER_COMMIT = "6a198da9856d2a099b5fa6e2cb5367751aa9d4bb"
+SQLANCER_REPO = "https://github.com/sqlancer/sqlancer.git"
+SQLANCER_COMMIT = "a513c87781ed879e5aae6bc78f8b6c6056bd7a99"
+SQLANCER_PROVENANCE: dict[str, Any] = {
+    "repository": SQLANCER_REPO,
+    "branch": "main",
+    "commit": SQLANCER_COMMIT,
+    "commit_date": "2026-11-15T23:44:50+08:00",
+    "commit_subject": "Merge pull request #1375 from VoltDB/upstream-voltdb-provider",
+    "pom_xml_version": "2.0.0",
+    "v2_0_0_release_tag_commit": "77a5fd6b768d23e20a08b2dd603c724dcde54b87",
+    "v2_0_0_release_date": "2022-01-12",
+    "version_disambiguation": (
+        "Upstream sqlancer/sqlancer main (commit a513c87781ed879e5aae6bc78f8b6c6056bd7a99) "
+        "still declares <version>2.0.0</version> in pom.xml (producing sqlancer-2.0.0.jar), "
+        "which differs from the historical 2022-01-12 v2.0.0 release tag "
+        "(77a5fd6b768d23e20a08b2dd603c724dcde54b87 / Maven Central com.sqlancer:sqlancer:2.0.0). "
+        "The v2.0.0 tag lacks MySQL DQP/DQE/EET oracles and used Randomly.smallNumber() + 1; "
+        "sqlancer/main at a513c877 includes DQP/DQE/EET and pins MySQLProvider.java:142 to "
+        "Randomly.getNotCachedInteger(1, 2)."
+    ),
+}
 UPSTREAM_SQLANCER_DIR = REPO_ROOT / "paper_a_v4_work" / "qpg_pilot" / "upstream" / "sqlancer-main"
 DEFAULT_SQLANCER_DIR = (
     Path(os.environ["SQLANCER_DIR"]) if os.environ.get("SQLANCER_DIR") else UPSTREAM_SQLANCER_DIR
@@ -215,15 +239,16 @@ def build_patched_sqlancer(
 
 
 def start_mt_mysql_container(image: str = MYSQL_IMAGE, timeout_s: int = 90) -> tuple[str, int]:
-    """Boot a fresh ephemeral paper-a-rev-sqlancer-mt-* MySQL 9.7.1 container."""
-    cname = f"paper-a-rev-sqlancer-mt-{os.getpid()}"
+    """Boot a fresh ephemeral paper-a-sqlmt-* pinned MySQL 9.7.1 container."""
+    run_image = docker_pins.resolve_image(image)
+    cname = f"paper-a-sqlmt-mysql971-{os.getpid()}"
     subprocess.run(["docker", "rm", "-fv", cname], capture_output=True, text=True)
     res = subprocess.run(
         [
             "docker", "run", "-d", "--name", cname,
             "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=1",
             "-p", "127.0.0.1::3306",
-            image, "--innodb-use-native-aio=0",
+            run_image, "--innodb-use-native-aio=0",
         ],
         capture_output=True, text=True,
     )
@@ -686,7 +711,9 @@ def run_live_audit(sqlancer_dir: Path = DEFAULT_SQLANCER_DIR) -> dict[str, Any]:
         "schema_version": 1,
         "zero_llm": True,
         "engine": MYSQL_IMAGE,
+        "engine_digest": docker_pins.pinned_digest_for(MYSQL_IMAGE),
         "control_type": "patched_sqlancer_multitable_dqp",
+        "sqlancer_provenance": SQLANCER_PROVENANCE,
         "patch_metadata": patch_meta,
         "sqlancer_runs": runs_info,
         "databases": corpus["total_logs_parsed"],
@@ -742,6 +769,10 @@ def run_selftest() -> None:
     assert f_join["has_join_or_multitable"] and f_join["has_const_exists"] and not f_join["has_real_subquery"]
     assert not classify_query_features("SELECT * FROM (SELECT 1) d")["has_real_subquery"]
 
+    assert SQLANCER_COMMIT == "a513c87781ed879e5aae6bc78f8b6c6056bd7a99"
+    assert SQLANCER_PROVENANCE["commit"] == SQLANCER_COMMIT
+    assert SQLANCER_PROVENANCE["v2_0_0_release_tag_commit"] == "77a5fd6b768d23e20a08b2dd603c724dcde54b87"
+
     if DEFAULT_SQLANCER_DIR.is_dir():
         prov = (DEFAULT_SQLANCER_DIR / "src/sqlancer/mysql/MySQLProvider.java").read_text(encoding="utf-8")
         assert prov.count("Randomly.getNotCachedInteger(1, 2)") == 1
@@ -749,6 +780,7 @@ def run_selftest() -> None:
     if DEFAULT_OUT.exists():
         art = json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))
         assert art.get("zero_llm") is True
+        assert art.get("sqlancer_provenance", {}).get("commit") == SQLANCER_COMMIT
         assert art["switches_supported"] == 25
         assert art["multi_table_databases"] >= 1
         assert art["queries_valid"] >= MIN_DISTINCT_QUERIES

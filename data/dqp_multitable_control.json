@@ -2,6 +2,7 @@
   "control_type": "patched_sqlancer_multitable_dqp",
   "databases": 50,
   "engine": "mysql:9.7.1",
+  "engine_digest": "mysql@sha256:cbade841779f1661300e705721f9d2ff159865cc7a8a291affbff43ac6ec7f1d",
   "hints": {
     "active_hint_types": 12,
     "any_plan_changed": 590,
@@ -1020,6 +1021,17 @@
   "runtime_seconds": 152.78,
   "schema_version": 1,
   "setup_stmt_errors": 161,
+  "sqlancer_provenance": {
+    "branch": "main",
+    "commit": "a513c87781ed879e5aae6bc78f8b6c6056bd7a99",
+    "commit_date": "2026-11-15T23:44:50+08:00",
+    "commit_subject": "Merge pull request #1375 from VoltDB/upstream-voltdb-provider",
+    "pom_xml_version": "2.0.0",
+    "repository": "https://github.com/sqlancer/sqlancer.git",
+    "v2_0_0_release_date": "2022-01-12",
+    "v2_0_0_release_tag_commit": "77a5fd6b768d23e20a08b2dd603c724dcde54b87",
+    "version_disambiguation": "Upstream sqlancer/sqlancer main (commit a513c87781ed879e5aae6bc78f8b6c6056bd7a99) still declares <version>2.0.0</version> in pom.xml (producing sqlancer-2.0.0.jar), which differs from the historical 2022-01-12 v2.0.0 release tag (77a5fd6b768d23e20a08b2dd603c724dcde54b87 / Maven Central com.sqlancer:sqlancer:2.0.0). The v2.0.0 tag lacks MySQL DQP/DQE/EET oracles and used Randomly.smallNumber() + 1; sqlancer/main at a513c877 includes DQP/DQE/EET and pins MySQLProvider.java:142 to Randomly.getNotCachedInteger(1, 2)."
+  },
   "sqlancer_runs": [
     {
       "db_prefix": "mtdqpa",

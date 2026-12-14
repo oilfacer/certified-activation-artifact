@@ -1,0 +1,59 @@
+{
+ "queries": 190,
+ "pairs_total": 1520,
+ "pairs_counted": 1328,
+ "pairs_excluded": 192,
+ "vacuous": 1310,
+ "vacuity_rate": 0.9864,
+ "per_switch": {
+  "subquery_to_derived": {
+   "pairs": 166,
+   "vacuous": 148,
+   "activated": 18,
+   "considered_only": 0
+  },
+  "semijoin": {
+   "pairs": 166,
+   "vacuous": 166,
+   "activated": 0,
+   "considered_only": 0
+  },
+  "materialization": {
+   "pairs": 166,
+   "vacuous": 166,
+   "activated": 0,
+   "considered_only": 0
+  },
+  "derived_merge": {
+   "pairs": 166,
+   "vacuous": 166,
+   "activated": 0,
+   "considered_only": 0
+  },
+  "derived_condition_pushdown": {
+   "pairs": 166,
+   "vacuous": 166,
+   "activated": 0,
+   "considered_only": 0
+  },
+  "loosescan": {
+   "pairs": 166,
+   "vacuous": 166,
+   "activated": 0,
+   "considered_only": 0
+  },
+  "firstmatch": {
+   "pairs": 166,
+   "vacuous": 166,
+   "activated": 0,
+   "considered_only": 0
+  },
+  "duplicateweedout": {
+   "pairs": 166,
+   "vacuous": 166,
+   "activated": 0,
+   "considered_only": 0
+  }
+ },
+ "queries_with_real_subquery": 0
+}

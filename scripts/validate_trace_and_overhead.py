@@ -30,6 +30,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 import certify_pass_v4 as cp
+import docker_pins
 
 try:
     import pymysql
@@ -49,14 +50,15 @@ DB_NAME = "paper_a_rev_val"
 # Ephemeral container lifecycle (strictly paper-a-rev-val-*)
 # ---------------------------------------------------------------------------
 def start_mysql974_container(image: str = MYSQL_IMAGE, timeout_s: int = 90) -> tuple[str, int]:
-    cname = f"paper-a-rev-val-mysql974-{os.getpid()}"
+    run_image = docker_pins.resolve_image(image)
+    cname = f"paper-a-smoke-val-mysql974-{os.getpid()}"
     subprocess.run(["docker", "rm", "-fv", cname], capture_output=True, text=True)
     res = subprocess.run(
         [
             "docker", "run", "-d", "--name", cname,
             "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=1",
             "-p", "127.0.0.1::3306",
-            image, "--innodb-use-native-aio=0",
+            run_image, "--innodb-use-native-aio=0",
         ],
         capture_output=True, text=True,
     )

@@ -61,9 +61,11 @@ All MySQL, MariaDB, and PostgreSQL experiments run unmodified stock DBMS binarie
   docker build --build-arg BUILD_DUCKDB_PASSLOG=1 -t paper-a-artifact .
   ```
 
-### 3.2 MySQL 9.4.0 `gcov` Build Provenance (`patches/Dockerfile.mysql94-gcov`)
+### 3.2 MySQL 9.4.0 PassProbe (`§4.1`) & `gcov` (`§4.2`) Build Provenance
 
-For the §4.1 blind C++ source-level `gcov` held-out validation (`scripts/validate_gcov_heldout.py`), MySQL 9.4.0 is compiled from upstream tag `mysql-9.4.0` (`https://github.com/mysql/mysql-server.git`) with `-DENABLE_GCOV=ON` using [`patches/Dockerfile.mysql94-gcov`](patches/Dockerfile.mysql94-gcov):
+For the §4.1 220-cell real-workload benchmark (`scripts/eval_real_workload_probe.py`), MySQL 9.4.0 is compiled from upstream tag `mysql-9.4.0` with the read-only JSONL pass-commit probe [`patches/mysql94-passprobe.patch`](patches/mysql94-passprobe.patch) using [`patches/Dockerfile.mysql94-passprobe`](patches/Dockerfile.mysql94-passprobe) (`mysql94-passprobe:latest`).
+
+For the §4.2 blind C++ source-level `gcov` held-out validation (`scripts/validate_gcov_heldout.py`), MySQL 9.4.0 is compiled from upstream tag `mysql-9.4.0` (`https://github.com/mysql/mysql-server.git`) with `-DENABLE_GCOV=ON` using [`patches/Dockerfile.mysql94-gcov`](patches/Dockerfile.mysql94-gcov):
 
 ```bash
 docker build -f patches/Dockerfile.mysql94-gcov -t mysql94-gcov:latest patches/
@@ -74,17 +76,21 @@ You can also override the image tag via `MYSQL94_GCOV_IMAGE` (defaults to `mysql
 
 ### 3.3 Pinned Upstream SQLancer Commit (`scripts/audit_dqp_multitable_control.py`)
 
-For the §5.1 multi-table SQLancer DQP ablation (`scripts/audit_dqp_multitable_control.py`), supply an upstream `sqlancer/sqlancer` checkout pinned to commit `6a198da9856d2a099b5fa6e2cb5367751aa9d4bb` via `--sqlancer-dir` (or `SQLANCER_DIR`):
+For the §5.1 multi-table SQLancer DQP ablation (`scripts/audit_dqp_multitable_control.py`), supply an upstream `sqlancer/sqlancer` `main` checkout pinned to commit `a513c87781ed879e5aae6bc78f8b6c6056bd7a99` (committed `2026-11-15`) via `--sqlancer-dir` (or `SQLANCER_DIR`):
 
 ```bash
 git clone https://github.com/sqlancer/sqlancer.git /tmp/sqlancer-upstream
-git -C /tmp/sqlancer-upstream checkout 6a198da9856d2a099b5fa6e2cb5367751aa9d4bb
+git -C /tmp/sqlancer-upstream checkout a513c87781ed879e5aae6bc78f8b6c6056bd7a99
 python3 scripts/audit_dqp_multitable_control.py --run --sqlancer-dir /tmp/sqlancer-upstream
 ```
 
-## 4. Pull-by-Digest Example
+> **Version disambiguation (`pom.xml` `2.0.0` vs. `v2.0.0` release tag)**: Upstream `sqlancer/sqlancer` `main` at `a513c87781ed879e5aae6bc78f8b6c6056bd7a99` still declares `<version>2.0.0</version>` in `pom.xml` (so Maven emits `target/sqlancer-2.0.0.jar`), even though it is distinct from the historical `2022-01-12` `v2.0.0` release tag (`77a5fd6b768d23e20a08b2dd603c724dcde54b87`, Maven Central `com.sqlancer:sqlancer:2.0.0`). The 2022 `v2.0.0` tag lacks MySQL `DQP`/`DQE`/`EET` oracles and uses `Randomly.smallNumber() + 1` in `MySQLProvider.java`, whereas `sqlancer/main` (`a513c877`) includes `DQP`/`DQE`/`EET` and pins `MySQLProvider.java:142` to `Randomly.getNotCachedInteger(1, 2)`.
+
+## 4. Automatic Digest Resolution & Pull-by-Digest
+
+All runnable scripts under `scripts/` and `reproduce_tables.sh --live-smoke` resolve DBMS tags automatically through [`scripts/docker_pins.py`](scripts/docker_pins.py) to immutable `@sha256:` `RepoDigests` (preventing floating-tag drift even when upstream tags such as `mysql:9.7.4` or `mariadb:12.3.3` move on Docker Hub). To pre-pull a pinned digest manually:
 
 ```bash
 docker pull mysql@sha256:86b390ef642f89a0157d6215dee33ddc928b8b0ecab173117f56f6c40cb24eab
-docker tag mysql@sha256:86b390ef642f89a0157d6215dee33ddc928b8b0ecab173117f56f6c40cb24eab mysql:9.7.4
+python3 scripts/docker_pins.py --verify-local
 ```

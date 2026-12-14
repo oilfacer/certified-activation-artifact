@@ -1,0 +1,54 @@
+diff --git a/src/sqlancer/mysql/gen/MySQLAlterTable.java b/src/sqlancer/mysql/gen/MySQLAlterTable.java
+index f2c9520..ddce5bd 100644
+--- a/src/sqlancer/mysql/gen/MySQLAlterTable.java
++++ b/src/sqlancer/mysql/gen/MySQLAlterTable.java
+@@ -64,6 +64,10 @@ public class MySQLAlterTable {
+         ExpectedErrors errors = ExpectedErrors.from("does not support the create option", "doesn't have this option",
+                 "is not supported for this operation", "Data truncation", "Specified key was too long");
+         errors.add("Data truncated for functional index ");
++        // macOS/APFS: InnoDB page compression needs filesystem punch-hole support, which is
++        // absent here, so COMPRESSION='LZ4'|'ZLIB' always fails with errno 4029. Without this
++        // entry the environment error aborts database generation before any oracle runs.
++        errors.add("Punch hole not supported by the filesystem");
+         sb.append("ALTER TABLE ");
+         MySQLTable table = schema.getRandomTable();
+         sb.append(table.getName());
+@@ -93,7 +97,9 @@ public class MySQLAlterTable {
+             case COMPRESSION:
+                 sb.append("COMPRESSION ");
+                 sb.append("'");
+-                sb.append(Randomly.fromOptions("ZLIB", "LZ4", "NONE"));
++                // See MySQLTableGenerator: pinned to 'NONE' because page compression is
++                // unavailable on this filesystem and, once set, breaks all later rebuilds.
++                sb.append("NONE");
+                 sb.append("'");
+                 break;
+             case DELAY_KEY_WRITE:
+diff --git a/src/sqlancer/mysql/gen/MySQLTableGenerator.java b/src/sqlancer/mysql/gen/MySQLTableGenerator.java
+index b7c9a35..510dfba 100644
+--- a/src/sqlancer/mysql/gen/MySQLTableGenerator.java
++++ b/src/sqlancer/mysql/gen/MySQLTableGenerator.java
+@@ -97,6 +97,9 @@ public class MySQLTableGenerator {
+         list.add("Too many keys specified; max 1 keys allowed");
+         list.add("The total length of the partitioning fields is too large");
+         list.add("Got error -1 - 'Unknown error -1' from storage engine");
++        // See MySQLAlterTable.create(): InnoDB page compression is unavailable on this
++        // filesystem (errno 4029), which is an environment limit rather than a DBMS defect.
++        list.add("Punch hole not supported by the filesystem");
+     }
+ 
+     private enum PartitionOptions {
+@@ -185,7 +188,12 @@ public class MySQLTableGenerator {
+                 break;
+             case COMPRESSION:
+                 sb.append("COMPRESSION = '");
+-                sb.append(Randomly.fromOptions("ZLIB", "LZ4", "NONE"));
++                // 'ZLIB'/'LZ4' need InnoDB page compression, which needs filesystem
++                // punch-hole support; APFS has none, so the attribute poisons every later
++                // table rebuild (TRUNCATE, ALTER ... ALGORITHM COPY) with errno 4029 and
++                // aborts database generation before any oracle runs. Pinned to 'NONE' so the
++                // statement shape is preserved while the storage option stays a no-op.
++                sb.append("NONE");
+                 sb.append("'");
+                 break;
+             case DELAY_KEY_WRITE:

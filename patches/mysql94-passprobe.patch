@@ -1,0 +1,525 @@
+diff --git a/sql/passprobe.h b/sql/passprobe.h
+new file mode 100644
+--- /dev/null
++++ b/sql/passprobe.h
+@@ -0,0 +1,56 @@
++#ifndef SQL_PASSPROBE_H
++#define SQL_PASSPROBE_H
++
++#include <cstdio>
++#include <cstdlib>
++#include <mutex>
++
++namespace passprobe {
++
++// Strictly read-only C++ pass-commit / guard probe.
++// Writes one JSONL line per event to the path in MYSQL_PASSPROBE_LOG (if set)
++// without modifying any optimizer state, plan, EXPLAIN, or OPTIMIZER_TRACE.
++inline void emit(const char *pass, const char *event, int parent_select,
++                 int target_select, const char *alias,
++                 const char *detail = nullptr) {
++  const char *path = std::getenv("MYSQL_PASSPROBE_LOG");
++  if (path == nullptr || path[0] == '\0') return;
++  static std::mutex mu;
++  std::lock_guard<std::mutex> lk(mu);
++  FILE *fp = std::fopen(path, "a");
++  if (fp == nullptr) return;
++  auto write_esc = [fp](const char *s) {
++    if (s == nullptr) {
++      std::fputs("null", fp);
++      return;
++    }
++    std::fputc('"', fp);
++    for (const unsigned char *p = reinterpret_cast<const unsigned char *>(s);
++         *p != '\0'; ++p) {
++      if (*p == '"' || *p == '\\') {
++        std::fputc('\\', fp);
++        std::fputc(static_cast<int>(*p), fp);
++      } else if (*p >= 0x20 && *p < 0x7f) {
++        std::fputc(static_cast<int>(*p), fp);
++      } else {
++        std::fprintf(fp, "\\u%04x", static_cast<unsigned>(*p));
++      }
++    }
++    std::fputc('"', fp);
++  };
++  std::fprintf(
++      fp,
++      "{\"pass\":\"%s\",\"event\":\"%s\",\"parent_select\":%d,"
++      "\"target_select\":%d,\"alias\":",
++      pass, event, parent_select, target_select);
++  write_esc(alias);
++  std::fputs(",\"detail\":", fp);
++  write_esc(detail);
++  std::fputs("}\n", fp);
++  std::fflush(fp);
++  std::fclose(fp);
++}
++
++}  // namespace passprobe
++
++#endif  // SQL_PASSPROBE_H
+diff --git a/sql/sql_resolver.cc b/sql/sql_resolver.cc
+--- a/sql/sql_resolver.cc
++++ b/sql/sql_resolver.cc
+@@ -33,6 +33,7 @@
+ */
+ 
+ #include "sql/sql_resolver.h"
++#include "sql/passprobe.h"
+ 
+ #include <sys/types.h>
+ 
+@@ -3364,6 +3365,15 @@
+   // A derived table must be prepared before we can merge it
+   assert(derived_query_expression->is_prepared());
+ 
++  const int pp_target_sel =
++      derived_query_expression->first_query_block() != nullptr
++          ? static_cast<int>(
++                derived_query_expression->first_query_block()->select_number)
++          : -1;
++  passprobe::emit("derived_merge", "entry", static_cast<int>(select_number),
++                  pp_target_sel, derived_table->alias,
++                  derived_table->is_view() ? "view" : "derived");
++
+   LEX *const lex = parent_lex;
+ 
+   // Check whether the outer query allows merged views
+@@ -3384,8 +3394,12 @@
+     - optimizer_switch's derived_merge is ON and heuristic suggests merge
+   */
+   if (derived_table->algorithm == VIEW_ALGORITHM_TEMPTABLE ||
+-      !derived_query_expression->is_mergeable())
++      !derived_query_expression->is_mergeable()) {
++    passprobe::emit("derived_merge", "guard_unmergeable",
++                    static_cast<int>(select_number), pp_target_sel,
++                    derived_table->alias);
+     return false;
++  }
+ 
+   if (derived_table->algorithm == VIEW_ALGORITHM_UNDEFINED) {
+     const bool merge_heuristic =
+@@ -3394,8 +3408,12 @@
+     if (!hint_table_state(
+             thd, derived_table, DERIVED_MERGE_HINT_ENUM,
+             merge_heuristic ? OPTIMIZER_SWITCH_DERIVED_MERGE : 0) &&
+-        !derived_table->is_json_duality_view())
++        !derived_table->is_json_duality_view()) {
++      passprobe::emit("derived_merge", "guard_switch_or_hint_off",
++                      static_cast<int>(select_number), pp_target_sel,
++                      derived_table->alias);
+       return false;
++    }
+   }
+ 
+   Query_block *const derived_query_block =
+@@ -3413,6 +3431,10 @@
+     return false;
+ 
+   derived_table->set_merged();
++  passprobe::emit("derived_merge", "commit", static_cast<int>(select_number),
++                  static_cast<int>(derived_query_block->select_number),
++                  derived_table->alias,
++                  derived_table->is_view() ? "view" : "derived");
+ 
+   DBUG_PRINT("info", ("algorithm: MERGE"));
+ 
+@@ -3809,6 +3831,12 @@
+                         item->query_expr()->first_query_block()->select_number,
+                         "IN (SELECT)", "joined derived table");
+     oto1.add("chosen", true);
++    passprobe::emit(
++        "subquery_to_derived", "entry_table_subq",
++        static_cast<int>(select_number),
++        static_cast<int>(
++            item->query_expr()->first_query_block()->select_number),
++        nullptr, "table_subquery");
+     if (transform_table_subquery_to_join_with_derived(thd, item)) return true;
+   }
+   /*
+@@ -3892,7 +3920,12 @@
+         item->query_expr()->first_query_block()->select_number, "IN (SELECT)",
+         item->use_anti_join_transform() ? "antijoin" : "semijoin");
+     oto1.add("chosen", true);
++    const int pp_sj_sel = static_cast<int>(
++        item->query_expr()->first_query_block()->select_number);
++    const bool pp_is_aj = item->use_anti_join_transform();
+     if (convert_subquery_to_semijoin(thd, *subq)) return true;
++    passprobe::emit("semijoin", "commit", static_cast<int>(select_number),
++                    pp_sj_sel, nullptr, pp_is_aj ? "antijoin" : "semijoin");
+   }
+   /*
+     Finalize the subqueries that we did not convert,
+@@ -8289,6 +8322,12 @@
+     THD *thd, Table_ref **out_tl, Query_expression *subs_query_expression,
+     Item_subselect *subq, bool use_inner_join, bool reject_multiple_rows,
+     Item::Css_info *subquery, Item *lifted_where_cond) {
++  const int pp_s2d_sel =
++      (subs_query_expression != nullptr &&
++       subs_query_expression->first_query_block() != nullptr)
++          ? static_cast<int>(
++                subs_query_expression->first_query_block()->select_number)
++          : -1;
+   Table_ref *tl;
+   {
+     // We did not do the transformation yet
+@@ -8371,6 +8410,10 @@
+       return true;
+   }
+ 
++  passprobe::emit("subquery_to_derived", "commit",
++                  static_cast<int>(select_number), pp_s2d_sel,
++                  tl != nullptr ? tl->alias : nullptr,
++                  subquery != nullptr ? "scalar_subquery" : "table_subquery");
+   *out_tl = tl;
+   return false;
+ }
+@@ -8914,8 +8957,15 @@
+       if (subquery.m_locations & Item::Collect_scalar_subquery_info::L_SELECT) {
+         need_new_outer = true;
+       }
+-      if (subquery.m_locations & Item::Collect_scalar_subquery_info::L_HAVING)
++      if (subquery.m_locations & Item::Collect_scalar_subquery_info::L_HAVING) {
++        passprobe::emit(
++            "subquery_to_derived", "guard_having",
++            static_cast<int>(select_number),
++            static_cast<int>(
++                subq->query_expr()->first_query_block()->select_number),
++            nullptr, "scalar_having");
+         return false;
++      }
+     }
+ 
+     if (need_new_outer) {
+@@ -8964,9 +9014,24 @@
+                 ->supported_correlated_scalar_subquery(thd, &subquery,
+                                                        &lifted_where))
+           return true;
+-        if (lifted_where == nullptr) continue;
+-      } else
++        if (lifted_where == nullptr) {
++          passprobe::emit(
++              "subquery_to_derived", "guard_lifted_null",
++              static_cast<int>(select_number),
++              static_cast<int>(
++                  subs_query_expression->first_query_block()->select_number),
++              nullptr, "scalar_corr_lifted_null");
++          continue;
++        }
++      } else {
++        passprobe::emit(
++            "subquery_to_derived", "guard_setop_corr",
++            static_cast<int>(select_number),
++            static_cast<int>(
++                subs_query_expression->first_query_block()->select_number),
++            nullptr, "scalar_corr_setop");
+         continue;
++      }
+       // Since we have a correlated subquery, we will use GROUP BY to
+       // materialize so, we do not expect a single row result set. For
+       // correlated scalar subquery, we use another run-time check.
+diff --git a/sql/sql_derived.cc b/sql/sql_derived.cc
+--- a/sql/sql_derived.cc
++++ b/sql/sql_derived.cc
+@@ -24,6 +24,7 @@
+ // Support for derived tables.
+ 
+ #include "sql/sql_derived.h"
++#include "sql/passprobe.h"
+ #include <stddef.h>
+ #include <string.h>
+ #include <sys/types.h>
+@@ -1113,6 +1114,18 @@
+ 
+   Query_expression *derived_query_expression =
+       m_derived_table->derived_query_expression();
++  const int pp_parent_sel =
++      derived_query_expression->outer_query_block() != nullptr
++          ? static_cast<int>(
++                derived_query_expression->outer_query_block()->select_number)
++          : -1;
++  const int pp_first_sel =
++      derived_query_expression->first_query_block() != nullptr
++          ? static_cast<int>(
++                derived_query_expression->first_query_block()->select_number)
++          : -1;
++  passprobe::emit("derived_condition_pushdown", "entry", pp_parent_sel,
++                  pp_first_sel, m_derived_table->alias);
+ 
+   // Check if a part or full condition can be pushed down to the derived table.
+   m_checking_purpose = CHECK_FOR_DERIVED;
+@@ -1129,7 +1142,11 @@
+   }
+   trace_cond.add("condition_to_push", m_cond_to_push);
+   trace_cond.add("remaining_condition", m_remainder_cond);
+-  if (m_cond_to_push == nullptr) return false;
++  if (m_cond_to_push == nullptr) {
++    passprobe::emit("derived_condition_pushdown", "guard_no_push",
++                    pp_parent_sel, pp_first_sel, m_derived_table->alias);
++    return false;
++  }
+ 
+   const Opt_trace_array trace_steps(trace, "pushdown_to_query_blocks");
+   Item *orig_cond_to_push = m_cond_to_push;
+@@ -1153,7 +1170,13 @@
+ 
+     qb_wrapper.add("query_block", m_query_block->select_number);
+     if (push_past_window_functions()) return true;
+-    if (m_having_cond == nullptr) continue;
++    if (m_having_cond == nullptr) {
++      passprobe::emit("derived_condition_pushdown", "guard_after_win",
++                      pp_parent_sel,
++                      static_cast<int>(m_query_block->select_number),
++                      m_derived_table->alias);
++      continue;
++    }
+     if (push_past_group_by()) return true;
+     qb_wrapper.add("pushed_having_condition", m_having_cond);
+     qb_wrapper.add("pushed_where_condition", m_where_cond);
+@@ -1613,6 +1636,20 @@
+   const bool fix_having = m_query_block->having_fix_field;
+ 
+   derived_cond = and_items(derived_cond, cond_to_attach);
++  passprobe::emit(
++      "derived_condition_pushdown", "commit",
++      (m_derived_table != nullptr &&
++       m_derived_table->derived_query_expression() != nullptr &&
++       m_derived_table->derived_query_expression()->outer_query_block() !=
++           nullptr)
++          ? static_cast<int>(m_derived_table->derived_query_expression()
++                                 ->outer_query_block()
++                                 ->select_number)
++          : -1,
++      m_query_block != nullptr ? static_cast<int>(m_query_block->select_number)
++                               : -1,
++      m_derived_table != nullptr ? m_derived_table->alias : nullptr,
++      having ? "having" : "where");
+   // Need to call setup_ftfuncs() if we are going to push
+   // down a condition having full text function.
+   if (m_query_block->has_ft_funcs() &&
+diff --git a/sql/sql_planner.cc b/sql/sql_planner.cc
+--- a/sql/sql_planner.cc
++++ b/sql/sql_planner.cc
+@@ -33,6 +33,7 @@
+ */
+ 
+ #include "sql/sql_planner.h"
++#include "sql/passprobe.h"
+ 
+ #include "my_config.h"
+ 
+@@ -3405,6 +3406,14 @@
+       first = tableno - table_count + 1;
+       join->best_positions[first].n_sj_tables = table_count;
+       join->best_positions[first].sj_strategy = SJ_OPT_MATERIALIZE_LOOKUP;
++      passprobe::emit("materialization", "commit",
++                      static_cast<int>(join->query_block->select_number),
++                      (sjm_nest != nullptr && sjm_nest->nested_join != nullptr)
++                          ? static_cast<int>(
++                                sjm_nest->nested_join->query_block_id)
++                          : -1,
++                      sjm_nest != nullptr ? sjm_nest->alias : nullptr,
++                      "SJ_OPT_MATERIALIZE_LOOKUP");
+ 
+       Opt_trace_object trace_final_strategy(trace);
+       trace_final_strategy.add_alnum("final_semijoin_strategy",
+@@ -3421,6 +3430,14 @@
+              sizeof(POSITION) * table_count);
+       join->best_positions[first].sj_strategy = SJ_OPT_MATERIALIZE_SCAN;
+       join->best_positions[first].n_sj_tables = table_count;
++      passprobe::emit("materialization", "commit",
++                      static_cast<int>(join->query_block->select_number),
++                      (sjm_nest != nullptr && sjm_nest->nested_join != nullptr)
++                          ? static_cast<int>(
++                                sjm_nest->nested_join->query_block_id)
++                          : -1,
++                      sjm_nest != nullptr ? sjm_nest->alias : nullptr,
++                      "SJ_OPT_MATERIALIZE_SCAN");
+ 
+       Opt_trace_object trace_final_strategy(trace);
+       trace_final_strategy.add_alnum("final_semijoin_strategy",
+@@ -3451,6 +3468,15 @@
+       } else {
+         join->best_positions[first].sj_strategy = SJ_OPT_FIRST_MATCH;
+         join->best_positions[first].n_sj_tables = tableno - first + 1;
++        Table_ref *const pp_nest = pos->table->emb_sj_nest;
++        passprobe::emit("firstmatch", "commit",
++                        static_cast<int>(join->query_block->select_number),
++                        (pp_nest != nullptr && pp_nest->nested_join != nullptr)
++                            ? static_cast<int>(
++                                  pp_nest->nested_join->query_block_id)
++                            : -1,
++                        pp_nest != nullptr ? pp_nest->alias : nullptr,
++                        "SJ_OPT_FIRST_MATCH");
+       }
+     } else if (pos->sj_strategy == SJ_OPT_LOOSE_SCAN) {
+       first = pos->first_loosescan_table;
+@@ -3467,6 +3493,16 @@
+       first_pos->sj_strategy = SJ_OPT_LOOSE_SCAN;
+       first_pos->n_sj_tables =
+           popcount(first_pos->table->emb_sj_nest->sj_inner_tables);
++      Table_ref *const pp_ls_nest = first_pos->table->emb_sj_nest;
++      passprobe::emit("loosescan", "commit",
++                      static_cast<int>(join->query_block->select_number),
++                      (pp_ls_nest != nullptr &&
++                       pp_ls_nest->nested_join != nullptr)
++                          ? static_cast<int>(
++                                pp_ls_nest->nested_join->query_block_id)
++                          : -1,
++                      pp_ls_nest != nullptr ? pp_ls_nest->alias : nullptr,
++                      "SJ_OPT_LOOSE_SCAN");
+     } else if (pos->sj_strategy == SJ_OPT_DUPS_WEEDOUT) {
+       /*
+         Duplicate Weedout starting at pos->first_dupsweedout_table, ending at
+@@ -3475,6 +3511,38 @@
+       first = pos->first_dupsweedout_table;
+       join->best_positions[first].sj_strategy = SJ_OPT_DUPS_WEEDOUT;
+       join->best_positions[first].n_sj_tables = tableno - first + 1;
++      {
++        bool pp_emitted = false;
++        for (uint pp_i = first; pp_i <= tableno; ++pp_i) {
++          Table_ref *const pp_dw_nest =
++              join->best_positions[pp_i].table->emb_sj_nest;
++          if (pp_dw_nest == nullptr || pp_dw_nest->nested_join == nullptr)
++            continue;
++          const uint pp_qid = pp_dw_nest->nested_join->query_block_id;
++          bool pp_dup = false;
++          for (uint pp_j = first; pp_j < pp_i; ++pp_j) {
++            Table_ref *const pp_prev =
++                join->best_positions[pp_j].table->emb_sj_nest;
++            if (pp_prev != nullptr && pp_prev->nested_join != nullptr &&
++                pp_prev->nested_join->query_block_id == pp_qid) {
++              pp_dup = true;
++              break;
++            }
++          }
++          if (!pp_dup) {
++            passprobe::emit("duplicateweedout", "commit",
++                            static_cast<int>(join->query_block->select_number),
++                            static_cast<int>(pp_qid), pp_dw_nest->alias,
++                            "SJ_OPT_DUPS_WEEDOUT");
++            pp_emitted = true;
++          }
++        }
++        if (!pp_emitted) {
++          passprobe::emit("duplicateweedout", "commit",
++                          static_cast<int>(join->query_block->select_number),
++                          -1, nullptr, "SJ_OPT_DUPS_WEEDOUT");
++        }
++      }
+ 
+       Opt_trace_object trace_final_strategy(trace);
+       trace_final_strategy.add_alnum("final_semijoin_strategy",
+diff --git a/sql/sql_optimizer.cc b/sql/sql_optimizer.cc
+--- a/sql/sql_optimizer.cc
++++ b/sql/sql_optimizer.cc
+@@ -33,6 +33,7 @@
+ */
+ 
+ #include "sql/sql_optimizer.h"
++#include "sql/passprobe.h"
+ #include "my_base.h"
+ #include "sql/sql_optimizer_internal.h"
+ 
+@@ -11165,6 +11166,13 @@
+                  " comparison operator and with contained window functions");
+         return true;
+       }
++      passprobe::emit(
++          "in_to_exists", "commit",
++          query_block->outer_query_block() != nullptr
++              ? static_cast<int>(
++                    query_block->outer_query_block()->select_number)
++              : -1,
++          static_cast<int>(query_block->select_number), nullptr, "SUBQ_EXISTS");
+       return in_pred->finalize_exists_transform(thd, query_block);
+     case Subquery_strategy::SUBQ_MATERIALIZATION:
+       return in_pred->finalize_materialization_transform(thd, this);
+@@ -11291,6 +11299,13 @@
+       .add("chosen", mat_chosen);
+   if (mat_chosen) {
+     *method = Subquery_strategy::SUBQ_MATERIALIZATION;
++    passprobe::emit(
++        "materialization", "commit",
++        query_block->outer_query_block() != nullptr
++            ? static_cast<int>(query_block->outer_query_block()->select_number)
++            : -1,
++        static_cast<int>(query_block->select_number), nullptr,
++        "SUBQ_MATERIALIZATION");
+   } else {
+     best_read = saved_best_read;
+     best_rowcount = saved_best_rowcount;
+diff --git a/sql/item_subselect.cc b/sql/item_subselect.cc
+--- a/sql/item_subselect.cc
++++ b/sql/item_subselect.cc
+@@ -30,6 +30,7 @@
+ */
+ 
+ #include "sql/item_subselect.h"
++#include "sql/passprobe.h"
+ 
+ #include <climits>
+ #include <cstdio>
+@@ -1664,6 +1665,12 @@
+       inner->limit_offset_preserves_first_row()) {                         // 15
+     return true;
+   }
++  passprobe::emit("semijoin", "guard_not_sj",
++                  outer != nullptr ? static_cast<int>(outer->select_number)
++                                   : -1,
++                  inner != nullptr ? static_cast<int>(inner->select_number)
++                                   : -1,
++                  nullptr, use_anti_join_transform() ? "antijoin" : "semijoin");
+   return false;
+ }
+ 
+@@ -2154,6 +2161,11 @@
+     if (single_value_in_to_exists_transformer(thd, qb, func)) {
+       return true;
+     }
++    passprobe::emit("in_to_exists", "prepare",
++                    outer != nullptr ? static_cast<int>(outer->select_number)
++                                     : -1,
++                    static_cast<int>(qb->select_number), nullptr,
++                    "single_value_in_to_exists");
+   }
+   thd->lex->set_current_query_block(outer);
+ 
+@@ -2451,6 +2463,11 @@
+     if (row_value_in_to_exists_transformer(thd, qb, optimizer)) {
+       return true;
+     }
++    passprobe::emit("in_to_exists", "prepare",
++                    outer != nullptr ? static_cast<int>(outer->select_number)
++                                     : -1,
++                    static_cast<int>(qb->select_number), nullptr,
++                    "row_value_in_to_exists");
+   }
+   thd->lex->set_current_query_block(outer);
+ 
+diff --git a/sql/sql_lex.cc b/sql/sql_lex.cc
+--- a/sql/sql_lex.cc
++++ b/sql/sql_lex.cc
+@@ -25,6 +25,7 @@
+ /* A lexical scanner on a temporary buffer with a yacc interface */
+ 
+ #include "sql/sql_lex.h"
++#include "sql/passprobe.h"
+ 
+ #include <algorithm>  // find_if, iter_swap, reverse
+ #include <climits>
+@@ -4541,7 +4542,13 @@
+   @param  lex   Containing LEX object
+ */
+ void Query_block::renumber(LEX *lex) {
++  const int pp_old_sel = static_cast<int>(select_number);
+   select_number = ++lex->select_number;
++  if (pp_old_sel > 0 && pp_old_sel != static_cast<int>(select_number)) {
++    passprobe::emit("query_block", "renumber", pp_old_sel,
++                    static_cast<int>(select_number), nullptr,
++                    "Query_block::renumber");
++  }
+ 
+   nest_level =
+       outer_query_block() == nullptr ? 0 : outer_query_block()->nest_level + 1;

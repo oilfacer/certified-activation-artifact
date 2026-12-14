@@ -1,0 +1,68 @@
+# Reproducible MySQL 9.4.0 image with strictly read-only C++ pass-commit and
+# query-block instrumentation (patches/mysql94-passprobe.patch), preserving
+# -DENABLE_GCOV=ON and zero modifications to optimizer decisions, EXPLAIN,
+# or OPTIMIZER_TRACE.
+#
+# Build from artifact/patches/ (or artifact/ with -f patches/Dockerfile.mysql94-passprobe):
+#   docker build -f patches/Dockerfile.mysql94-passprobe -t mysql94-passprobe:latest patches/
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        cmake \
+        ninja-build \
+        bison \
+        pkg-config \
+        libncurses5-dev \
+        libssl-dev \
+        libaio1 \
+        libaio-dev \
+        libevent-dev \
+        libcurl4-openssl-dev \
+        zlib1g-dev \
+        liblz4-dev \
+        libicu-dev \
+        libprotobuf-dev \
+        protobuf-compiler \
+        python3 \
+        binutils \
+        ca-certificates \
+        git \
+        patch \
+        tar \
+        xz-utils \
+        lcov \
+        gcovr \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN git clone --depth 1 --branch mysql-9.4.0 https://github.com/mysql/mysql-server.git /usr/src/mysql-server
+
+COPY mysql94-passprobe.patch /tmp/mysql94-passprobe.patch
+
+WORKDIR /usr/src/mysql-server
+
+RUN patch -p1 < /tmp/mysql94-passprobe.patch && rm -f /tmp/mysql94-passprobe.patch
+
+RUN cmake -S /usr/src/mysql-server -B /usr/src/mysql-build -G Ninja \
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        -DCMAKE_INSTALL_PREFIX=/usr/local/mysql \
+        -DDOWNLOAD_BOOST=1 \
+        -DWITH_BOOST=/usr/src/boost \
+        -DDEFAULT_CHARSET=utf8mb4 \
+        -DDEFAULT_COLLATION=utf8mb4_0900_ai_ci \
+        -DWITH_EXTRA_CHARSETS=all \
+        -DENABLED_LOCAL_INFILE=1 \
+        -DWITH_UNIT_TESTS=OFF \
+        -DENABLE_GCOV=ON \
+        -DCMAKE_C_FLAGS="-g -fno-omit-frame-pointer" \
+        -DCMAKE_CXX_FLAGS="-g -fno-omit-frame-pointer" \
+    && ninja -C /usr/src/mysql-build -j"$(nproc)" \
+    && ninja -C /usr/src/mysql-build install
+
+RUN groupadd -r mysql && useradd -r -g mysql -s /bin/false mysql
+
+ENV PATH=/usr/local/mysql/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+CMD ["/bin/bash"]

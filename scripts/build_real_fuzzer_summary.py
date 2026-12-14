@@ -8,19 +8,31 @@ from __future__ import annotations
 
 import argparse
 import ast
+import gzip
 import hashlib
 import json
 from pathlib import Path
 
 ARTIFACT_ROOT = Path(__file__).resolve().parent.parent
-EVIDENCE_ROOT = ARTIFACT_ROOT / "evidence"
+EVIDENCE_ROOT = ARTIFACT_ROOT / "raw_inputs"
 E62 = EVIDENCE_ROOT / "62_rq7_oracle_reach"
 E88 = EVIDENCE_ROOT / "88_g18_long_run"
 E89 = EVIDENCE_ROOT / "89_mozi_selection_calib"
 DUCKDB_EVIDENCE = EVIDENCE_ROOT / "duckdb_20k"
+DEFAULT_VENDOR_DIR = EVIDENCE_ROOT / "qpg_vendor"
 OUT = ARTIFACT_ROOT / "out/real_fuzzer_summary.json"
 
 PLAN_TEXT_SWITCHES = ["materialization", "loosescan", "duplicateweedout", "firstmatch"]
+
+
+def _resolve_maybe_gz(path: Path) -> Path:
+    p = Path(path)
+    if p.is_file():
+        return p
+    gz = p.with_name(p.name + ".gz")
+    if gz.is_file():
+        return gz
+    raise FileNotFoundError(f"Missing input file (checked {p} and {gz})")
 
 
 def sha256(path):
@@ -32,12 +44,18 @@ def sha256(path):
 
 
 def read_json(path):
-    with open(path, encoding="utf-8") as f:
+    p = _resolve_maybe_gz(path)
+    if p.suffix == ".gz":
+        with gzip.open(p, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    with open(p, encoding="utf-8") as f:
         return json.load(f)
 
 
 def iter_jsonl(path):
-    with open(path, encoding="utf-8") as f:
+    p = _resolve_maybe_gz(path)
+    opener = gzip.open if p.suffix == ".gz" else open
+    with opener(p, "rt", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 yield json.loads(line)
@@ -85,9 +103,9 @@ def summarize_sqlancer_62(rq7, dqp, enforce_real_assertions=True):
 
     return {
         "source": {
-            "report": "code/evidence/62_rq7_oracle_reach/REPORT.md",
-            "json": "code/evidence/62_rq7_oracle_reach/rq7_oracle_reach.json",
-            "dqp_json": "code/evidence/62_rq7_oracle_reach/dqp_sweep.json",
+            "report": "raw_inputs/62_rq7_oracle_reach/REPORT.md",
+            "json": "raw_inputs/62_rq7_oracle_reach/rq7_oracle_reach.json",
+            "dqp_json": "raw_inputs/62_rq7_oracle_reach/dqp_sweep.json",
             "sha256": {
                 "REPORT.md": "558a1e46b7517fc43e0b50f4aeb802d38332feecb1c5e94ee8a9a36fdc484312",
                 "rq7_oracle_reach.json": "7d0b1750f3b4494ba09c863049a49b210869447fd45e37e6cff25d6eb4b193a4",
@@ -162,8 +180,8 @@ def summarize_sqlancer_88(arr, enforce_real_assertions=True):
 
     return {
         "source": {
-            "report": "code/evidence/88_g18_long_run/REPORT.md",
-            "json": "code/evidence/88_g18_long_run/arrival_analysis.json",
+            "report": "raw_inputs/88_g18_long_run/REPORT.md",
+            "json": "raw_inputs/88_g18_long_run/arrival_analysis.json",
             "sha256": {
                 "REPORT.md": "70f2e6cf5b3fc79391c52a1623c1607e0a574a1f7daf7fb659c93c335117f0ea",
                 "arrival_analysis.json": "bc8131524c6bc0c356c679f576ed5d3ee3c13ce24c1462f94d7328932e7112f8"
@@ -283,9 +301,9 @@ def summarize_mozi_89(my, md, enforce_real_assertions=True):
 
     return {
         "source": {
-            "report": "code/evidence/89_mozi_selection_calib/REPORT.md",
-            "mysql_json": "code/evidence/89_mozi_selection_calib/mozi_calib_mysql_full.json",
-            "mariadb_json": "code/evidence/89_mozi_selection_calib/mozi_calib_mariadb_full.json",
+            "report": "raw_inputs/89_mozi_selection_calib/REPORT.md",
+            "mysql_json": "raw_inputs/89_mozi_selection_calib/mozi_calib_mysql_full.json",
+            "mariadb_json": "raw_inputs/89_mozi_selection_calib/mozi_calib_mariadb_full.json",
             "sha256": {
                 "REPORT.md": "38dc99d97f4fbcc5876a91ab6b61796efbda750d7e2c726a90090e5bb51b2020",
                 "mozi_calib_mysql_full.json": "bdeb1149797a9563f382af3c018479015e78110c34974265eadb33434cbf63ec",
@@ -983,6 +1001,23 @@ def run_selftest(verbose=False):
         set(summary.keys()) >= {"schema_version", "qpg", "sqlancer_62", "sqlancer_88", "mozi_89", "duckdb_20k", "synthesis"},
         f"keys={len(summary)}",
     )
+    required_raw = [
+        E62 / "rq7_oracle_reach.json",
+        E62 / "dqp_sweep.json",
+        E88 / "arrival_analysis.json",
+        E89 / "mozi_calib_mysql_full.json",
+        E89 / "mozi_calib_mariadb_full.json",
+        DUCKDB_EVIDENCE / "lag_summary.json",
+        DUCKDB_EVIDENCE / "blindspot_probe.jsonl",
+        DUCKDB_EVIDENCE / "e1_20k.jsonl",
+    ]
+    missing_raw = []
+    for rp in required_raw:
+        try:
+            _resolve_maybe_gz(rp)
+        except FileNotFoundError:
+            missing_raw.append(str(rp))
+    check("bundled_raw_inputs_present", missing_raw == [], f"missing={missing_raw}")
 
     passed = sum(1 for _, ok, _ in checks if ok)
     total = len(checks)
@@ -997,9 +1032,9 @@ def main(argv=None):
     parser.add_argument("--verbose", action="store_true",
                         help="print per-check selftest details")
     parser.add_argument("--evidence-dir", type=Path, default=EVIDENCE_ROOT,
-                        help="directory containing raw fuzzer evidence JSON/JSONL assets")
-    parser.add_argument("--vendor-dir", type=Path, default=ARTIFACT_ROOT / "vendor",
-                        help="directory containing optional sqlancer-2.0.0 JAR/POM assets")
+                        help="directory containing bundled raw fuzzer evidence JSON/JSONL(.gz) assets")
+    parser.add_argument("--vendor-dir", type=Path, default=DEFAULT_VENDOR_DIR,
+                        help="directory containing sqlancer-2.0.0 JAR/POM assets")
     parser.add_argument("--out", default=str(OUT),
                         help="output path for real_fuzzer_summary.json")
     args = parser.parse_args(argv)
@@ -1020,9 +1055,12 @@ def main(argv=None):
     md = read_json(e89 / "mozi_calib_mariadb_full.json")
     lag = read_json(dk / "lag_summary.json")
 
-    qpg_jar = args.vendor_dir / "sqlancer-2.0.0.jar"
-    qpg_src = args.vendor_dir / "sqlancer-2.0.0-sources.jar"
-    qpg_pom = args.vendor_dir / "sqlancer-2.0.0.pom"
+    vdir = args.vendor_dir
+    if not (vdir / "sqlancer-2.0.0.jar").is_file() and (ARTIFACT_ROOT / "vendor" / "sqlancer-2.0.0.jar").is_file():
+        vdir = ARTIFACT_ROOT / "vendor"
+    qpg_jar = vdir / "sqlancer-2.0.0.jar"
+    qpg_src = vdir / "sqlancer-2.0.0-sources.jar"
+    qpg_pom = vdir / "sqlancer-2.0.0.pom"
     qpg_hashes = {p.name: sha256(p) for p in (qpg_jar, qpg_src, qpg_pom)}
     assert qpg_hashes["sqlancer-2.0.0.jar"] == "777713c91d043dbbb5a339f8d3a55dc07fd2be7a3fc1b36432829de1595ddec9"
 

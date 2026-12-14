@@ -70,8 +70,8 @@ def render_fig_case() -> str:
   % Right Panel: (b) Wrapper Hijacking (derived_merge)
   \node[panel, minimum width=8.75cm, minimum height=3.52cm, anchor=north west] (pb) at (8.75,0) {};
   \node[anchor=north west, font=\footnotesize\bfseries] at (8.89,-0.06) {(b) Outer-Wrapper Hijack (\texttt{derived\_merge} with Blocked Inner Query)};
-  \node[code, anchor=north west, text width=8.3cm] (qb) at (8.95,-0.44)
-    {SELECT * FROM (SELECT * FROM (SELECT ... FROM t LIMIT 5) AS inner\_dt) AS w ORDER BY 1;\\[-1pt]
+  \node[code, anchor=north west, text width=8.35cm] (qb) at (8.95,-0.44)
+    {SELECT * FROM (SELECT * FROM (SELECT c FROM t LIMIT 5) d) w ORDER BY 1;\\[-1pt]
      {\normalfont\scriptsize Target inner block is \texttt{REJECTED} (due to \texttt{LIMIT}); outer wrapper \texttt{w} is mergeable}};
 
   \node[bad, anchor=north west, text width=3.80cm] (b_naiv) at (8.95,-1.38)
@@ -115,10 +115,10 @@ def render_fig_visibility(cal: dict, fuzz: dict) -> str:
     cal_bars = [
         ("Proxy-Pos (Switch.)", prec(sw["pos"]), over(sw["pos"]), f"{int(sw['pos']['not_applicable'])} N/A", "teal!65!black"),
         ("Proxy-Pos (Pooled)", prec(pooled["pos"]), over(pooled["pos"]), f"{int(pooled['pos']['not_applicable'])} N/A", "teal!55!blue"),
-        ("Proxy-PosDef (Unpin.)", prec(pooled["pos_default"]), over(pooled["pos_default"]), f"{int(pooled['pos_default']['fp'])} FP", "orange!80!black"),
-        ("Proxy-Shape (Pooled)", prec(pooled["shape"]), over(pooled["shape"]), f"{int(pooled['shape']['fp'])} FP", "orange!60!red"),
-        ("Proxy-Diff (Pooled)", prec(pooled["diff"]), over(pooled["diff"]), f"{int(pooled['diff']['fp'])} FP", "red!70!black"),
-        ("Proxy-Diff (Canon.)", prec(can["diff"]), over(can["diff"]), f"{int(can['diff']['fp'])} FP", "red!50!black"),
+        ("Proxy-PosDef (Unpin.)", prec(pooled["pos_default"]), over(pooled["pos_default"]), f"{int(pooled['pos_default']['fp'])} ext.", "orange!80!black"),
+        ("Proxy-Shape (Pooled)", prec(pooled["shape"]), over(pooled["shape"]), f"{int(pooled['shape']['fp'])} ext.", "orange!60!red"),
+        ("Proxy-Diff (Pooled)", prec(pooled["diff"]), over(pooled["diff"]), f"{int(pooled['diff']['fp'])} ext.", "red!70!black"),
+        ("Proxy-Diff (Canon.)", prec(can["diff"]), over(can["diff"]), f"{int(can['diff']['fp'])} ext.", "red!50!black"),
     ]
 
     my = fuzz["mozi_89"]["engines"]["mysql"]
@@ -137,10 +137,10 @@ def render_fig_visibility(cal: dict, fuzz: dict) -> str:
         r"\begin{figure*}[t]",
         r"\centering",
         r"\begin{tikzpicture}[font=\scriptsize]",
-        r"  % Panel (a): Clean Calibration Precision",
-        r"  \node[anchor=north west, font=\footnotesize\bfseries] at (0,0.68) {(a) Clean Calibration Precision \& Overclaim (\numCalCells{} cells)};",
-        r"  \draw[dashed, black!35] (5.82,0) -- (5.82,-2.88) node[below, font=\tiny] {1.00};",
-        r"  \draw[->] (2.72,0) -- (6.05,0) node[right] {\tiny Prec.};",
+        r"  % Panel (a): Stress-Grid Claim Agreement vs. Full CertifyPass",
+        r"  \node[anchor=north west, font=\footnotesize\bfseries] at (0,0.68) {(a) Stress-Grid Agreement \& Overclaim (\numCalCells{} cells)};",
+        r"  \draw[dashed, black!35] (5.82,0) -- (5.82,-2.76);",
+        r"  \draw[->] (2.72,0) -- (6.05,0) node[right] {\tiny Agr.};",
         r"  \foreach \x/\lbl in {2.72/0.0, 4.27/0.5, 5.82/1.0} {",
         r"    \draw (\x,0) -- (\x,0.06) node[above, font=\tiny] {\lbl};",
         r"  }",
@@ -185,15 +185,15 @@ def render_fig_visibility(cal: dict, fuzz: dict) -> str:
     unm_min_fp = min(unm_rates)
     unm_max_fp = max(unm_rates)
     vis_desc = (
-        f"\\Description{{Two-panel horizontal bar chart illustrating the empirical visibility boundary: "
-        f"panel (a) reports proxy precision and overclaim across {cal_n} calibration cells, and "
+        f"\\Description{{Two-panel horizontal bar chart illustrating empirical signal boundaries: "
+        f"panel (a) reports proxy claim agreement vs. Full CertifyPass and overclaim across {cal_n} stress-grid cells, and "
         f"panel (b) reports Mozi false-discovery rates rising from {pos_min_fp:.1f} percent on pure positive markers "
         f"to {unm_min_fp:.1f} through {unm_max_fp:.2f} percent on unmarked heuristic switches.}}"
     )
 
     lines.extend([
         r"\end{tikzpicture}",
-        r"\caption{Empirical visibility boundary across (a) clean multi-engine calibration (precision and overclaim ratio) and (b) Mozi's real-tool false-discovery cliff between pure positive plan markers and unmarked heuristics.}",
+        r"\caption{Empirical signal boundaries across (a) controlled \numCalCells-cell stress-grid claim agreement vs.\ Full \certifypass{} (and overclaim ratio) and (b) Mozi's real-tool false-discovery cliff between pure positive plan markers and unmarked heuristics.}",
         vis_desc,
         r"\label{fig:visibility}",
         r"\end{figure*}",

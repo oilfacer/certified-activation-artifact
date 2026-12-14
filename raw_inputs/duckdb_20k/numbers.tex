@@ -1,0 +1,626 @@
+% numbers.tex -- canonical numeric macros for the manuscript.
+%
+% GENERATED, NOT HAND-EDITED: every value below is emitted from
+% paper/evidence/derive.py, which recomputes it from the sha256-pinned
+% frozen artifact named in the adjacent comments.  Verify with
+%
+%     python3 paper/evidence/derive.py check-tex
+%
+% Each macro carries a `% key=<derive key> claim=<claims.csv id>` marker;
+% check-tex fails if a macro value, its key marker or its claim id drifts.
+% This file is a macro fragment: it is meant to be \input by the draft.
+% Compile harness: paper/evidence/numbers_check.tex.
+
+% --------------------------------------------------------------------------
+% RQ1 -- observation lag (E1 corpus, 20,000 cells)
+% --------------------------------------------------------------------------
+
+% Structure-silent share: 11.61% of fired pairs leave the logical plan text unchanged.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.plan_silent.rate claim=RQ1-01
+\newcommand{\StructSilentPct}{11.61}
+
+% Wilson 95% lower bound for the structure-silent share.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.plan_silent.ci_lo claim=RQ1-02
+\newcommand{\StructSilentCILo}{11.38}
+
+% Wilson 95% upper bound for the structure-silent share.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.plan_silent.ci_hi claim=RQ1-03
+\newcommand{\StructSilentCIHi}{11.85}
+
+% Structure-silent fired pairs (numerator).
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.plan_silent.k claim=RQ1-04
+\newcommand{\StructSilentK}{8,423}
+
+% Fired pairs (denominator); every one of the 20,000 cells fired at least once.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.plan_silent.n claim=RQ1-05
+\newcommand{\StructSilentN}{72,547}
+
+% Physical-silent share: 19.37% of fired pairs leave the physical plan unchanged.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.physical_silent.rate claim=RQ1-06
+\newcommand{\PhysSilentPct}{19.37}
+
+% Physical-plan-silent fired pairs (numerator).
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.physical_silent.k claim=RQ1-07
+\newcommand{\PhysSilentK}{14,053}
+
+% Fired pairs (denominator, same population as plan-silent).
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.physical_silent.n claim=RQ1-08
+\newcommand{\PhysSilentN}{72,547}
+
+% Result-diff share 0.81%: silence is not a correctness bug, it is an observability gap.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.result_diff.rate claim=RQ1-09
+\newcommand{\ResultDiffPct}{0.81}
+
+% Pairs that change only plan annotations; excluded from the fired-pair denominator.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.annotation_only.pairs claim=RQ1-10
+\newcommand{\AnnotationOnlyPairs}{19,996}
+
+% Pairs the pre-v2 full-text semantics would have counted (structural share 78.39%).
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.legacy.pairs claim=RQ1-11
+\newcommand{\LegacyPairs}{92,543}
+
+% Corpus cells in the E1 lag study.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.cells claim=RQ1-12
+\newcommand{\CorpusCells}{20,000}
+
+% Fired pairs changing both the logical and the physical plan.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.crosstab.both claim=RQ1-13
+\newcommand{\CrossBoth}{58,412}
+
+% Fired pairs changing only the logical plan.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.crosstab.logical_only claim=RQ1-14
+\newcommand{\CrossLogicalOnly}{5,712}
+
+% Fired pairs changing only the physical plan.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.crosstab.physical_only claim=RQ1-15
+\newcommand{\CrossPhysicalOnly}{82}
+
+% Fired pairs silent in both the logical and the physical plan.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.crosstab.neither claim=RQ1-16
+\newcommand{\CrossNeither}{8,341}
+
+% Fired pairs silent in plan, physical plan and result simultaneously (8,341 minus the 49 result-visible pairs).
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.crosstab.all_silent claim=RQ1-17
+\newcommand{\CrossAllSilent}{8,292}
+
+% Cells with no logical plan change at all (cell level, not pair level).
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.cells.all_silent claim=RQ1-18
+\newcommand{\AllSilentCells}{6}
+
+% lag_summary.json cannot identify ran-not-fired behaviour: the JSONL stores a disabled arm only for rules in pass.structure_changed.
+% source=mine/data/lag_summary.json@f1163e205f5c
+% key=RQ1.identifiability claim=RQ1-19
+\newcommand{\SilentIdentifiability}{\texttt{not\_identifiable\_from\_jsonl}}
+
+% Silent influence: 1.37% of structure-silent arms still change the plan when their rule is disabled.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.rate claim=RQ1-20
+\newcommand{\SilentInfluencePct}{1.37}
+
+% Structure-silent arms that change the plan when disabled (numerator).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.k claim=RQ1-21
+\newcommand{\SilentInfluenceK}{82}
+
+% Structure-silent (never-fired) arms in the probe (denominator).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.n claim=RQ1-22
+\newcommand{\SilentInfluenceN}{6,000}
+
+% Wilson 95% lower bound for silent influence.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.ci_lo claim=RQ1-23
+\newcommand{\SilentInfluenceCILo}{1.10}
+
+% Wilson 95% upper bound for silent influence.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.ci_hi claim=RQ1-24
+\newcommand{\SilentInfluenceCIHi}{1.69}
+
+% JOIN_ORDER drives most silent influence: 18.08% of its structure-silent arms.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.JoinOrder claim=RQ1-25
+\newcommand{\SilentJoinOrderPct}{18.08}
+
+% JOIN_ORDER silent-influence arms (numerator).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.JoinOrder.k claim=RQ1-26
+\newcommand{\SilentJoinOrderK}{49}
+
+% JOIN_ORDER structure-silent arms (denominator).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.JoinOrder.n claim=RQ1-27
+\newcommand{\SilentJoinOrderN}{271}
+
+% COLUMN_LIFETIME silent influence: 10.70%.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.ColumnLifetime claim=RQ1-28
+\newcommand{\SilentColumnLifetimePct}{10.70}
+
+% COLUMN_LIFETIME silent-influence arms (numerator).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.ColumnLifetime.k claim=RQ1-29
+\newcommand{\SilentColumnLifetimeK}{20}
+
+% COLUMN_LIFETIME structure-silent arms (denominator).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.ColumnLifetime.n claim=RQ1-30
+\newcommand{\SilentColumnLifetimeN}{187}
+
+% UNUSED_COLUMNS silent influence: 6.28%; all other rules are 0/N.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.UnusedColumns claim=RQ1-31
+\newcommand{\SilentUnusedColumnsPct}{6.28}
+
+% UNUSED_COLUMNS silent-influence arms (numerator).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.UnusedColumns.k claim=RQ1-32
+\newcommand{\SilentUnusedColumnsK}{13}
+
+% UNUSED_COLUMNS structure-silent arms (denominator).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.silent_influence.UnusedColumns.n claim=RQ1-33
+\newcommand{\SilentUnusedColumnsN}{207}
+
+% Probe cells (independent 2,000-query sample).
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.probe.cells claim=RQ1-34
+\newcommand{\ProbeCells}{2,000}
+
+% Disabled-optimizer arms in the probe: 7,270 fired + 6,000 structure-silent.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.probe.arms claim=RQ1-35
+\newcommand{\ProbeArms}{13,270}
+
+% Physical-plan silent influence: 4.93% of structure-silent arms.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.probe.physical_rate claim=RQ1-36
+\newcommand{\ProbePhysSilentPct}{4.93}
+
+% Result-changing silent influence: 0.43% of structure-silent arms.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.probe.result_rate claim=RQ1-37
+\newcommand{\ProbeResultDiffPct}{0.43}
+
+% Contrast: 88.58% of genuinely fired arms change the plan when disabled.
+% source=fuzz/data/blindspot_probe.jsonl@44b8ac892647
+% key=RQ1.fired_arms.plan_rate claim=RQ1-38
+\newcommand{\FiredArmPlanPct}{88.58}
+
+% --------------------------------------------------------------------------
+% RQ2 -- trigger map, M1 compositionality, M2 cold start
+% --------------------------------------------------------------------------
+
+% Rules observed in the corpus.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.rules.ran claim=RQ2-01
+\newcommand{\RulesRan}{30}
+
+% Rules that fired a structure change at least once.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.rules.fired claim=RQ2-02
+\newcommand{\RulesFired}{18}
+
+% Non-degenerate rules eligible for trigger learning.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.rules.eligible claim=RQ2-03
+\newcommand{\RulesEligible}{14}
+
+% Rules learned: 11 of 14 eligible rules reach lift>=2 and held-out recall>=0.5.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.rules.learned claim=RQ2-04
+\newcommand{\RulesLearned}{11}
+
+% Degenerate rules excluded before learning (annotation-only, near-zero base rate).
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.rules.degenerate claim=RQ2-05
+\newcommand{\RulesDegenerate}{4}
+
+% FILTER_PULLUP held-out lift 20.50x (precision / base rate).
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.lift claim=RQ2-06
+\newcommand{\FpLift}{20.50}
+
+% Batch block-bootstrap 95% CI lower bound -- the interval the paper reports.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.lift_ci_lo claim=RQ2-07
+\newcommand{\FpLiftCILo}{17.85}
+
+% Batch block-bootstrap 95% CI upper bound -- the interval the paper reports.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.lift_ci_hi claim=RQ2-08
+\newcommand{\FpLiftCIHi}{23.11}
+
+% Ratio/Wilson lift interval lower bound (18.09); do NOT report this one as the CI.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.lift_wilson_lo claim=RQ2-09
+\newcommand{\FpLiftWilsonLo}{18.09}
+
+% Ratio/Wilson lift interval upper bound (22.96); do NOT report this one as the CI.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.lift_wilson_hi claim=RQ2-10
+\newcommand{\FpLiftWilsonHi}{22.96}
+
+% FILTER_PULLUP held-out precision 46.03% (145/315).
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.precision claim=RQ2-11
+\newcommand{\FpPrecision}{46.03}
+
+% FILTER_PULLUP held-out recall 98.64% (145/147).
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.recall claim=RQ2-12
+\newcommand{\FpRecall}{98.64}
+
+% FILTER_PULLUP held-out true positives.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.tp claim=RQ2-13
+\newcommand{\FpTp}{145}
+
+% FILTER_PULLUP held-out false positives.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.fp claim=RQ2-14
+\newcommand{\FpFp}{170}
+
+% FILTER_PULLUP held-out false negatives.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.fp.fn claim=RQ2-15
+\newcommand{\FpFn}{2}
+
+% Benjamini-Hochberg family size m.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.bh.m claim=RQ2-16
+\newcommand{\BhM}{14}
+
+% Hypotheses rejected by BH at alpha=0.05: all 14.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.bh.rejected claim=RQ2-17
+\newcommand{\BhRejected}{14}
+
+% Rule x family cells in the leave-one-family-out ablation.
+% source=mine/data/trigger_map.json@de99987b0a19
+% key=RQ2.lomo.pairs claim=RQ2-18
+\newcommand{\LomoPairs}{123}
+
+% Never-co-fired rule pairs closed by M1 against the v2 union.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.new_pairs claim=RQ2-19
+\newcommand{\MoneNewPairs}{5}
+
+% Per-pair co-fire counts for the five new pairs, descending.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.pair_counts claim=RQ2-20
+\newcommand{\MonePairCounts}{584/256/22/22/20}
+
+% Queries executed by M1.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.queries claim=RQ2-21
+\newcommand{\MoneQueries}{2,000}
+
+% Execution errors recorded by M1.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.errors claim=RQ2-22
+\newcommand{\MoneErrors}{0}
+
+% Cell executions summed over C0-C5.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.cells_executed claim=RQ2-23
+\newcommand{\MoneCellsExecuted}{2,000}
+
+% C2 (CTE_INLINING x FILTER_PULLUP) co-fires / executions.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.c2 claim=RQ2-24
+\newcommand{\MoneCtwo}{184/400}
+
+% C4 (CTE_INLINING x LATE_MATERIALIZATION) co-fires / executions.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.c4 claim=RQ2-25
+\newcommand{\MoneCfour}{180/400}
+
+% M1 mean cost per query, milliseconds.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.ms_per_query claim=RQ2-26
+\newcommand{\MoneMsPerQuery}{65.9}
+
+% Novel plan-shape keys M1 contributes relative to the E1 baseline.
+% source=search/data/compositional_report.json@8cc73f175f7b
+% key=RQ2.m1.plan_shape_new claim=RQ2-27
+\newcommand{\MonePlanShapeNew}{991}
+
+% Phase A (black-box) closures / zero-fired target rules.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.a_closed claim=RQ2-28
+\newcommand{\MtwoAClosed}{7/12}
+
+% Phase A closure rate.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.a_rate claim=RQ2-29
+\newcommand{\MtwoARate}{58.3}
+
+% Phase A Wilson 95% CI lower bound.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.a_ci_lo claim=RQ2-30
+\newcommand{\MtwoACILo}{31.95}
+
+% Phase A Wilson 95% CI upper bound.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.a_ci_hi claim=RQ2-31
+\newcommand{\MtwoACIHi}{80.67}
+
+% Phase B (gray-box) incremental closures / rules Phase A left open.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.b_new claim=RQ2-32
+\newcommand{\MtwoBNew}{2/5}
+
+% Zero-fired rules closed in total: a COUNT, not a rate -- never report 9/12.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.cum_count claim=RQ2-33
+\newcommand{\MtwoCumCount}{9}
+
+% LLM calls spent by M2 (both phases).
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.calls claim=RQ2-34
+\newcommand{\MtwoCalls}{41}
+
+% M2 prompt tokens.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.prompt_tokens claim=RQ2-35
+\newcommand{\MtwoPromptTokens}{21,508}
+
+% M2 completion tokens.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.completion_tokens claim=RQ2-36
+\newcommand{\MtwoCompletionTokens}{311,590}
+
+% M2 total tokens: prompt + completion (21,508 + 311,590).
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.tokens claim=RQ2-37
+\newcommand{\MtwoTokens}{333,098}
+
+% Template replays whose target rule fired: fixture stability, not template generality.
+% source=search/data/template_replay.json@5025b7142303
+% key=RQ2.m2.replay claim=RQ2-38
+\newcommand{\MtwoReplay}{9/9}
+
+% Recorded M2 protocol violations.
+% source=search/data/coldstart_report.json@6c00888713eb
+% key=RQ2.m2.violations claim=RQ2-39
+\newcommand{\MtwoViolations}{0}
+
+% --------------------------------------------------------------------------
+% RQ3 -- write surface oracle, T4 adjudication, E3 sensitivity
+% --------------------------------------------------------------------------
+
+% Write-surface cells in the final t14 matrix.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.surface.cells claim=RQ3-01
+\newcommand{\SurfaceCells}{9,152}
+
+% Main-denominator cells; the known-family control is excluded.
+% source=surface/data/report.md@1efd07838971
+% key=RQ3.surface.main claim=RQ3-02
+\newcommand{\SurfaceMain}{7,956}
+
+% Known-family control cells, not part of the main denominator.
+% source=surface/data/report.md@1efd07838971
+% key=RQ3.surface.control claim=RQ3-03
+\newcommand{\SurfaceControl}{1,196}
+
+% Cells where the correct statement passed every check.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.surface.equal claim=RQ3-04
+\newcommand{\SurfaceEqual}{4,592}
+
+% Bad-variant cells detected by the oracle (calibration).
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.surface.explained claim=RQ3-05
+\newcommand{\SurfaceExplained}{4,512}
+
+% Cells matching a known-positive write-surface family.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.surface.known_positive claim=RQ3-06
+\newcommand{\SurfaceKnownPositive}{20}
+
+% Cells matching the read-only #121019 positive.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.surface.known_read_positive claim=RQ3-07
+\newcommand{\SurfaceKnownReadPositive}{7}
+
+% Cells excluded by the capability matrix.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.surface.unsupported claim=RQ3-08
+\newcommand{\SurfaceUnsupported}{21}
+
+% Unexplained candidate bugs left in the final matrix.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.surface.candidates claim=RQ3-09
+\newcommand{\SurfaceCandidates}{0}
+
+% F1: H5 non-default-arm cells that must actually apply an arm.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.f1.arm_cells claim=RQ3-10
+\newcommand{\FoneArmCells}{64}
+
+% F1 regression: H5 cells whose optimizer_switch readback matches the request.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.f1.readback_ok claim=RQ3-11
+\newcommand{\FoneReadbackOk}{64}
+
+% F1 regression: s2d_on_sj_off correct cells now judged known_positive.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.f1.s2d_correct claim=RQ3-12
+\newcommand{\FoneSdCorrectCells}{12}
+
+% F2: control_clean cells with q_ok=false (must be 0).
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.f2.q_ok_false claim=RQ3-13
+\newcommand{\FtwoQokFalse}{0}
+
+% F2 regression: W7 correct cells judged equal.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.f2.w7_equal claim=RQ3-14
+\newcommand{\FtwoWsevenEqual}{48}
+
+% F3: read-only H cells in the matrix.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.f3.h_cells claim=RQ3-15
+\newcommand{\FthreeHCells}{646}
+
+% F3 regression: H cells with null write-state fields instead of constructive true.
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.f3.readonly_null claim=RQ3-16
+\newcommand{\FthreeReadonlyNull}{641}
+
+% F3: read-only state contract violations (must be 0).
+% source=surface/data/t8/summary.json@c79fc8ac5926
+% key=RQ3.f3.violations claim=RQ3-17
+\newcommand{\FthreeViolations}{0}
+
+% MySQL candidates adjudicated in T4.
+% source=harness/data/mysql_candidates_adjudication.json@45ebf71c6345
+% key=RQ3.t4.n claim=RQ3-18
+\newcommand{\TfourN}{5}
+
+% T4 candidates attributed to the known #121019 family.
+% source=harness/data/mysql_candidates_adjudication.json@45ebf71c6345
+% key=RQ3.t4.known_family claim=RQ3-19
+\newcommand{\TfourKnownFamily}{5}
+
+% optimizer_switch arms per T4 candidate.
+% source=harness/data/mysql_candidates_adjudication.json@45ebf71c6345
+% key=RQ3.t4.arms claim=RQ3-20
+\newcommand{\TfourArms}{16}
+
+% Arms per candidate that return the wrong row count.
+% source=harness/data/mysql_candidates_adjudication.json@45ebf71c6345
+% key=RQ3.t4.wrong_arms claim=RQ3-21
+\newcommand{\TfourWrongArms}{4}
+
+% Rows returned by the reference arm.
+% source=harness/data/mysql_candidates_adjudication.json@45ebf71c6345
+% key=RQ3.t4.ref_rows claim=RQ3-22
+\newcommand{\TfourRefRows}{2}
+
+% Rows returned by every wrong arm.
+% source=harness/data/mysql_candidates_adjudication.json@45ebf71c6345
+% key=RQ3.t4.wrong_rows claim=RQ3-23
+\newcommand{\TfourWrongRows}{1}
+
+% E3 metamorphic pairs evaluated; all equal.
+% source=meta/data/e3_report.md@c0dd85cb2283
+% key=RQ3.e3.pairs claim=RQ3-24
+\newcommand{\EthreePairs}{1,727}
+
+% E3 data-defined pairs whose bad variant was detected (numerator).
+% source=meta/data/e3_report.md@c0dd85cb2283
+% key=RQ3.e3.data_defined_k claim=RQ3-25
+\newcommand{\EthreeDataDefinedK}{978}
+
+% E3 data-defined pairs (denominator).
+% source=meta/data/e3_report.md@c0dd85cb2283
+% key=RQ3.e3.data_defined_n claim=RQ3-26
+\newcommand{\EthreeDataDefinedN}{1,014}
+
+% E3 data-defined detection rate 96.4%; the oracle's sensitivity claim (target >=90%).
+% source=meta/data/e3_report.md@c0dd85cb2283
+% key=RQ3.e3.data_defined_pct claim=RQ3-27
+\newcommand{\EthreeDataDefinedPct}{96.4}
+
+% E3 all-admitted pairs whose bad variant was detected (numerator).
+% source=meta/data/e3_report.md@c0dd85cb2283
+% key=RQ3.e3.all_admitted_k claim=RQ3-28
+\newcommand{\EthreeAllAdmittedK}{1,166}
+
+% E3 all-admitted pairs (denominator, includes data-insensitive misses).
+% source=meta/data/e3_report.md@c0dd85cb2283
+% key=RQ3.e3.all_admitted_n claim=RQ3-29
+\newcommand{\EthreeAllAdmittedN}{1,631}
+
+% E3 all-admitted detection rate 71.5%: the gap is oracle gating, not missed bugs.
+% source=meta/data/e3_report.md@c0dd85cb2283
+% key=RQ3.e3.all_admitted_pct claim=RQ3-30
+\newcommand{\EthreeAllAdmittedPct}{71.5}
+
+% E3 relations whose calibration bad variants were all detected.
+% source=meta/data/e3_report.md@c0dd85cb2283
+% key=RQ3.e3.relations claim=RQ3-31
+\newcommand{\EthreeRelations}{34/34}
+
+% --------------------------------------------------------------------------
+% RQ4 -- freeze, reproducibility and context claims
+% --------------------------------------------------------------------------
+
+% v3 audit checks passed / total at freeze.
+% source=paper/audit/v3_audit_freeze_2026-11-14.log@34e1aae6991a
+% key=RQ4.audit.checks claim=RQ4-01
+\newcommand{\AuditChecks}{211/211}
+
+% Independent lag-map re-checks that pass, every count recomputed from e1_20k.jsonl.
+% source=paper/audit/check_maps_freeze_2026-11-14.log@972815072685
+% key=RQ4.maps.checks claim=RQ4-02
+\newcommand{\MapsChecks}{264}
+
+% Isolation checks that pass at freeze.
+% source=paper/audit/isolation_check_prefreeze_2026-11-14.log@bae9e2ff9b2e
+% key=RQ4.isolation.passes claim=RQ4-03
+\newcommand{\IsolationPasses}{6}
+
+% Frozen HEAD (full sha1).
+% source=paper/audit/isolation_check_prefreeze_2026-11-14.log@bae9e2ff9b2e
+% key=RQ4.freeze.head claim=RQ4-04
+\newcommand{\FreezeHead}{d11ce5fdca46a83d81bb213787433bc45545ae92}
+
+% Frozen HEAD (short).
+% source=paper/audit/isolation_check_prefreeze_2026-11-14.log@bae9e2ff9b2e
+% key=RQ4.freeze.head_short claim=RQ4-05
+\newcommand{\FreezeHeadShort}{d11ce5f}
+
+% main branch sha1 untouched by the freeze.
+% source=paper/audit/isolation_check_prefreeze_2026-11-14.log@bae9e2ff9b2e
+% key=RQ4.freeze.main claim=RQ4-06
+\newcommand{\FreezeMain}{6e8349f3f7027c0a3f5f538a600cc421d7b77e1c}
+
+% main branch sha1 (short).
+% source=paper/audit/isolation_check_prefreeze_2026-11-14.log@bae9e2ff9b2e
+% key=RQ4.freeze.main_short claim=RQ4-07
+\newcommand{\FreezeMainShort}{6e8349f}
+
+% Tracked files in the frozen-tree manifest.
+% source=paper/FROZEN_FILES.sha256@3b40de99e6fd
+% key=RQ4.manifest.files claim=RQ4-08
+\newcommand{\ManifestFiles}{188}
+
+% sha256 of paper/FROZEN_FILES.sha256.
+% source=paper/FROZEN_FILES.sha256@3b40de99e6fd
+% key=RQ4.manifest.sha claim=RQ4-09
+\newcommand{\ManifestSha}{3b40de99e6fd198ea4b44f2a0ba208c54378f0e3101360dd4d59b9b16ec68064}
+
+% Prior-corpus snapshot: 44 reports / 40 non-duplicates / 39 bugs / 35 clusters / 33 strong-evidence clusters; 33 is NOT a count of confirmed bugs.
+% DISPUTED: out-of-freeze source; 33 = strong-evidence clusters, not confirmed bugs
+% source=../paper_v3/BUG_CORPUS.md@ff395d6b6ef5
+% key=RQ4.bug_corpus.counts claim=RQ4-10
+\newcommand{\BugCorpusCounts}{44/40/39/35/33}
+
+% Superseded t9 P1 verdict counts (equal/explained/known_positive/control_clean/unsupported); do not cite.
+% DISPUTED: superseded by the final t14 matrix; historical only
+% source=verify/report_v3.md@66a5bb7cb037
+% key=RQ4.surface.t9_snapshot claim=RQ4-11
+\newcommand{\TnineSnapshot}{4604/4512/8/7/21}
+

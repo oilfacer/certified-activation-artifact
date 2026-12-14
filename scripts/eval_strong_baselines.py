@@ -4,15 +4,17 @@
 0=0 ledger, and 3-tier unblocking / Role B provenance analysis.
 
 Computes exact metrics over:
-  1. Mozi 2,577-cell corpus (89_mozi_selection_calib/records_{mysql,mariadb}_full.json):
-     TP, FP, FN, TN, Precision, FDR, Recall, F1 across BM1, BM2, Full-Sweep+Diff,
-     and CertifyPass (including the 53 missed true activations under BM2).
+  1. Mozi 2,577-cell corpus (raw_inputs/89_mozi_selection_calib/records_{mysql,mariadb}_full.json.gz):
+     TP, FP, FN, TN, Precision, FDR, Recall, F1 across BM1, BM2, and Full-Sweep+Diff
+     scored against optimizer_trace_toggle (not self-scored; retaining the 53/163 missed
+     true activations under BM2).
   2. 432-cell calibration corpus (scaled_clean_calibration.json):
-     7-method comparison + R03/R07 wrapper sample-mix sensitivity +
+     component-ablation verdict divergence relative to Full 3-Pillar CertifyPass
+     (no method scored against itself) + R03/R07 wrapper sample-mix sensitivity +
      rule-family and query-template clustered 95% bootstrap CIs (10,000 reps).
   3. Live Trace-First vs. Full 3-Pillar vs. Mozi BM2 vs. Reset+Scoped-Trace
-     wall-clock benchmark on a fresh ephemeral ``paper-a-rev-tf-*`` mysql:9.7.4
-     container across the 30 stratified validation cells.
+     wall-clock benchmark on a fresh ephemeral ``paper-a-smoke-tf-*`` pinned
+     mysql:9.7.4 container across the 30 stratified validation cells.
   4. Cost/benefit ledger for conservative 0=0 abstention.
   5. Exact 3-tier unblocking breakdown (exact fixture vs. SQL-preserved/DB-scaled
      vs. query-relaxing) and structured Role B-1/B-2 per-case provenance.
@@ -22,6 +24,7 @@ Zero LLM calls and zero forbidden network imports.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 import os
@@ -39,6 +42,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 import certify_pass_v4 as cp
+import docker_pins
 import validate_trace_and_overhead as vto
 
 try:
@@ -49,7 +53,8 @@ except Exception:  # pragma: no cover - --selftest runs offline
 ARTIFACT_ROOT = _SCRIPTS_DIR.parent
 REPO_ROOT = ARTIFACT_ROOT.parent.parent
 DATA_DIR = ARTIFACT_ROOT / "data"
-MOZI_EVIDENCE_DIR = REPO_ROOT / "code" / "evidence" / "89_mozi_selection_calib"
+RAW_INPUTS_DIR = ARTIFACT_ROOT / "raw_inputs"
+MOZI_EVIDENCE_DIR = RAW_INPUTS_DIR / "89_mozi_selection_calib"
 
 DEFAULT_OUT = DATA_DIR / "strong_baseline_comparison.json"
 DEFAULT_WORK_OUT = REPO_ROOT / "paper_a_v4_work" / "data" / "strong_baseline_comparison.json"
@@ -58,6 +63,20 @@ MYSQL_IMAGE = "mysql:9.7.4"
 DB_NAME = "paper_a_rev_tf"
 BOOT_SEED = 202604
 BOOT_REPS = 10000
+
+
+def _read_json_maybe_gz(path: Path) -> Any:
+    """Read a JSON file, transparently falling back to ``<name>.gz`` when compressed."""
+    if path.is_file():
+        if path.suffix == ".gz":
+            with gzip.open(path, "rt", encoding="utf-8") as fh:
+                return json.load(fh)
+        return json.loads(path.read_text(encoding="utf-8"))
+    gz_path = path.with_name(path.name + ".gz")
+    if gz_path.is_file():
+        with gzip.open(gz_path, "rt", encoding="utf-8") as fh:
+            return json.load(fh)
+    raise FileNotFoundError(f"Missing JSON input (checked {path} and {gz_path})")
 
 
 def _wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> list[float]:
@@ -120,20 +139,69 @@ def _confusion(rows: list[dict[str, Any]], truth_fn, pred_fn) -> dict[str, Any]:
     return _binary_metrics(tp, fp, fn, tn, excluded_na=na)
 
 
+def _ablation_divergence(rows: list[dict[str, Any]], ref_fn, pred_fn) -> dict[str, Any]:
+    """Measure component-ablation verdict divergence relative to Full 3-Pillar CertifyPass.
+
+    Explicitly avoids self-scoring Full CertifyPass or framing internal verdict agreement
+    as independent ground-truth accuracy.
+    """
+    agree_cert = extra_claims = omissions = agree_ref = na = 0
+    for r in rows:
+        ref = ref_fn(r)
+        if ref is None:
+            continue
+        pred = pred_fn(r)
+        if pred is None:
+            na += 1
+            continue
+        if pred and ref:
+            agree_cert += 1
+        elif pred and not ref:
+            extra_claims += 1
+        elif (not pred) and ref:
+            omissions += 1
+        else:
+            agree_ref += 1
+    scored = agree_cert + extra_claims + omissions + agree_ref
+    matching = agree_cert + agree_ref
+    variant_claims = agree_cert + extra_claims
+    ref_certified = agree_cert + omissions
+    agree_rate = matching / scored if scored else 0.0
+    extra_rate = extra_claims / variant_claims if variant_claims else 0.0
+    capture_rate = agree_cert / ref_certified if ref_certified else 0.0
+    return {
+        "scored_cells": scored,
+        "excluded_na": na,
+        "variant_claims": variant_claims,
+        "ref_certified_in_scope": ref_certified,
+        "agree_certified": agree_cert,
+        "agree_refuted": agree_ref,
+        "verdicts_matching_full": matching,
+        "divergent_claims_extra": extra_claims,
+        "divergent_omissions": omissions,
+        "agreement_rate": round(agree_rate, 4),
+        "agreement_rate_wilson": _wilson_ci(matching, scored) if scored else [0.0, 0.0],
+        "extra_claim_rate_among_claims": round(extra_rate, 4),
+        "extra_claim_rate_wilson": _wilson_ci(extra_claims, variant_claims) if variant_claims else [0.0, 0.0],
+        "full_certified_capture_rate": round(capture_rate, 4),
+        "full_certified_capture_wilson": _wilson_ci(agree_cert, ref_certified) if ref_certified else [0.0, 0.0],
+    }
+
+
 # ---------------------------------------------------------------------------
 # 1. Mozi 2,577-cell exact corpus analysis
 # ---------------------------------------------------------------------------
-def compute_mozi_2577() -> dict[str, Any]:
-    if not MOZI_EVIDENCE_DIR.is_dir():
-        raise FileNotFoundError(f"Missing Mozi evidence dir: {MOZI_EVIDENCE_DIR}")
+def compute_mozi_2577(mozi_dir: Path = MOZI_EVIDENCE_DIR) -> dict[str, Any]:
+    if not mozi_dir.is_dir():
+        raise FileNotFoundError(f"Missing Mozi raw_inputs dir: {mozi_dir}")
 
     engines_out: dict[str, Any] = {}
     pooled_raw: list[dict[str, Any]] = []
 
     for eng in ("mysql", "mariadb"):
-        summary_ref = json.loads((MOZI_EVIDENCE_DIR / f"mozi_calib_{eng}_full.json").read_text(encoding="utf-8"))
+        summary_ref = _read_json_maybe_gz(mozi_dir / f"mozi_calib_{eng}_full.json")
         validated_rewrites = set(summary_ref["validated_rewrites"])
-        raw_recs = json.loads((MOZI_EVIDENCE_DIR / f"records_{eng}_full.json").read_text(encoding="utf-8"))
+        raw_recs = _read_json_maybe_gz(mozi_dir / f"records_{eng}_full.json")
         valid = [
             r for r in raw_recs
             if r.get("rewrite") in validated_rewrites
@@ -154,7 +222,6 @@ def compute_mozi_2577() -> dict[str, Any]:
                 "Mozi_BM1": _confusion(recs, truth_fn, lambda r: bool(r["mozi_sig"])),
                 "Mozi_BM2": _confusion(recs, truth_fn, lambda r: bool(r["mozi_sig"] and r["explain_norm_diff"])),
                 "FullSweep_PlanDiff": _confusion(recs, truth_fn, lambda r: bool(r["explain_norm_diff"])),
-                "CertifyPass_Direct": _confusion(recs, truth_fn, lambda r: bool(r["trace_toggle"])),
             }
             per_rw: dict[str, Any] = {}
             for rw in sorted(set(r["rewrite"] for r in recs)):
@@ -177,6 +244,7 @@ def compute_mozi_2577() -> dict[str, Any]:
                     "bm2_recall": round(bm2_tp / true_act, 4) if true_act else None,
                 }
             return {
+                "reference_label": "optimizer_trace_toggle (not self-scored)",
                 "cells": len(recs),
                 "true_activations": sum(1 for r in recs if r["trace_toggle"]),
                 "methods": methods,
@@ -195,10 +263,10 @@ def compute_mozi_2577() -> dict[str, Any]:
         "Mozi_BM1": _confusion(pooled_raw, pooled_truth, lambda r: bool(r["mozi_sig"])),
         "Mozi_BM2": _confusion(pooled_raw, pooled_truth, lambda r: bool(r["mozi_sig"] and r["explain_norm_diff"])),
         "FullSweep_PlanDiff": _confusion(pooled_raw, pooled_truth, lambda r: bool(r["explain_norm_diff"])),
-        "CertifyPass_Direct": _confusion(pooled_raw, pooled_truth, lambda r: bool(r["trace_toggle"])),
     }
 
     return {
+        "reference_label": "optimizer_trace_toggle (not self-scored)",
         "total_cells": len(pooled_raw),
         "total_true_activations": sum(1 for r in pooled_raw if r["trace_toggle"]),
         "mysql": engines_out["mysql"],
@@ -314,22 +382,24 @@ def compute_calibration_baselines_and_cis() -> dict[str, Any]:
     scorable = [c for c in cells if c["verdict"] != cp.ABSTAIN]
     assert len(cells) == 432 and len(scorable) == 396
 
-    truth = lambda c: c["verdict"] == cp.CERTIFIED
+    ref_full_cert = lambda c: c["verdict"] == cp.CERTIFIED
+    n_ref_cert = sum(1 for c in scorable if ref_full_cert(c))
+    n_ref_refuted = len(scorable) - n_ref_cert
 
-    methods = {
-        "Proxy_Pos_AppOnly": _confusion(scorable, truth, _pred_proxy_pos_app),
-        "Mozi_BM2_AllScorable": _confusion(scorable, truth, _pred_mozi_bm2),
-        "Proxy_Shape": _confusion(scorable, truth, lambda c: c["proxies"]["shape"]["claim"] == "ACTIVATED"),
-        "Proxy_Diff": _confusion(scorable, truth, lambda c: c["proxies"]["diff"]["claim"] == "ACTIVATED"),
-        "Reset_Unscoped_Trace_Pure": _confusion(scorable, truth, _pred_unscoped_pure_trace),
-        "Reset_Scoped_Trace_NoPreempt_Pure": _confusion(scorable, truth, _pred_scoped_no_preempt_pure_trace),
-        "Reset_Scoped_Struct_NoPreempt": _confusion(scorable, truth, _pred_scoped_no_preempt_with_struct),
-        "TraceFirst_NoWork": _confusion(scorable, truth, _pred_trace_first_no_work),
-        "TraceFirst_WorkOnDemand": _confusion(scorable, truth, _pred_trace_first_work_on_demand),
-        "Full_3Pillar_CertifyPass": _confusion(scorable, truth, lambda c: c["verdict"] == cp.CERTIFIED),
+    # Strictly component-ablation verdict divergence vs. Full 3-Pillar CertifyPass:
+    # Full_3Pillar_CertifyPass and TraceFirst_WorkOnDemand are NOT scored against themselves.
+    ablation_divergence = {
+        "Proxy_Pos_AppOnly": _ablation_divergence(scorable, ref_full_cert, _pred_proxy_pos_app),
+        "Mozi_BM2_AllScorable": _ablation_divergence(scorable, ref_full_cert, _pred_mozi_bm2),
+        "Proxy_Shape": _ablation_divergence(scorable, ref_full_cert, lambda c: c["proxies"]["shape"]["claim"] == "ACTIVATED"),
+        "Proxy_Diff": _ablation_divergence(scorable, ref_full_cert, lambda c: c["proxies"]["diff"]["claim"] == "ACTIVATED"),
+        "Reset_Unscoped_Trace_Pure": _ablation_divergence(scorable, ref_full_cert, _pred_unscoped_pure_trace),
+        "Reset_Scoped_Trace_NoPreempt_Pure": _ablation_divergence(scorable, ref_full_cert, _pred_scoped_no_preempt_pure_trace),
+        "Reset_Scoped_Struct_NoPreempt": _ablation_divergence(scorable, ref_full_cert, _pred_scoped_no_preempt_with_struct),
+        "TraceFirst_NoWork": _ablation_divergence(scorable, ref_full_cert, _pred_trace_first_no_work),
     }
 
-    # Verify R03/R07 wrapper sample-mix sensitivity
+    # Verify R03/R07 wrapper sample-mix sensitivity (relative to Full CertifyPass verdicts)
     no_r03_r07_wrap = [
         c for c in scorable
         if not (c["rule"] in ("R03", "R07") and c["topology"] in ("order1", "derived_where", "cte"))
@@ -339,14 +409,19 @@ def compute_calibration_baselines_and_cis() -> dict[str, Any]:
         if (c["rule"] in ("R03", "R07") and c["topology"] in ("order1", "derived_where", "cte"))
     ]
     diff_wrap_sensitivity = {
-        "all_scorable": _confusion(scorable, truth, lambda c: c["proxies"]["diff"]["claim"] == "ACTIVATED"),
+        "reference_note": (
+            "Proxy-Diff sensitivity relative to Full 3-Pillar CertifyPass verdicts on the 396 scorable "
+            "calibration cells (90/93 extra claims come from R03/R07 wrapper cells; 98.34% agreement-among-claims "
+            "without wrappers)."
+        ),
+        "all_scorable": _confusion(scorable, ref_full_cert, lambda c: c["proxies"]["diff"]["claim"] == "ACTIVATED"),
         "r03_r07_wrapper_cells": len(r03_r07_wrap_only),
         "r03_r07_wrapper_fps": sum(
             1 for c in r03_r07_wrap_only
             if c["verdict"] == cp.REFUTED and c["proxies"]["diff"]["claim"] == "ACTIVATED"
         ),
         "excluding_r03_r07_wrappers": _confusion(
-            no_r03_r07_wrap, truth, lambda c: c["proxies"]["diff"]["claim"] == "ACTIVATED"
+            no_r03_r07_wrap, ref_full_cert, lambda c: c["proxies"]["diff"]["claim"] == "ACTIVATED"
         ),
     }
 
@@ -389,6 +464,10 @@ def compute_calibration_baselines_and_cis() -> dict[str, Any]:
         }
 
     cluster_cis = {
+        "reference_note": (
+            "Cluster-bootstrap 95% CIs for proxy divergence relative to Full 3-Pillar CertifyPass verdicts "
+            "(and Full CertifyPass certification rate) across rule families and query templates."
+        ),
         "bootstrap_reps": BOOT_REPS,
         "seed": BOOT_SEED,
         "by_rule_family": _compute_clusters(by_rule, 1),
@@ -396,10 +475,21 @@ def compute_calibration_baselines_and_cis() -> dict[str, Any]:
     }
 
     return {
+        "reference_label": "Full_3Pillar_CertifyPass (component-ablation reference; not self-scored)",
+        "comparison_semantics": "component_ablation_verdict_divergence_vs_full_certifypass",
         "total_cells": len(cells),
         "scorable_cells": len(scorable),
         "abstain_cells": len(cells) - len(scorable),
-        "methods": methods,
+        "full_certifypass_reference_counts": {
+            "certified": n_ref_cert,
+            "refuted": n_ref_refuted,
+            "abstain": len(cells) - len(scorable),
+            "note": (
+                "Reference verdict distribution only; independent ground-truth accuracy is measured "
+                "on external C++ gcov/PassProbe benchmarks, never by self-scoring Full CertifyPass."
+            ),
+        },
+        "ablation_divergence": ablation_divergence,
         "diff_wrapper_sample_mix": diff_wrap_sensitivity,
         "cluster_cis": cluster_cis,
     }
@@ -409,14 +499,15 @@ def compute_calibration_baselines_and_cis() -> dict[str, Any]:
 # 3. Ephemeral MySQL 9.7.4 container + Live Trace-First benchmark (30 cells)
 # ---------------------------------------------------------------------------
 def start_tf_mysql974(image: str = MYSQL_IMAGE, timeout_s: int = 90) -> tuple[str, int]:
-    cname = f"paper-a-rev-tf-mysql974-{os.getpid()}"
+    run_image = docker_pins.resolve_image(image)
+    cname = f"paper-a-smoke-tf-mysql974-{os.getpid()}"
     subprocess.run(["docker", "rm", "-fv", cname], capture_output=True, text=True)
     res = subprocess.run(
         [
             "docker", "run", "-d", "--name", cname,
             "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=1",
             "-p", "127.0.0.1::3306",
-            image, "--innodb-use-native-aio=0",
+            run_image, "--innodb-use-native-aio=0",
         ],
         capture_output=True, text=True,
     )
@@ -713,6 +804,7 @@ def run_live_trace_first_benchmark() -> dict[str, Any]:
 
     return {
         "engine": MYSQL_IMAGE,
+        "engine_digest": docker_pins.pinned_digest_for(MYSQL_IMAGE),
         "cells": len(per_cell),
         "trace_first_verdict_agreement": agreements,
         "trace_first_verdict_agreement_rate": round(agreements / max(1, len(per_cell)), 4),
@@ -905,20 +997,25 @@ def compute_unblocking_and_provenance() -> dict[str, Any]:
     }
 
 
-def run_all() -> dict[str, Any]:
+def run_all(offline: bool = False, mozi_dir: Path = MOZI_EVIDENCE_DIR) -> dict[str, Any]:
     t0 = time.monotonic()
-    if MOZI_EVIDENCE_DIR.is_dir():
-        mozi_res = compute_mozi_2577()
-    elif DEFAULT_OUT.exists():
-        mozi_res = json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))["mozi_2577"]
-    else:
-        raise FileNotFoundError(f"Missing Mozi evidence dir: {MOZI_EVIDENCE_DIR}")
+    mozi_res = compute_mozi_2577(mozi_dir=mozi_dir)
     calib_res = compute_calibration_baselines_and_cis()
-    tf_live = run_live_trace_first_benchmark()
+    if offline:
+        if not DEFAULT_OUT.exists():
+            raise FileNotFoundError(
+                f"--offline requires existing live_trace_first_30 records in {DEFAULT_OUT}"
+            )
+        prev = json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))
+        tf_live = dict(prev["live_trace_first_30"])
+        if "engine_digest" not in tf_live:
+            tf_live["engine_digest"] = docker_pins.pinned_digest_for(MYSQL_IMAGE)
+    else:
+        tf_live = run_live_trace_first_benchmark()
     z_ledger = compute_zero_eq_zero_ledger()
     unblock = compute_unblocking_and_provenance()
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "zero_llm": True,
         "mozi_2577": mozi_res,
         "calibration_432": calib_res,
@@ -940,11 +1037,18 @@ def run_selftest() -> None:
     assert syn_cm["tp"] == 1 and syn_cm["fp"] == 1 and syn_cm["fn"] == 1 and syn_cm["tn"] == 1
     assert syn_cm["precision"] == 0.5 and syn_cm["recall"] == 0.5 and syn_cm["f1"] == 0.5
 
-    if MOZI_EVIDENCE_DIR.is_dir():
-        m_res = compute_mozi_2577()
-    else:
-        assert DEFAULT_OUT.exists(), f"Missing both {MOZI_EVIDENCE_DIR} and {DEFAULT_OUT}"
-        m_res = json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))["mozi_2577"]
+    syn_div = _ablation_divergence(syn_rows, lambda r: r["t"], lambda r: r["p"])
+    assert syn_div["verdicts_matching_full"] == 2
+    assert syn_div["divergent_claims_extra"] == 1
+    assert syn_div["divergent_omissions"] == 1
+    assert syn_div["agreement_rate"] == 0.5
+
+    assert MOZI_EVIDENCE_DIR.is_dir(), f"Missing bundled Mozi raw_inputs dir: {MOZI_EVIDENCE_DIR}"
+    m_res = compute_mozi_2577(mozi_dir=MOZI_EVIDENCE_DIR)
+    assert m_res["reference_label"] == "optimizer_trace_toggle (not self-scored)"
+    assert "CertifyPass_Direct" not in m_res["pooled"]
+    assert "CertifyPass_Direct" not in m_res["mysql"]["methods"]
+    assert "CertifyPass_Direct" not in m_res["mariadb"]["methods"]
     assert m_res["total_cells"] == 2577
     assert m_res["mysql"]["methods"]["Mozi_BM2"]["tp"] == 65
     assert m_res["mariadb"]["methods"]["Mozi_BM2"]["tp"] == 45
@@ -952,8 +1056,16 @@ def run_selftest() -> None:
 
     c_res = compute_calibration_baselines_and_cis()
     assert c_res["scorable_cells"] == 396
-    assert c_res["methods"]["Mozi_BM2_AllScorable"]["fp"] == 3
-    assert c_res["methods"]["Proxy_Diff"]["fp"] == 93
+    assert "methods" not in c_res
+    ab = c_res["ablation_divergence"]
+    assert "Full_3Pillar_CertifyPass" not in ab
+    assert "TraceFirst_WorkOnDemand" not in ab
+    assert ab["Mozi_BM2_AllScorable"]["divergent_claims_extra"] == 3
+    assert ab["Mozi_BM2_AllScorable"]["divergent_omissions"] == 70
+    assert ab["Proxy_Diff"]["divergent_claims_extra"] == 93
+    assert ab["Proxy_Diff"]["verdicts_matching_full"] == 303
+    assert ab["TraceFirst_NoWork"]["divergent_claims_extra"] == 0
+    assert ab["TraceFirst_NoWork"]["divergent_omissions"] == 3
     assert c_res["diff_wrapper_sample_mix"]["r03_r07_wrapper_fps"] == 90
 
     unb = compute_unblocking_and_provenance()
@@ -967,6 +1079,10 @@ def run_selftest() -> None:
         art = json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))
         assert art.get("zero_llm") is True
         assert art["live_trace_first_30"]["cells"] == 30
+        assert "CertifyPass_Direct" not in art["mozi_2577"]["pooled"]
+        assert "Full_3Pillar_CertifyPass" not in art["calibration_432"].get("ablation_divergence", {})
+        assert "TraceFirst_WorkOnDemand" not in art["calibration_432"].get("ablation_divergence", {})
+        assert "methods" not in art["calibration_432"]
         if DEFAULT_WORK_OUT.exists():
             wrk = json.loads(DEFAULT_WORK_OUT.read_text(encoding="utf-8"))
             assert art == wrk, f"Parity mismatch between {DEFAULT_OUT} and {DEFAULT_WORK_OUT}"
@@ -977,7 +1093,9 @@ def run_selftest() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Strong baselines, live Trace-First, cluster CIs, 0=0 ledger.")
     parser.add_argument("--selftest", action="store_true", help="Run offline checks")
+    parser.add_argument("--offline", action="store_true", help="Recompute all offline sections from artifact/raw_inputs + data/, preserving live_trace_first_30")
     parser.add_argument("--run", action="store_true", help="Compute offline analyses + run live 30-cell Trace-First benchmark")
+    parser.add_argument("--mozi-dir", type=Path, default=MOZI_EVIDENCE_DIR, help="Path to bundled 89_mozi_selection_calib directory")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--work-out", type=Path, default=DEFAULT_WORK_OUT)
     args = parser.parse_args()
@@ -985,11 +1103,11 @@ def main() -> None:
     if args.selftest:
         run_selftest()
         return
-    if not args.run:
+    if not (args.run or args.offline):
         parser.print_help()
         return
 
-    report = run_all()
+    report = run_all(offline=args.offline and not args.run, mozi_dir=args.mozi_dir)
     payload = json.dumps(report, indent=2, sort_keys=True) + "\n"
     for dest in (args.out, args.work_out):
         if dest is not None and (dest != DEFAULT_WORK_OUT or DEFAULT_WORK_OUT.parent.exists()):

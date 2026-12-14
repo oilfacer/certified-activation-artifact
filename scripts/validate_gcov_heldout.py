@@ -38,6 +38,7 @@ ARTIFACT_ROOT = SCRIPT_DIR.parent
 REPO_ROOT = ARTIFACT_ROOT.parent.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import certify_pass_v4 as cp  # noqa: E402
+import docker_pins  # noqa: E402
 
 DEFAULT_GCOV_IMAGE = os.environ.get("MYSQL94_GCOV_IMAGE", "mysql94-gcov:latest")
 GCOV_IMAGE = DEFAULT_GCOV_IMAGE
@@ -1952,12 +1953,13 @@ print(json.dumps(out))
 
 
 def start_stock_container() -> tuple[str, int]:
-    cname = f"paper-a-rev-val-940-{os.getpid()}"
+    stock_ref = docker_pins.resolve_image(STOCK_IMAGE)
+    cname = f"paper-a-smoke-val-940-{os.getpid()}"
     _run([
         "docker", "run", "-d", "--name", cname,
         "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=yes",
         "-p", "127.0.0.1::3306",
-        STOCK_IMAGE,
+        stock_ref,
         "--innodb-use-native-aio=0",
     ])
     pout = _run(["docker", "port", cname, "3306/tcp"]).stdout.strip().splitlines()[0]
