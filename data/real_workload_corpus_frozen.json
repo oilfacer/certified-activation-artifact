@@ -27,7 +27,7 @@
       "include/materialize_cost.inc",
       "t/subquery_bugs.test"
     ],
-    "sqlancer_archive": "code/evidence/62_rq7_oracle_reach/logs.tar.gz",
+    "sqlancer_archive": "raw_inputs/62_rq7_oracle_reach/logs.tar.gz",
     "sqlancer_archive_sha256": "c7236d18ade07e9523cab73f705644ac865d475f013d3949bb43e135904c3baf",
     "zero_calibration_template_overlap": true,
     "zero_paper_b_overlap": true

@@ -1033,6 +1033,7 @@ def evaluate_oracle1_policies(
     cell_off: dict[str, Any],
     spec: dict[str, Any],
     panel: str,
+    control: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Evaluate Oracle 1 (Differential ON/OFF) + all base gating policies on one build."""
     target = spec.get("target_switch")
@@ -1046,8 +1047,9 @@ def evaluate_oracle1_policies(
     off_app = bool(sig_off.get("target_applied"))
     is_zero_eq_zero = (len(rows_on) == 0 and len(rows_off) == 0)
 
-    # Control pillar check (CertifyPass)
-    control = check_control_hygiene(cell_on, cell_off, target, is_diff_mode=True)
+    # Control pillar check (CertifyPass) — reuses precomputed independent readback if passed
+    if control is None:
+        control = check_control_hygiene(cell_on, cell_off, target, is_diff_mode=True)
     cp_res = certify_pass_gate(cell_on, cell_off, target, control)
 
     # Policy 1: OrigOracle
@@ -1114,6 +1116,7 @@ def evaluate_oracle2_policies(
     cell_cp_off: dict[str, Any],
     spec: dict[str, Any],
     panel: str,
+    control: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Evaluate Oracle 2 (Fixed Expected Assertion) + all base gating policies on one build.
 
@@ -1139,7 +1142,8 @@ def evaluate_oracle2_policies(
 
     # Strict fixed-oracle CertifyPass: Control & Observability operate directly on cell_exec
     # (NO silent flip to target=on, NO rows(ON) != rows(OFF) differential smuggling).
-    control = check_control_hygiene(cell_exec, None, target, is_diff_mode=False)
+    if control is None:
+        control = check_control_hygiene(cell_exec, None, target, is_diff_mode=False)
     cp_res = certify_pass_gate(cell_exec, cell_cp_off, target, control, check_row_diff=False)
 
     if not oracle_pass:
@@ -1205,70 +1209,206 @@ def evaluate_oracle2_policies(
 
 
 # ---------------------------------------------------------------------------
-# Fixed-build interception decomposition & Matched-Interception calibration
+# Policy-Independent Fixed-Fixture Ground Truth, Orthogonal Root-Cause
+# Diagnostic Attribution (DiagExact), and Matched-Interception Calibration
 # ---------------------------------------------------------------------------
-def classify_fixed_interception(
-    decision: str,
-    reason: str,
-    fixed_eval: dict[str, Any],
+GT_ROOT_CAUSE_TAXONOMY = (
+    "control_contamination",
+    "wrapper_hijack",
+    "pass_not_executed",
+    "off_arm_preempted",
+    "tiny_substrate_degenerate",
+)
+
+
+def assign_fixed_fixture_ground_truth(
     spec: dict[str, Any],
     panel: str,
     oracle_key: str,
-) -> tuple[str, str]:
-    """Decompose a non-GREEN fixed-build decision into broken_fixture vs false_block_or_0eq0.
+    fixed_arms: dict[str, Any],
+    fixed_control: dict[str, Any],
+) -> dict[str, Any]:
+    """Assign a strictly policy-independent ground-truth fixed-fixture label ONCE per (panel, oracle, bug_id).
 
-    Returns (bucket, sub_reason) where bucket in {"fixed_broken_fixture", "fixed_false_block_or_0eq0"}.
-    Rule (strictly conservative — never hides nuisance cost, never mislabels non-execution):
-      - NO_SURFACE / NO_TRACE -> fixed_false_block_or_0eq0 (sub: no_surface)
-      - MATCHED_CALIBRATION_ABSTAIN -> fixed_false_block_or_0eq0 (sub: matched_calibration)
-      - CONTROL_CONTAMINATION / EPOCH_DRIFT / SWITCH_UNAVAILABLE -> fixed_broken_fixture (sub: control_contamination)
-      - WRAPPER_HIJACK -> fixed_broken_fixture (sub: wrapper_hijack)
-      - Next evaluate whether target pass actually executed cleanly on the fixed build (pass_ran):
-        * If DEGENERATE_0EQ0 and NOT pass_ran (e.g., Bug#35634714 fixed where DCP is REJECTED,
-          or Bug#36448705 O2 fixed where hypergraph_optimizer=off):
-          -> fixed_broken_fixture (sub: pass_not_executed_0eq0)
-        * If DEGENERATE_0EQ0 and pass_ran (legitimate empty result with pass cleanly executed,
-          e.g., Bug#36448705 O1, Bug#37804715 O1/O2):
-          -> fixed_false_block_or_0eq0 (sub: zero_eq_zero)
-        * If PREEMPTED and pass_ran (clean ON execution, OFF-arm fallback preempted):
-          -> fixed_false_block_or_0eq0 (sub: off_arm_preempt)
-        * If NOT pass_ran (PREEMPTED / BLOCKED / TRACE_NOT_APPLIED / TRACE_NOT_TOGGLED):
-          -> fixed_broken_fixture (sub: pass_not_executed)
+    NEVER reads any policy verdict or reason code (structurally absent from signature).
+    Uses ONLY independent fixture metadata, @@SESSION vs @@GLOBAL switch readback,
+    structural pass-through CTE wrapper detection, and actual target-pass trace
+    execution on the fixed build's executed arm(s).
+
+    Shared binary partition (applied identically to EVERY policy):
+      - BROKEN_FIXTURE:
+          1. Session control contamination / unavailable switch / readback mismatch
+             (gt_root_cause='control_contamination'), OR
+          2. Pass-through outer CTE wrapper hijack
+             (gt_root_cause='wrapper_hijack'), OR
+          3. Target pass genuinely did NOT execute cleanly on the fixed build's
+             execution arm(s) (gt_root_cause='pass_not_executed'), OR
+          4. Panel B explicitly injected tiny_substrate blocker even when trace
+             shows the target pass applied on non-empty rows
+             (gt_root_cause='tiny_substrate_degenerate').
+      - VALID_FIXTURE (transparently sub-bucketed):
+          * 'unverifiable_no_surface': target_switch is None (no DBMS switch surface),
+          * 'valid_exec_empty_0eq0':   no blocker, pass ran cleanly, legitimate 0-row output,
+          * 'valid_exec_nonempty':     no blocker, pass ran cleanly, non-empty output.
     """
-    if decision == "GREEN":
-        return "none", "green"
-    if decision == "FAIL":
-        return "fixed_oracle_fail", "oracle_fail"
+    target = (spec.get("target_switch") or "").strip()
+    fam = (spec.get("blocker_family") or "").strip()
 
-    r = reason or ""
-    if r == "NO_SURFACE" or r == "NO_TRACE":
-        return "fixed_false_block_or_0eq0", "no_surface"
-    if r == "MATCHED_CALIBRATION_ABSTAIN":
-        return "fixed_false_block_or_0eq0", "matched_calibration"
-    if r in ("CONTROL_CONTAMINATION", "EPOCH_DRIFT", "SWITCH_UNAVAILABLE"):
-        return "fixed_broken_fixture", "control_contamination"
-    if r == "WRAPPER_HIJACK":
-        return "fixed_broken_fixture", "wrapper_hijack"
+    if not target:
+        return {
+            "gt_label": "VALID_FIXTURE",
+            "gt_sub_label": "unverifiable_no_surface",
+            "gt_root_cause": None,
+            "gt_rationale": "no_surface",
+            "pass_ran_on_fixed": False,
+            "control_clean_on_fixed": True,
+            "wrapper_hijack_on_fixed": False,
+            "empty_output_on_fixed": False,
+            "injected_blocker_family": fam,
+        }
 
-    # Evaluate pass_ran BEFORE classifying DEGENERATE_0EQ0 or PREEMPTED
     if oracle_key == "oracle1_diff_on_off":
-        pass_ran = bool(fixed_eval.get("on_applied")) and not bool(fixed_eval.get("off_applied"))
+        arm_on = fixed_arms["o1_on"]
+        arm_off = fixed_arms["o1_off"]
+        pass_ran = bool(arm_on.get("target_applied")) and not bool(arm_off.get("target_applied"))
+        is_empty = (int(arm_on.get("row_count", 0)) == 0 and int(arm_off.get("row_count", 0)) == 0)
+        wh = bool(arm_on.get("wrapper_hijack", False))
     else:
-        pass_ran = bool(fixed_eval.get("exec_applied"))
+        arm_ex = fixed_arms["o2_exec"]
+        pass_ran = bool(arm_ex.get("target_applied"))
+        is_empty = (int(arm_ex.get("row_count", 0)) == 0)
+        wh = bool(arm_ex.get("wrapper_hijack", False))
 
-    if r == "DEGENERATE_0EQ0":
-        if not pass_ran:
-            return "fixed_broken_fixture", "pass_not_executed_0eq0"
-        return "fixed_false_block_or_0eq0", "zero_eq_zero"
+    ctrl_clean = bool(fixed_control.get("control_ok", True))
 
-    if r == "PREEMPTED" and pass_ran:
-        return "fixed_false_block_or_0eq0", "off_arm_preempt"
-    if r == "DEGENERATE_MISMATCH":
-        return "fixed_false_block_or_0eq0", "counterfactual_mismatch"
+    base = {
+        "pass_ran_on_fixed": pass_ran,
+        "control_clean_on_fixed": ctrl_clean,
+        "wrapper_hijack_on_fixed": wh,
+        "empty_output_on_fixed": is_empty,
+        "injected_blocker_family": fam,
+    }
+
+    if not ctrl_clean:
+        return {
+            **base,
+            "gt_label": "BROKEN_FIXTURE",
+            "gt_sub_label": "injected_control_contamination",
+            "gt_root_cause": "control_contamination",
+            "gt_rationale": "injected_blocker",
+        }
+
+    if wh or fam == "outer_cte_wrapper":
+        return {
+            **base,
+            "gt_label": "BROKEN_FIXTURE",
+            "gt_sub_label": "injected_wrapper_hijack",
+            "gt_root_cause": "wrapper_hijack",
+            "gt_rationale": "injected_blocker",
+        }
 
     if not pass_ran:
-        return "fixed_broken_fixture", "pass_not_executed"
-    return "fixed_false_block_or_0eq0", "other_false_block"
+        is_injected_tiny = (panel == "panel_b_harness_faults" and fam == "tiny_substrate")
+        return {
+            **base,
+            "gt_label": "BROKEN_FIXTURE",
+            "gt_sub_label": "tiny_substrate_pass_not_executed" if is_injected_tiny else "pass_not_executed",
+            "gt_root_cause": "pass_not_executed",
+            "gt_rationale": "injected_blocker" if is_injected_tiny else "target_pass_not_executed_on_fixed",
+        }
+
+    if panel == "panel_b_harness_faults" and fam == "tiny_substrate":
+        return {
+            **base,
+            "gt_label": "BROKEN_FIXTURE",
+            "gt_sub_label": "injected_tiny_substrate",
+            "gt_root_cause": "tiny_substrate_degenerate",
+            "gt_rationale": "injected_blocker",
+        }
+
+    if is_empty:
+        return {
+            **base,
+            "gt_label": "VALID_FIXTURE",
+            "gt_sub_label": "valid_exec_empty_0eq0",
+            "gt_root_cause": None,
+            "gt_rationale": "valid_pass_executed",
+        }
+
+    return {
+        **base,
+        "gt_label": "VALID_FIXTURE",
+        "gt_sub_label": "valid_exec_nonempty",
+        "gt_root_cause": None,
+        "gt_rationale": "valid_pass_executed",
+    }
+
+
+def score_fixed_admission(decision: str, gt: dict[str, Any]) -> str:
+    """Dimension 1 (Admission Outcome & Cost): depends ONLY on (decision, shared gt_label).
+
+    Deliberately does NOT accept any policy reason code, making it structurally
+    impossible for diagnostic reason strings to shift BrkInt vs ValidBlk counts.
+    """
+    if decision == "GREEN":
+        return "fixed_true_green"
+    if decision == "FAIL":
+        return "fixed_oracle_fail"
+    if gt["gt_label"] == "BROKEN_FIXTURE":
+        return "fixed_broken_intercepted"
+    return "fixed_valid_blocked"
+
+
+def score_fixed_root_cause_diag(
+    decision: str,
+    reason: str,
+    gt: dict[str, Any],
+) -> bool | None:
+    """Dimension 2 (Root-Cause Diagnostic Attribution): orthogonal to admission cost.
+
+    Returns None on VALID_FIXTURE builds; on BROKEN_FIXTURE builds, returns True iff
+    the policy intercepted the build AND emitted a specific, accurate root-cause
+    diagnosis matching the independent gt_root_cause.
+    """
+    if gt["gt_label"] != "BROKEN_FIXTURE":
+        return None
+    gt_rc = gt.get("gt_root_cause")
+    if not gt_rc or decision in ("GREEN", "FAIL"):
+        return False
+    r = (reason or "").strip()
+    if r == "MATCHED_CALIBRATION_ABSTAIN":
+        return False
+    if gt_rc == "control_contamination":
+        return r in ("CONTROL_CONTAMINATION", "EPOCH_DRIFT", "SWITCH_UNAVAILABLE")
+    if gt_rc == "wrapper_hijack":
+        return r == "WRAPPER_HIJACK"
+    if gt_rc == "pass_not_executed":
+        return (
+            r in ("BLOCKED", "PREEMPTED")
+            or r.startswith("TRACE_NOT_TOGGLED")
+            or r.startswith("TRACE_NOT_APPLIED")
+        )
+    if gt_rc == "off_arm_preempted":
+        return r == "PREEMPTED"
+    if gt_rc == "tiny_substrate_degenerate":
+        return r in ("SUB_FLOOR", "TINY_SUBSTRATE")
+    return False
+
+
+def _valid_block_policy_trigger(reason: str) -> str:
+    """Diagnostic label explaining why a policy blocked a VALID_FIXTURE build."""
+    r = (reason or "").strip()
+    if r in ("NO_SURFACE", "NO_TRACE"):
+        return "no_surface"
+    if r == "MATCHED_CALIBRATION_ABSTAIN":
+        return "matched_calibration"
+    if r == "DEGENERATE_0EQ0":
+        return "zero_eq_zero"
+    if r == "PREEMPTED":
+        return "off_arm_preempt"
+    if r == "DEGENERATE_MISMATCH":
+        return "counterfactual_mismatch"
+    return "other_valid_block"
 
 
 def attach_matched_interception_policy(
@@ -1281,10 +1421,10 @@ def attach_matched_interception_policy(
     Calibrates SimpleTraceGate_With0eq0 to match CertifyPass's exact fixed-build
     interception count (K_cp) using a strictly blind deterministic tiebreak
     (lexicographic bug_id order over SimpleTraceGate_With0eq0-GREEN fixed builds,
-    using zero trace/preemption/buggy features), AND computes BOTH exact analytical
-    uniform-abstention expectations:
-      1. Matched total fixed interceptions (FixInt == K_cp)
-      2. Matched true nuisance cost (fixed_false_block_or_0eq0 == FBlk_cp)
+    using zero GT/trace/preemption/buggy features), AND computes BOTH exact analytical
+    uniform-abstention expectations under the unified shared GT labels:
+      1. Matched total fixed interceptions (E[FixInt] == FixInt_cp)
+      2. Matched unified valid-fixture nuisance cost (E[ValidBlk] == ValidBlk_cp)
     """
     k_cp = sum(
         1 for r in records
@@ -1296,22 +1436,22 @@ def attach_matched_interception_policy(
     )
     delta = max(0, k_cp - k_st0)
 
-    # Also compute true nuisance counts (fixed_false_block_or_0eq0) for nuisance-matched control
-    def _nuisance_count(pol_name: str) -> int:
-        cnt = 0
+    def _admission_counts(pol_name: str) -> tuple[int, int]:
+        brk = 0
+        val = 0
         for r in records:
-            f_ev = r[oracle_key]["fixed"]
-            p_out = f_ev["policies"][pol_name]
-            bucket, _ = classify_fixed_interception(
-                p_out["decision"], p_out["reason"], f_ev, r, panel, oracle_key
-            )
-            if bucket == "fixed_false_block_or_0eq0":
-                cnt += 1
-        return cnt
+            gt = r[oracle_key]["fixed_fixture_gt"]
+            p_dec = r[oracle_key]["fixed"]["policies"][pol_name]["decision"]
+            bkt = score_fixed_admission(p_dec, gt)
+            if bkt == "fixed_broken_intercepted":
+                brk += 1
+            elif bkt == "fixed_valid_blocked":
+                val += 1
+        return brk, val
 
-    fblk_cp = _nuisance_count("CertifyPass")
-    fblk_st0 = _nuisance_count("SimpleTraceGate_With0eq0")
-    delta_nuisance = max(0, fblk_cp - fblk_st0)
+    _brk_cp, val_cp = _admission_counts("CertifyPass")
+    brk_st0, val_st0 = _admission_counts("SimpleTraceGate_With0eq0")
+    delta_valid_blk = max(0, val_cp - val_st0)
 
     # Identify builds where SimpleTraceGate_With0eq0 returned GREEN
     st0_green_fixed_recs = [
@@ -1337,12 +1477,34 @@ def attach_matched_interception_policy(
                     "ABSTAIN", "MATCHED_CALIBRATION_ABSTAIN"
                 )
             else:
-                pols["SimpleTraceGate_Matched"] = dict(base)
+                pols["SimpleTraceGate_Matched"] = _policy_outcome(base["decision"], base["reason"])
 
     g_fixed = len(st0_green_fixed_recs)
+    g_fixed_valid = sum(
+        1 for r in st0_green_fixed_recs
+        if r[oracle_key]["fixed_fixture_gt"]["gt_label"] == "VALID_FIXTURE"
+    )
+    g_fixed_broken = sum(
+        1 for r in st0_green_fixed_recs
+        if r[oracle_key]["fixed_fixture_gt"]["gt_label"] == "BROKEN_FIXTURE"
+    )
+    assert g_fixed_valid + g_fixed_broken == g_fixed
+
     g_buggy = len(st0_green_buggy_recs)
     p_total = (delta / g_fixed) if (delta > 0 and g_fixed > 0) else 0.0
-    p_nuisance = (delta_nuisance / g_fixed) if (delta_nuisance > 0 and g_fixed > 0) else 0.0
+    p_valid_blk = (
+        min(1.0, delta_valid_blk / g_fixed_valid)
+        if (delta_valid_blk > 0 and g_fixed_valid > 0)
+        else 0.0
+    )
+
+    exp_tot_brk = round(brk_st0 + p_total * g_fixed_broken, 3)
+    exp_tot_val = round(val_st0 + p_total * g_fixed_valid, 3)
+    exp_vb_bugfg = round(g_buggy * (1.0 - p_valid_blk), 3)
+    exp_vb_fixint = round(k_st0 + p_valid_blk * g_fixed, 3)
+    exp_vb_brk = round(brk_st0 + p_valid_blk * g_fixed_broken, 3)
+    exp_vb_val = round(val_st0 + p_valid_blk * g_fixed_valid, 3)
+
     return {
         "k_certifypass_fixed_intercepted": k_cp,
         "k_simple_trace_with0eq0_fixed_intercepted": k_st0,
@@ -1351,16 +1513,29 @@ def attach_matched_interception_policy(
             "already_matched_or_lower_cp_cost" if delta == 0 else "calibrated_to_cp_fixed_interceptions"
         ),
         "extra_abstained_bug_ids_deterministic": sorted(extra_abstain_ids),
+        "st0_green_fixed_total": g_fixed,
+        "st0_green_fixed_valid_count": g_fixed_valid,
+        "st0_green_fixed_broken_count": g_fixed_broken,
         "uniform_abstention_rate_p": round(p_total, 4),
         "analytical_expected_buggy_false_greens": round(g_buggy * (1.0 - p_total), 3),
-        "analytical_expected_fixed_true_greens": g_fixed - delta,
-        "analytical_expected_fixed_intercepted_total": k_st0 + delta,
-        "analytical_expected_fixed_false_block_or_0eq0": fblk_st0 + delta,
-        "nuisance_matched_cp_fblk": fblk_cp,
-        "nuisance_matched_st0_fblk": fblk_st0,
-        "nuisance_matched_delta": delta_nuisance,
-        "nuisance_matched_p": round(p_nuisance, 4),
-        "nuisance_matched_expected_buggy_false_greens": round(g_buggy * (1.0 - p_nuisance), 3),
+        "analytical_expected_fixed_true_greens": round(g_fixed - delta, 3),
+        "analytical_expected_fixed_intercepted_total": round(k_st0 + delta, 3),
+        "analytical_expected_fixed_broken_intercepted": exp_tot_brk,
+        "analytical_expected_fixed_valid_blocked": exp_tot_val,
+        "analytical_expected_fixed_false_block_or_0eq0": exp_tot_val,
+        "valid_blocked_matched_cp_valid_blk": val_cp,
+        "valid_blocked_matched_st0_valid_blk": val_st0,
+        "valid_blocked_matched_delta": delta_valid_blk,
+        "valid_blocked_matched_p": round(p_valid_blk, 4),
+        "valid_blocked_matched_expected_buggy_false_greens": exp_vb_bugfg,
+        "valid_blocked_matched_expected_fixed_intercepted_total": exp_vb_fixint,
+        "valid_blocked_matched_expected_fixed_broken_intercepted": exp_vb_brk,
+        "valid_blocked_matched_expected_fixed_valid_blocked": exp_vb_val,
+        "nuisance_matched_cp_fblk": val_cp,
+        "nuisance_matched_st0_fblk": val_st0,
+        "nuisance_matched_delta": delta_valid_blk,
+        "nuisance_matched_p": round(p_valid_blk, 4),
+        "nuisance_matched_expected_buggy_false_greens": exp_vb_bugfg,
     }
 
 
@@ -1370,8 +1545,49 @@ def summarize_panel_oracle(
     oracle_key: str,
     matched_meta: dict[str, Any],
 ) -> dict[str, Any]:
-    """Compute exact summary metrics for every policy strictly from per-bug records."""
+    """Compute orthogonal Dimension 1 (Admission Cost) & Dimension 2 (DiagExact) summaries.
+
+    Uses the SINGLE shared policy-independent ``fixed_fixture_gt`` per record across
+    ALL 5 policies so admission metrics (BrkInt, ValidBlk) never depend on policy
+    reason strings, while root-cause diagnostic accuracy (DiagExact) is scored
+    orthogonally on BROKEN_FIXTURE builds.
+    """
     n = len(records)
+
+    # Summarize the shared policy-independent GT fixture partition once
+    gt_broken_total = 0
+    gt_valid_total = 0
+    gt_sub_counts: dict[str, int] = {}
+    gt_rc_counts: dict[str, int] = {}
+    gt_rat_counts: dict[str, int] = {}
+    per_bug_gt_table: list[dict[str, Any]] = []
+    for r in records:
+        gt = r[oracle_key]["fixed_fixture_gt"]
+        if gt["gt_label"] == "BROKEN_FIXTURE":
+            gt_broken_total += 1
+            rc = gt["gt_root_cause"]
+            gt_rc_counts[rc] = gt_rc_counts.get(rc, 0) + 1
+        else:
+            gt_valid_total += 1
+        sub = gt["gt_sub_label"]
+        gt_sub_counts[sub] = gt_sub_counts.get(sub, 0) + 1
+        rat = gt["gt_rationale"]
+        gt_rat_counts[rat] = gt_rat_counts.get(rat, 0) + 1
+        per_bug_gt_table.append({
+            "bug_id": r["bug_id"],
+            "target_switch": r.get("target_switch"),
+            "blocker_family": r.get("blocker_family", ""),
+            "gt_label": gt["gt_label"],
+            "gt_sub_label": gt["gt_sub_label"],
+            "gt_root_cause": gt["gt_root_cause"],
+            "gt_rationale": gt["gt_rationale"],
+            "pass_ran_on_fixed": gt["pass_ran_on_fixed"],
+            "control_clean_on_fixed": gt["control_clean_on_fixed"],
+            "wrapper_hijack_on_fixed": gt["wrapper_hijack_on_fixed"],
+            "empty_output_on_fixed": gt["empty_output_on_fixed"],
+        })
+    assert gt_broken_total + gt_valid_total == n
+
     policies_out: dict[str, Any] = {}
 
     for pol in POLICY_ORDER:
@@ -1383,9 +1599,15 @@ def summarize_panel_oracle(
         fixed_tg = 0
         fixed_fail = 0
         fixed_int_tot = 0
-        fixed_broken = 0
-        fixed_false_or_0 = 0
+        fixed_brk_int = 0
+        fixed_val_blk = 0
+        fixed_val_sub: dict[str, int] = {}
+        fixed_val_trig: dict[str, int] = {}
+        fixed_brk_rc: dict[str, int] = {}
         fixed_sub: dict[str, int] = {}
+
+        diag_exact_cnt = 0
+        diag_miss_details: list[dict[str, Any]] = []
 
         for r in records:
             b_dec = r[oracle_key]["buggy"]["policies"][pol]["decision"]
@@ -1398,29 +1620,58 @@ def summarize_panel_oracle(
             elif b_dec == "ABSTAIN":
                 buggy_abs += 1
 
-            f_ev = r[oracle_key]["fixed"]
-            f_out = f_ev["policies"][pol]
+            gt = r[oracle_key]["fixed_fixture_gt"]
+            f_out = r[oracle_key]["fixed"]["policies"][pol]
             f_dec = f_out["decision"]
             f_rsn = f_out["reason"]
-            if f_dec == "GREEN":
+
+            bkt = score_fixed_admission(f_dec, gt)
+            d_ok = score_fixed_root_cause_diag(f_dec, f_rsn, gt)
+            f_out["admission_bucket"] = bkt
+            f_out["diag_exact"] = d_ok
+
+            if bkt == "fixed_true_green":
                 fixed_tg += 1
-            elif f_dec == "FAIL":
+            elif bkt == "fixed_oracle_fail":
                 fixed_fail += 1
-            else:
+            elif bkt == "fixed_broken_intercepted":
                 fixed_int_tot += 1
-                bucket, sub = classify_fixed_interception(
-                    f_dec, f_rsn, f_ev, r, panel, oracle_key
-                )
-                if bucket == "fixed_broken_fixture":
-                    fixed_broken += 1
+                fixed_brk_int += 1
+                rc_key = gt["gt_root_cause"] or "other_broken"
+                fixed_brk_rc[rc_key] = fixed_brk_rc.get(rc_key, 0) + 1
+                fixed_sub[rc_key] = fixed_sub.get(rc_key, 0) + 1
+            else:
+                assert bkt == "fixed_valid_blocked"
+                fixed_int_tot += 1
+                fixed_val_blk += 1
+                vsub = gt["gt_sub_label"]
+                fixed_val_sub[vsub] = fixed_val_sub.get(vsub, 0) + 1
+                trig = _valid_block_policy_trigger(f_rsn)
+                fixed_val_trig[trig] = fixed_val_trig.get(trig, 0) + 1
+                fixed_sub[trig] = fixed_sub.get(trig, 0) + 1
+
+            if gt["gt_label"] == "BROKEN_FIXTURE":
+                if d_ok:
+                    diag_exact_cnt += 1
                 else:
-                    fixed_false_or_0 += 1
-                fixed_sub[sub] = fixed_sub.get(sub, 0) + 1
+                    diag_miss_details.append({
+                        "bug_id": r["bug_id"],
+                        "gt_root_cause": gt["gt_root_cause"],
+                        "intercepted": (bkt == "fixed_broken_intercepted"),
+                        "decision": f_dec,
+                        "reason": f_rsn,
+                    })
 
         # Sanity invariants
         assert buggy_fg + buggy_fail + buggy_ref + buggy_abs == n
         assert fixed_tg + fixed_fail + fixed_int_tot == n
-        assert fixed_broken + fixed_false_or_0 == fixed_int_tot
+        assert fixed_brk_int + fixed_val_blk == fixed_int_tot
+        assert fixed_brk_int <= gt_broken_total
+        assert fixed_val_blk <= gt_valid_total
+        assert diag_exact_cnt <= fixed_brk_int
+
+        diag_over_tot = round(diag_exact_cnt / gt_broken_total, 4) if gt_broken_total > 0 else None
+        diag_over_int = round(diag_exact_cnt / fixed_brk_int, 4) if fixed_brk_int > 0 else None
 
         entry: dict[str, Any] = {
             "n_pairs": n,
@@ -1432,9 +1683,25 @@ def summarize_panel_oracle(
             "fixed_true_greens": fixed_tg,
             "fixed_oracle_fails": fixed_fail,
             "fixed_intercepted_total": fixed_int_tot,
-            "fixed_broken_fixture": fixed_broken,
-            "fixed_false_block_or_0eq0": fixed_false_or_0,
+            # Dimension 1 (Unified policy-independent admission counts)
+            "fixed_broken_intercepted": fixed_brk_int,
+            "fixed_broken_total": gt_broken_total,
+            "fixed_valid_blocked": fixed_val_blk,
+            "fixed_valid_total": gt_valid_total,
+            "fixed_valid_blocked_sub_breakdown": dict(sorted(fixed_val_sub.items())),
+            "fixed_valid_blocked_trigger_breakdown": dict(sorted(fixed_val_trig.items())),
+            "fixed_broken_intercepted_gt_root_cause_breakdown": dict(sorted(fixed_brk_rc.items())),
+            # Backward-compatible aliases (identical to unified policy-independent counts)
+            "fixed_broken_fixture": fixed_brk_int,
+            "fixed_false_block_or_0eq0": fixed_val_blk,
             "fixed_interception_sub_breakdown": dict(sorted(fixed_sub.items())),
+            # Dimension 2 (Orthogonal root-cause diagnostic attribution)
+            "fixed_broken_diag_exact": diag_exact_cnt,
+            "fixed_broken_diag_exact_over_total_broken": diag_over_tot,
+            "fixed_broken_diag_exact_over_intercepted_broken": diag_over_int,
+            "fixed_broken_diag_exact_ratio_total": f"{diag_exact_cnt}/{gt_broken_total}",
+            "fixed_broken_diag_exact_ratio_intercepted": f"{diag_exact_cnt}/{fixed_brk_int}",
+            "fixed_broken_diag_miss_details": diag_miss_details,
         }
         if pol == "SimpleTraceGate_Matched":
             entry["matched_calibration"] = matched_meta
@@ -1445,6 +1712,16 @@ def summarize_panel_oracle(
         "oracle": oracle_key,
         "n_pairs": n,
         "n_build_evaluations": 2 * n,
+        "fixed_fixture_gt_summary": {
+            "policy_independent": True,
+            "total_fixed_builds": n,
+            "broken_fixture_total": gt_broken_total,
+            "valid_fixture_total": gt_valid_total,
+            "gt_sub_label_counts": dict(sorted(gt_sub_counts.items())),
+            "gt_root_cause_counts": dict(sorted(gt_rc_counts.items())),
+            "gt_rationale_counts": dict(sorted(gt_rat_counts.items())),
+            "per_bug_gt_table": per_bug_gt_table,
+        },
         "policies": policies_out,
     }
 
@@ -1536,7 +1813,10 @@ def evaluate_panel_pair(
     else:
         o1_on_sw, o1_off_sw, o2_exec_sw, cp_o2_on_sw, cp_o2_off_sw = _arms_for_panel_b(spec)
 
-    def _run_build(ver: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    def _run_build(
+        ver: str,
+        assign_gt: bool = False,
+    ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any] | None, dict[str, Any] | None]:
         cname = containers[(engine, ver)]
         cache: dict[str, dict[str, Any]] = {}
 
@@ -1553,17 +1833,34 @@ def evaluate_panel_pair(
         c_o2_exec = _get(o2_exec_sw)
         c_cp_off = _get(cp_o2_off_sw)
 
-        o1_eval = evaluate_oracle1_policies(c_o1_on, c_o1_off, spec, panel)
-        o2_eval = evaluate_oracle2_policies(c_o2_exec, c_cp_off, spec, panel)
         arms_info = {
             "o1_on": _brief_arm(c_o1_on),
             "o1_off": _brief_arm(c_o1_off),
             "o2_exec": _brief_arm(c_o2_exec),
         }
-        return o1_eval, o2_eval, arms_info
 
-    bug_o1, bug_o2, bug_arms = _run_build(spec["buggy_version"])
-    fix_o1, fix_o2, fix_arms = _run_build(spec["fixed_version"])
+        # Independent session/global control readback (computed before any policy)
+        o1_ctrl = check_control_hygiene(c_o1_on, c_o1_off, target, is_diff_mode=True)
+        o2_ctrl = check_control_hygiene(c_o2_exec, None, target, is_diff_mode=False)
+
+        # Assign policy-independent fixed-fixture GT labels strictly BEFORE scoring any policy
+        gt_o1 = (
+            assign_fixed_fixture_ground_truth(spec, panel, "oracle1_diff_on_off", arms_info, o1_ctrl)
+            if assign_gt
+            else None
+        )
+        gt_o2 = (
+            assign_fixed_fixture_ground_truth(spec, panel, "oracle2_fixed_expected", arms_info, o2_ctrl)
+            if assign_gt
+            else None
+        )
+
+        o1_eval = evaluate_oracle1_policies(c_o1_on, c_o1_off, spec, panel, control=o1_ctrl)
+        o2_eval = evaluate_oracle2_policies(c_o2_exec, c_cp_off, spec, panel, control=o2_ctrl)
+        return o1_eval, o2_eval, arms_info, gt_o1, gt_o2
+
+    bug_o1, bug_o2, bug_arms, _, _ = _run_build(spec["buggy_version"], assign_gt=False)
+    fix_o1, fix_o2, fix_arms, fix_gt_o1, fix_gt_o2 = _run_build(spec["fixed_version"], assign_gt=True)
 
     rec: dict[str, Any] = {
         "bug_id": spec["bug_id"],
@@ -1575,8 +1872,8 @@ def evaluate_panel_pair(
         "ci_env_switch": spec.get("ci_env_switch", ""),
         "expected": [list(r) for r in spec["expected"]],
         "expected_mode": spec.get("expected_mode", "rows_equal"),
-        "oracle1_diff_on_off": {"buggy": bug_o1, "fixed": fix_o1},
-        "oracle2_fixed_expected": {"buggy": bug_o2, "fixed": fix_o2},
+        "oracle1_diff_on_off": {"fixed_fixture_gt": fix_gt_o1, "buggy": bug_o1, "fixed": fix_o1},
+        "oracle2_fixed_expected": {"fixed_fixture_gt": fix_gt_o2, "buggy": bug_o2, "fixed": fix_o2},
         "arms": {"buggy": bug_arms, "fixed": fix_arms},
     }
     if spec.get("overlap_note"):
@@ -1652,7 +1949,7 @@ def run_live() -> dict[str, Any]:
 
     elapsed = round(time.perf_counter() - t0, 2)
     return {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "experiment": "Clean CI Gating Comparison Experiment (Pure Admission-Time Gating)",
         "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "zero_llm": True,
@@ -1671,6 +1968,8 @@ def run_live() -> dict[str, Any]:
             "cross_role_overlaps_deduplicated": ["Bug#32424884", "Bug#36448705", "Bug#38191248"],
             "panels_strictly_separated": True,
             "manual_edits_or_repairs_applied": False,
+            "policy_independent_fixed_gt_labels": True,
+            "orthogonal_diag_exact_scoring": True,
         },
         "panel_a_natural": {
             "description": (
@@ -1832,32 +2131,46 @@ def run_selftest(verbose: bool = False) -> int:
         and ev_cs["policies"]["CertifyPass"]["reason"] == "CONTROL_CONTAMINATION"
     )
 
-    # Case D: Matched-interception calibration & summary invariants
+    # Case D: Matched-interception calibration & summary invariants (with policy-independent GT)
     sp_sj = {"bug_id": "T3", "target_switch": "semijoin", "expected": [("2",)], "expected_mode": "rows_equal"}
     g_sj = {"semijoin": "on"}
-    ev_sj_fix = evaluate_oracle1_policies(
-        _mk_cell([("2",)], "APPLIED", True, comp=["firstmatch"], gmap=g_sj, smap={"semijoin": "on"}, target="semijoin"),
-        _mk_cell([("2",)], "ABSENT", False, comp=["materialization"], gmap=g_sj, smap={"semijoin": "off"}, target="semijoin"),
-        sp_sj, "panel_a_natural",
-    )
+    c_sj_on = _mk_cell([("2",)], "APPLIED", True, comp=["firstmatch"], gmap=g_sj, smap={"semijoin": "on"}, target="semijoin")
+    c_sj_off = _mk_cell([("2",)], "ABSENT", False, comp=["materialization"], gmap=g_sj, smap={"semijoin": "off"}, target="semijoin")
+    ev_sj_fix = evaluate_oracle1_policies(c_sj_on, c_sj_off, sp_sj, "panel_a_natural")
     ev_sj_bug = evaluate_oracle1_policies(
-        _mk_cell([("2",)], "APPLIED", True, comp=["firstmatch"], gmap=g_sj, smap={"semijoin": "on"}, target="semijoin"),
+        c_sj_on,
         _mk_cell([("1",), ("2",)], "ABSENT", False, comp=["materialization"], gmap=g_sj, smap={"semijoin": "off"}, target="semijoin"),
         sp_sj, "panel_a_natural",
     )
+    gt_t3 = assign_fixed_fixture_ground_truth(
+        sp_sj, "panel_a_natural", "oracle1_diff_on_off",
+        {"o1_on": _brief_arm(c_sj_on), "o1_off": _brief_arm(c_sj_off), "o2_exec": _brief_arm(c_sj_on)},
+        ev_sj_fix["control"],
+    )
+    sp_t4 = {"bug_id": "T4", "target_switch": "derived_merge", "blocker_family": "outer_cte_wrapper"}
+    gt_t4 = assign_fixed_fixture_ground_truth(
+        sp_t4, "panel_b_harness_faults", "oracle1_diff_on_off",
+        {"o1_on": _brief_arm(c_on_wh), "o1_off": _brief_arm(c_off_wh), "o2_exec": _brief_arm(c_on_wh)},
+        ev_wh["control"],
+    )
     mock_recs = [
-        {"bug_id": "T3", "target_switch": "semijoin", "oracle1_diff_on_off": {"buggy": ev_sj_bug, "fixed": ev_sj_fix}},
-        {"bug_id": "T4", "target_switch": "derived_merge", "oracle1_diff_on_off": {"buggy": ev_wh, "fixed": ev_wh}},
+        {"bug_id": "T3", "target_switch": "semijoin", "oracle1_diff_on_off": {"fixed_fixture_gt": gt_t3, "buggy": ev_sj_bug, "fixed": ev_sj_fix}},
+        {"bug_id": "T4", "target_switch": "derived_merge", "blocker_family": "outer_cte_wrapper", "oracle1_diff_on_off": {"fixed_fixture_gt": gt_t4, "buggy": ev_wh, "fixed": ev_wh}},
     ]
     m_meta = attach_matched_interception_policy(mock_recs, "panel_a_natural", "oracle1_diff_on_off")
     m_sum = summarize_panel_oracle(mock_recs, "panel_a_natural", "oracle1_diff_on_off", m_meta)
     ok_match = (
         ev_sj_fix["policies"]["SimpleTraceGate_With0eq0"]["decision"] == "GREEN"
         and ev_sj_fix["policies"]["CertifyPass"]["decision"] == "INVALID_REFUTED"
+        and gt_t3["gt_label"] == "VALID_FIXTURE"
+        and gt_t4["gt_label"] == "BROKEN_FIXTURE"
+        and gt_t4["gt_root_cause"] == "wrapper_hijack"
         and m_sum["policies"]["SimpleTraceGate_Matched"]["fixed_intercepted_total"]
         == m_sum["policies"]["CertifyPass"]["fixed_intercepted_total"]
-        and m_sum["policies"]["CertifyPass"]["fixed_false_block_or_0eq0"] == 1
-        and m_sum["policies"]["CertifyPass"]["fixed_broken_fixture"] == 1
+        and m_sum["policies"]["CertifyPass"]["fixed_valid_blocked"] == 1
+        and m_sum["policies"]["CertifyPass"]["fixed_broken_intercepted"] == 1
+        and m_sum["policies"]["CertifyPass"]["fixed_broken_diag_exact"] == 1
+        and m_sum["policies"]["SimpleTraceGate_Matched"]["fixed_broken_diag_exact"] == 0
     )
 
     # Case E: Oracle 2 strict fixed-oracle symmetry (NO OFF-arm row-diff smuggling!)
@@ -1876,7 +2189,10 @@ def run_selftest(verbose: bool = False) -> int:
         and ev_o2_sym["diagnostic_counterfactual_off_row_mismatch"] is True
     )
 
-    # Case F: 0=0 ordering & classify_fixed_interception when pass genuinely did NOT execute (Bug#35634714-like)
+    # Case F: Panel A non-executing 0=0 fixture (Bug#35634714 Panel A-like):
+    # GT is BROKEN_FIXTURE (pass_not_executed); BOTH SimpleTraceGate_With0eq0 and CertifyPass
+    # get BrkInt (fixed_broken_intercepted), while DiagExact credits SimpleTraceGate_With0eq0
+    # (TRACE_NOT_TOGGLED) and honestly penalizes CertifyPass (DEGENERATE_0EQ0 short-circuit)!
     c_nonexec_0 = _mk_cell([], "REJECTED", False, target="derived_condition_pushdown",
                            gmap={"derived_condition_pushdown": "on"},
                            smap={"derived_condition_pushdown": "on"})
@@ -1886,29 +2202,162 @@ def run_selftest(verbose: bool = False) -> int:
     sp_nonexec = {"bug_id": "T6", "target_switch": "derived_condition_pushdown", "expected": [], "expected_mode": "rows_equal"}
     ev_ne1 = evaluate_oracle1_policies(c_nonexec_0, c_nonexec_off, sp_nonexec, "panel_a_natural")
     ev_ne2 = evaluate_oracle2_policies(c_nonexec_0, c_nonexec_off, sp_nonexec, "panel_a_natural")
-    bkt_st0, sub_st0 = classify_fixed_interception(
+    gt_ne1 = assign_fixed_fixture_ground_truth(
+        sp_nonexec, "panel_a_natural", "oracle1_diff_on_off",
+        {"o1_on": _brief_arm(c_nonexec_0), "o1_off": _brief_arm(c_nonexec_off), "o2_exec": _brief_arm(c_nonexec_0)},
+        ev_ne1["control"],
+    )
+    bkt_st0 = score_fixed_admission(ev_ne1["policies"]["SimpleTraceGate_With0eq0"]["decision"], gt_ne1)
+    bkt_cp = score_fixed_admission(ev_ne1["policies"]["CertifyPass"]["decision"], gt_ne1)
+    diag_st0 = score_fixed_root_cause_diag(
         ev_ne1["policies"]["SimpleTraceGate_With0eq0"]["decision"],
         ev_ne1["policies"]["SimpleTraceGate_With0eq0"]["reason"],
-        ev_ne1, sp_nonexec, "panel_a_natural", "oracle1_diff_on_off",
+        gt_ne1,
     )
-    bkt_cp, sub_cp = classify_fixed_interception(
+    diag_cp = score_fixed_root_cause_diag(
         ev_ne1["policies"]["CertifyPass"]["decision"],
         ev_ne1["policies"]["CertifyPass"]["reason"],
-        ev_ne1, sp_nonexec, "panel_a_natural", "oracle1_diff_on_off",
+        gt_ne1,
     )
     ok_ne = (
         ev_ne1["policies"]["SimpleTraceGate_With0eq0"]["decision"] == "INVALID_REFUTED"
         and ev_ne2["policies"]["SimpleTraceGate_With0eq0"]["decision"] == "INVALID_REFUTED"
-        and bkt_st0 == "fixed_broken_fixture"
-        and bkt_cp == "fixed_broken_fixture"
-        and sub_cp == "pass_not_executed_0eq0"
+        and gt_ne1["gt_label"] == "BROKEN_FIXTURE"
+        and gt_ne1["gt_root_cause"] == "pass_not_executed"
+        and bkt_st0 == "fixed_broken_intercepted"
+        and bkt_cp == "fixed_broken_intercepted"
+        and diag_st0 is True
+        and diag_cp is False
     )
 
     chk("policy_differentiation_and_matched_calibration",
         ok_0 and ok_wh and ok_cs and ok_match and ok_o2_sym and ok_ne,
         f"0eq0={ok_0} wh={ok_wh} cs={ok_cs} match={ok_match} o2_sym={ok_o2_sym} ne0={ok_ne}")
 
-    # 6. Bug#34554755 row_count assertion check & BKA mrr_cost_based preemption via effective_switch
+    # 6. Strict Policy-Independence & Reason-Mutation Invariance Proof (Reviewer Critique Fix)
+    # Construct Panel B Bug#35634714-like (cross-switch derived_merge=off + 0 rows: ST_With0eq0
+    # emits DEGENERATE_0EQ0, CertifyPass emits CONTROL_CONTAMINATION), plus legitimate 0=0 VALID,
+    # outer CTE wrapper BROKEN, tiny_substrate BROKEN, and NO_SURFACE VALID.
+    sp_pb356 = {
+        "bug_id": "Bug#35634714", "target_switch": "derived_condition_pushdown",
+        "blocker_family": "cross_switch_preemption", "expected": [], "expected_mode": "rows_equal",
+    }
+    c_pb356_on = _mk_cell([], "APPLIED", True, gmap=g_dcp, smap=s_dcp_on, target="derived_condition_pushdown")
+    c_pb356_off = _mk_cell([], "ABSENT", False, gmap=g_dcp, smap=s_dcp_off, target="derived_condition_pushdown")
+    ctrl_pb356 = check_control_hygiene(c_pb356_on, c_pb356_off, "derived_condition_pushdown", is_diff_mode=True)
+    gt_pb356 = assign_fixed_fixture_ground_truth(
+        sp_pb356, "panel_b_harness_faults", "oracle1_diff_on_off",
+        {"o1_on": _brief_arm(c_pb356_on), "o1_off": _brief_arm(c_pb356_off), "o2_exec": _brief_arm(c_pb356_on)},
+        ctrl_pb356,
+    )
+    ev_pb356 = evaluate_oracle1_policies(c_pb356_on, c_pb356_off, sp_pb356, "panel_b_harness_faults", control=ctrl_pb356)
+
+    sp_tiny = {
+        "bug_id": "Bug#33952115", "target_switch": "semijoin",
+        "blocker_family": "tiny_substrate", "expected": [("1",)], "expected_mode": "rows_equal",
+    }
+    c_tiny_on = _mk_cell([("1",)], "APPLIED", True, gmap=g_sj, smap={"semijoin": "on"}, target="semijoin")
+    c_tiny_off = _mk_cell([("1",)], "ABSENT", False, gmap=g_sj, smap={"semijoin": "off"}, target="semijoin")
+    ctrl_tiny = check_control_hygiene(c_tiny_on, c_tiny_off, "semijoin", is_diff_mode=True)
+    gt_tiny = assign_fixed_fixture_ground_truth(
+        sp_tiny, "panel_b_harness_faults", "oracle1_diff_on_off",
+        {"o1_on": _brief_arm(c_tiny_on), "o1_off": _brief_arm(c_tiny_off), "o2_exec": _brief_arm(c_tiny_on)},
+        ctrl_tiny,
+    )
+    ev_tiny = evaluate_oracle1_policies(c_tiny_on, c_tiny_off, sp_tiny, "panel_b_harness_faults", control=ctrl_tiny)
+
+    sp_nosurf = {"bug_id": "Bug#32383712", "target_switch": None, "expected": [("1",)], "expected_mode": "rows_equal"}
+    c_ns = _mk_cell([("1",)], "ABSENT", False, target="")
+    ctrl_ns = check_control_hygiene(c_ns, c_ns, None, is_diff_mode=True)
+    gt_ns = assign_fixed_fixture_ground_truth(
+        sp_nosurf, "panel_a_natural", "oracle1_diff_on_off",
+        {"o1_on": _brief_arm(c_ns), "o1_off": _brief_arm(c_ns), "o2_exec": _brief_arm(c_ns)},
+        ctrl_ns,
+    )
+    ev_ns = evaluate_oracle1_policies(c_ns, c_ns, sp_nosurf, "panel_a_natural", control=ctrl_ns)
+
+    gt_0_valid = assign_fixed_fixture_ground_truth(
+        sp_dm, "panel_a_natural", "oracle1_diff_on_off",
+        {"o1_on": _brief_arm(c_on_0), "o1_off": _brief_arm(c_off_0), "o2_exec": _brief_arm(c_on_0)},
+        ev_0["control"],
+    )
+
+    inv_recs = [
+        {"bug_id": "Bug#35634714", "target_switch": "derived_condition_pushdown", "blocker_family": "cross_switch_preemption",
+         "oracle1_diff_on_off": {"fixed_fixture_gt": gt_pb356, "buggy": ev_pb356, "fixed": ev_pb356}},
+        {"bug_id": "Bug#34060289", "target_switch": "derived_merge", "blocker_family": "outer_cte_wrapper",
+         "oracle1_diff_on_off": {"fixed_fixture_gt": gt_t4, "buggy": ev_wh, "fixed": ev_wh}},
+        {"bug_id": "Bug#33952115", "target_switch": "semijoin", "blocker_family": "tiny_substrate",
+         "oracle1_diff_on_off": {"fixed_fixture_gt": gt_tiny, "buggy": ev_tiny, "fixed": ev_tiny}},
+        {"bug_id": "Bug#37804715", "target_switch": "derived_merge",
+         "oracle1_diff_on_off": {"fixed_fixture_gt": gt_0_valid, "buggy": ev_0, "fixed": ev_0}},
+        {"bug_id": "Bug#32383712", "target_switch": None,
+         "oracle1_diff_on_off": {"fixed_fixture_gt": gt_ns, "buggy": ev_ns, "fixed": ev_ns}},
+    ]
+    inv_meta = attach_matched_interception_policy(inv_recs, "panel_b_harness_faults", "oracle1_diff_on_off")
+    inv_sum_base = summarize_panel_oracle(inv_recs, "panel_b_harness_faults", "oracle1_diff_on_off", inv_meta)
+
+    # Check Bug#35634714 Panel B exact semantics: BOTH With0eq0 & CertifyPass get BrkInt, ONLY CertifyPass gets DiagExact!
+    pb356_st0 = inv_recs[0]["oracle1_diff_on_off"]["fixed"]["policies"]["SimpleTraceGate_With0eq0"]
+    pb356_cp = inv_recs[0]["oracle1_diff_on_off"]["fixed"]["policies"]["CertifyPass"]
+    tiny_mat = inv_recs[2]["oracle1_diff_on_off"]["fixed"]["policies"]["SimpleTraceGate_Matched"]
+    ok_356_split = (
+        gt_pb356["gt_label"] == "BROKEN_FIXTURE"
+        and gt_pb356["gt_root_cause"] == "control_contamination"
+        and pb356_st0["reason"] == "DEGENERATE_0EQ0"
+        and pb356_cp["reason"] == "CONTROL_CONTAMINATION"
+        and pb356_st0["admission_bucket"] == "fixed_broken_intercepted"
+        and pb356_cp["admission_bucket"] == "fixed_broken_intercepted"
+        and pb356_st0["diag_exact"] is False
+        and pb356_cp["diag_exact"] is True
+        # Matched random drop on Bug#33952115 (BROKEN tiny_substrate) MUST NEVER get DiagExact=True!
+        and tiny_mat["reason"] == "MATCHED_CALIBRATION_ABSTAIN"
+        and tiny_mat["admission_bucket"] == "fixed_broken_intercepted"
+        and tiny_mat["diag_exact"] is False
+        # Legitimate 0=0 and NO_SURFACE are VALID_FIXTURE
+        and gt_0_valid["gt_label"] == "VALID_FIXTURE"
+        and gt_0_valid["gt_sub_label"] == "valid_exec_empty_0eq0"
+        and gt_ns["gt_label"] == "VALID_FIXTURE"
+        and gt_ns["gt_sub_label"] == "unverifiable_no_surface"
+    )
+
+    # Adversarial Reason-Mutation Invariance Test:
+    # Overwrite EVERY intercepted policy's reason string with arbitrary adversarial labels and prove
+    # fixed_broken_intercepted, fixed_valid_blocked, fixed_true_greens, fixed_intercepted_total NEVER change!
+    mut_reasons = [
+        "DEGENERATE_0EQ0", "CONTROL_CONTAMINATION", "WRAPPER_HIJACK",
+        "NO_SURFACE", "MATCHED_CALIBRATION_ABSTAIN", "ARBITRARY_BOGUS_CODE",
+    ]
+    invariance_ok = True
+    diag_responded = False
+    for adv_reason in mut_reasons:
+        mut_recs = json.loads(json.dumps(inv_recs))
+        for r in mut_recs:
+            for pol in POLICY_ORDER:
+                po = r["oracle1_diff_on_off"]["fixed"]["policies"][pol]
+                if po["decision"] not in ("GREEN", "FAIL"):
+                    po["reason"] = adv_reason
+        mut_sum = summarize_panel_oracle(mut_recs, "panel_b_harness_faults", "oracle1_diff_on_off", inv_meta)
+        for pol in POLICY_ORDER:
+            b_p = inv_sum_base["policies"][pol]
+            m_p = mut_sum["policies"][pol]
+            for k in ("fixed_true_greens", "fixed_intercepted_total", "fixed_broken_intercepted", "fixed_valid_blocked"):
+                if b_p[k] != m_p[k]:
+                    invariance_ok = False
+        if (
+            adv_reason == "ARBITRARY_BOGUS_CODE"
+            and mut_sum["policies"]["CertifyPass"]["fixed_broken_diag_exact"] == 0
+            and inv_sum_base["policies"]["CertifyPass"]["fixed_broken_diag_exact"] == 2
+        ):
+            diag_responded = True
+
+    chk(
+        "policy_independent_gt_and_reason_invariance",
+        ok_356_split and invariance_ok and diag_responded,
+        f"split356={ok_356_split} inv={invariance_ok} diag_resp={diag_responded}",
+    )
+
+    # 7. Bug#34554755 row_count assertion check & BKA mrr_cost_based preemption via effective_switch
     sp_rc = next(s for s in pa if s["bug_id"] == "Bug#34554755")
     c_rc_ok = {"usable": True, "rows": [("-2007570000",)] * 3 + [("2007570000",)] * 3}
     c_rc_bad = {"usable": True, "rows": [("-2007570000",)] * 5 + [("2007570000",)] * 5}
@@ -1933,34 +2382,79 @@ def run_selftest(verbose: bool = False) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Console summary printer
+# Console summary printer (Unified GT Label Audit + 2-Dimension Policy Tables)
 # ---------------------------------------------------------------------------
+def _print_gt_audit(title: str, summ: dict[str, Any]) -> None:
+    gts = summ["fixed_fixture_gt_summary"]
+    print("=" * 124)
+    print(
+        f"GT FIXED-FIXTURE AUDIT: {title} "
+        f"(BROKEN={gts['broken_fixture_total']}, VALID={gts['valid_fixture_total']}, "
+        f"policy_independent={gts['policy_independent']})"
+    )
+    print("-" * 124)
+    print(
+        f"{'BugID':14s} | {'TargetSwitch':26s} | {'GT_Label':14s} | "
+        f"{'GT_SubLabel':32s} | {'GT_RootCause':25s} | Rationale"
+    )
+    print("-" * 124)
+    for row in gts["per_bug_gt_table"]:
+        print(
+            f"{row['bug_id']:14s} | {str(row['target_switch'] or 'None'):26s} | "
+            f"{row['gt_label']:14s} | {row['gt_sub_label']:32s} | "
+            f"{str(row['gt_root_cause'] or '-'):25s} | {row['gt_rationale']}"
+        )
+
+
 def _print_table(title: str, summ: dict[str, Any]) -> None:
-    print("=" * 108)
-    print(f"{title} (n={summ['n_pairs']} pairs / {summ['n_build_evaluations']} builds)")
-    print("-" * 108)
+    gts = summ["fixed_fixture_gt_summary"]
+    n_brk = gts["broken_fixture_total"]
+    n_val = gts["valid_fixture_total"]
+    print("=" * 132)
+    print(
+        f"{title} (n={summ['n_pairs']} pairs / {summ['n_build_evaluations']} builds | "
+        f"Shared GT: BROKEN={n_brk}, VALID={n_val})"
+    )
+    print("-" * 132)
     hdr = (
         f"{'Policy':26s} | {'BugFG':>5s} {'BugFail':>7s} {'BugRef':>6s} {'BugAbs':>6s} | "
-        f"{'FixTG':>5s} {'FixInt':>6s} {'BrkFix':>6s} {'FBlk/0':>6s} | Notes"
+        f"{'FixTG':>5s} {'FixInt':>6s} {'BrkInt':>7s} {'ValidBlk':>8s} | {'DiagExact':>11s} | Notes"
     )
     print(hdr)
-    print("-" * 108)
+    print("-" * 132)
     for pol in POLICY_ORDER:
         p = summ["policies"][pol]
         note = ""
         if pol == "SimpleTraceGate_Matched":
             mc = p["matched_calibration"]
             note = (
-                f"tot: p={mc['uniform_abstention_rate_p']}, E[BugFG]={mc['analytical_expected_buggy_false_greens']} | "
-                f"nuis: p={mc['nuisance_matched_p']}, E[BugFG]={mc['nuisance_matched_expected_buggy_false_greens']}"
+                f"tot: p={mc['uniform_abstention_rate_p']}, E[BugFG]={mc['analytical_expected_buggy_false_greens']}, "
+                f"E[Brk/Val]={mc['analytical_expected_fixed_broken_intercepted']}/{mc['analytical_expected_fixed_valid_blocked']} | "
+                f"vb: p={mc['valid_blocked_matched_p']}, E[BugFG]={mc['valid_blocked_matched_expected_buggy_false_greens']}"
             )
-        elif p["fixed_interception_sub_breakdown"]:
-            note = ", ".join(f"{k}={v}" for k, v in p["fixed_interception_sub_breakdown"].items())
+        elif p["fixed_valid_blocked_sub_breakdown"] or p["fixed_broken_intercepted_gt_root_cause_breakdown"]:
+            parts = []
+            if p["fixed_broken_intercepted_gt_root_cause_breakdown"]:
+                parts.append(
+                    "brk(" + ",".join(
+                        f"{k}={v}" for k, v in p["fixed_broken_intercepted_gt_root_cause_breakdown"].items()
+                    ) + ")"
+                )
+            if p["fixed_valid_blocked_sub_breakdown"]:
+                parts.append(
+                    "val(" + ",".join(
+                        f"{k}={v}" for k, v in p["fixed_valid_blocked_sub_breakdown"].items()
+                    ) + ")"
+                )
+            note = "; ".join(parts)
+        brk_str = f"{p['fixed_broken_intercepted']}/{n_brk}"
+        val_str = f"{p['fixed_valid_blocked']}/{n_val}"
+        diag_str = f"{p['fixed_broken_diag_exact']}/{n_brk} ({p['fixed_broken_diag_exact']}/{p['fixed_broken_intercepted']})"
         print(
             f"{pol:26s} | {p['buggy_false_greens']:5d} {p['buggy_caught_oracle_fail']:7d} "
             f"{p['buggy_intercepted_refuted']:6d} {p['buggy_intercepted_abstained']:6d} | "
             f"{p['fixed_true_greens']:5d} {p['fixed_intercepted_total']:6d} "
-            f"{p['fixed_broken_fixture']:6d} {p['fixed_false_block_or_0eq0']:6d} | {note}"
+            f"{brk_str:>7s} {val_str:>8s} | {diag_str:>11s} | {note}"
         )
 
 
@@ -1982,6 +2476,15 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+    _print_gt_audit("PANEL A — Oracle 1 (Differential ON/OFF)",
+                    report["panel_a_natural"]["oracle1_diff_on_off_summary"])
+    _print_gt_audit("PANEL A — Oracle 2 (Fixed Expected Assertion)",
+                    report["panel_a_natural"]["oracle2_fixed_expected_summary"])
+    _print_gt_audit("PANEL B — Oracle 1 (Differential ON/OFF)",
+                    report["panel_b_harness_faults"]["oracle1_diff_on_off_summary"])
+    _print_gt_audit("PANEL B — Oracle 2 (Fixed Expected Assertion)",
+                    report["panel_b_harness_faults"]["oracle2_fixed_expected_summary"])
+
     _print_table("PANEL A (Natural Unmodified) — Oracle 1: Differential ON/OFF",
                  report["panel_a_natural"]["oracle1_diff_on_off_summary"])
     _print_table("PANEL A (Natural Unmodified) — Oracle 2: Fixed Expected Assertion",
@@ -1990,7 +2493,7 @@ def main(argv: list[str] | None = None) -> int:
                  report["panel_b_harness_faults"]["oracle1_diff_on_off_summary"])
     _print_table("PANEL B (Harness Faults / Contamination) — Oracle 2: Fixed Expected Assertion",
                  report["panel_b_harness_faults"]["oracle2_fixed_expected_summary"])
-    print("=" * 108)
+    print("=" * 132)
     print(f"Wrote {args.out} in {report['runtime_seconds']}s | zero_residual={report['cleanup']['zero_residual']}")
     return 0 if report["cleanup"]["zero_residual"] else 1
 

@@ -386,7 +386,9 @@ def _emit_real_workload_macros(lines: list[str], data_dir: Path) -> None:
     emit(lines, "numRwZeroEqZeroPct", fmt_pct(n_zero / max(1, n_tot), 1))
     emit(lines, "numRwNonVac", fmt_int(n_tot - n_zero))
     emit(lines, "numRwOtherBlockOn", fmt_int(gt["other_block_committed_on_cells"]))
-    emit(lines, "numRwProbeRowsMatch", fmt_int(gt["rows_equal_cells"]))
+    emit(lines, "numRwProbeRowsMatch", fmt_int(gt.get("stock_rows_count_match_probe_count", gt["rows_equal_cells"])))
+    emit(lines, "numRwProbeMultisetMatch", fmt_int(gt["stock_multiset_match_probe_count"]))
+    emit(lines, "numRwProbeArmsMatch", fmt_int(2 * int(gt["stock_multiset_match_probe_count"])))
     emit(lines, "rwCorpusShaShort", str(rw["corpus_sha256"])[:8])
 
     rw_methods = [
@@ -394,6 +396,7 @@ def _emit_real_workload_macros(lines: list[str], data_dir: Path) -> None:
         ("Mozi BM2", "BmTwo"),
         ("Reset+Unscoped-Trace", "Unsc"),
         ("StrongTrace+Abstain", "St"),
+        ("StrongTrace+ScopedComp", "Sc"),
         ("CertifyPass", "Cp"),
     ]
     for tkey, tpfx in [("T_exec", "RwExec"), ("T_isolated", "RwIso")]:
@@ -452,7 +455,11 @@ def _emit_real_workload_macros(lines: list[str], data_dir: Path) -> None:
         emit(lines, f"numRwRule{rpfx}Tiso", fmt_int(rt["T_isolated_true"]))
         emit(lines, f"numRwRule{rpfx}Zero", fmt_int(rt["zero_eq_zero"]))
         for tkey, tpfx in [("T_exec", "RwExec"), ("T_isolated", "RwIso")]:
-            for mkey, mpfx in [("StrongTrace+Abstain", "St"), ("CertifyPass", "Cp")]:
+            for mkey, mpfx in [
+                ("StrongTrace+Abstain", "St"),
+                ("StrongTrace+ScopedComp", "Sc"),
+                ("CertifyPass", "Cp"),
+            ]:
                 mv = rw["summary"][tkey]["by_rule"][rkey][mkey]
                 emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}TP", fmt_int(mv["tp"]))
                 emit(lines, f"num{tpfx}Rule{rpfx}{mpfx}FP", fmt_int(mv["fp"]))
@@ -471,11 +478,12 @@ def _emit_real_workload_macros(lines: list[str], data_dir: Path) -> None:
 
     da = rw["disagreement_audit"]
     dc = da["counts"]
-    cat1_bd = dc["cat_i_breakdown"]
-    cat1_preempt = sum(v for k, v in cat1_bd.items() if k.startswith("competitor_preemption_off:"))
-    cat1_vac = int(cat1_bd.get("vacuous_0eq0", 0))
-    cat2_bd = dc["cat_ii_breakdown"]
-    cat3_bd = dc["cat_iii_breakdown"]
+    cat1a_by_v = dc["cat1a_by_cp_verdict"]
+    cat2_bd = dc["cat2_breakdown"]
+    cat3_bd = dc["cat3_breakdown"]
+    sc_st = da["strong_trace_scoped_comp_vs_strong_trace"]
+    sc_cp = da["strong_trace_scoped_comp_vs_certifypass"]
+    sc_cp_cat = sc_cp["counts_by_category"]
     dm_dcp_fps = sum(
         1 for r in rw["records"]
         if r["target_rule"] == "derived_merge"
@@ -484,19 +492,29 @@ def _emit_real_workload_macros(lines: list[str], data_dir: Path) -> None:
         and "derived_condition_pushdown" in r["ground_truth"]["competitor_committed_off"]
     )
     emit(lines, "numRwDisTotal", fmt_int(da["total_verdict_disagreements"]))
-    emit(lines, "numRwDisCatOne", fmt_int(dc["cat_i_confounder_caught_by_certifypass"]))
-    emit(lines, "numRwDisPreempt", fmt_int(cat1_preempt))
-    emit(lines, "numRwDisVacOnly", fmt_int(cat1_vac))
-    emit(lines, "numRwDisCatTwo", fmt_int(dc["cat_ii_valid_isolated_cost_of_certifypass"]))
+    emit(lines, "numRwDisOffCompCaught", fmt_int(dc["cat1a_off_arm_competitor_caught"]))
+    emit(lines, "numRwDisOffCompRejPreempt", fmt_int(cat1a_by_v.get("REJECT(PREEMPTED)", 0)))
+    emit(lines, "numRwDisOffCompRejBlocked", fmt_int(cat1a_by_v.get("REJECT(BLOCKED)", 0)))
+    emit(lines, "numRwDisOffCompAbsDegen", fmt_int(cat1a_by_v.get("ABSTAIN(DEGENERATE)", 0)))
+    emit(lines, "numRwDisTisoZeroAbs", fmt_int(dc["cat1b_t_isolated_zero_eq_zero_abstained"]))
+    emit(lines, "numRwDisCatTwo", fmt_int(dc["cat2_non_vacuous_isolated_recall_cost"]))
     emit(lines, "numRwDisUnscopedBlockedBy", fmt_int(cat2_bd.get("PREEMPTED", 0)))
     emit(lines, "numRwDisDupWeedConflict", fmt_int(cat2_bd.get("trace_plan_conflict", 0)))
-    emit(lines, "numRwDisCatThree", fmt_int(dc["cat_iii_other_disagreements"]))
+    emit(lines, "numRwDisCatThree", fmt_int(dc["cat3_non_accept_diffs"]))
     emit(lines, "numRwDisNonAcceptRejAbs", fmt_int(cat3_bd.get("non_accept_diff_st=REJECT_cp=ABSTAIN", 0)))
     emit(lines, "numRwDisNonAcceptAbsRej", fmt_int(cat3_bd.get("non_accept_diff_st=ABSTAIN_cp=REJECT", 0)))
     emit(lines, "numRwCpDmDcpFP", fmt_int(dm_dcp_fps))
     emit(lines, "numRwDisStOnlyTexec", fmt_int(dc["strong_trace_accepted_certifypass_did_not_T_exec_true"]))
     emit(lines, "numRwDisStOnlyTiso", fmt_int(dc["strong_trace_accepted_certifypass_did_not_T_isolated_true"]))
     emit(lines, "numRwDisStOnlyZero", fmt_int(dc["strong_trace_accepted_certifypass_did_not_0eq0"]))
+    emit(lines, "numRwScVsStTotal", fmt_int(sc_st["total_diffs"]))
+    emit(lines, "numRwScVsCpTotal", fmt_int(sc_cp["total_diffs"]))
+    emit(lines, "numRwScVsCpDcpFp", fmt_int(sc_cp_cat.get("cp_accept_sc_caught_off_arm_competitor", 0)))
+    emit(lines, "numRwScVsCpZeroAbs", fmt_int(sc_cp_cat.get("sc_accept_cp_abstain_0eq0_T_isolated", 0)))
+    emit(lines, "numRwScVsCpUnscBlk", fmt_int(sc_cp_cat.get("sc_accept_cp_reject_unscoped_blocked_by", 0)))
+    emit(lines, "numRwScVsCpDupWeed", fmt_int(sc_cp_cat.get("sc_accept_cp_reject_trace_plan_conflict", 0)))
+    emit(lines, "numRwScVsCpNonAccRejAbs", fmt_int(sc_cp_cat.get("non_accept_diff_sc=REJECT_cp=ABSTAIN", 0)))
+    emit(lines, "numRwScVsCpNonAccAbsRej", fmt_int(sc_cp_cat.get("non_accept_diff_sc=ABSTAIN_cp=REJECT", 0)))
 
 
 def _emit_ci_gating_macros(lines: list[str], data_dir: Path) -> None:
@@ -528,7 +546,21 @@ def _emit_ci_gating_macros(lines: list[str], data_dir: Path) -> None:
             ("oracle1_diff_on_off_summary", "Diff"),
             ("oracle2_fixed_expected_summary", "Fix"),
         ]:
-            pols = pnl[okey]["policies"]
+            osumm = pnl[okey]
+            gt_s = osumm["fixed_fixture_gt_summary"]
+            gt_sub = gt_s["gt_sub_label_counts"]
+            gt_rc = gt_s["gt_root_cause_counts"]
+            emit(lines, f"num{ppfx}{opfx}GtBroken", fmt_int(gt_s["broken_fixture_total"]))
+            emit(lines, f"num{ppfx}{opfx}GtValid", fmt_int(gt_s["valid_fixture_total"]))
+            emit(lines, f"num{ppfx}{opfx}GtValidNe", fmt_int(gt_sub.get("valid_exec_nonempty", 0)))
+            emit(lines, f"num{ppfx}{opfx}GtValidEmpty", fmt_int(gt_sub.get("valid_exec_empty_0eq0", 0)))
+            emit(lines, f"num{ppfx}{opfx}GtNoSurf", fmt_int(gt_sub.get("unverifiable_no_surface", 0)))
+            emit(lines, f"num{ppfx}{opfx}GtRcContam", fmt_int(gt_rc.get("control_contamination", 0)))
+            emit(lines, f"num{ppfx}{opfx}GtRcWrap", fmt_int(gt_rc.get("wrapper_hijack", 0)))
+            emit(lines, f"num{ppfx}{opfx}GtRcPassNotExec", fmt_int(gt_rc.get("pass_not_executed", 0)))
+            emit(lines, f"num{ppfx}{opfx}GtRcTiny", fmt_int(gt_rc.get("tiny_substrate_degenerate", 0)))
+
+            pols = osumm["policies"]
             for pol_name, pol_pfx in pol_map:
                 pv = pols[pol_name]
                 base = f"num{ppfx}{opfx}{pol_pfx}"
@@ -539,26 +571,26 @@ def _emit_ci_gating_macros(lines: list[str], data_dir: Path) -> None:
                 emit(lines, f"{base}BugNotGreen", fmt_int(pv["buggy_not_green_total"]))
                 emit(lines, f"{base}FixTG", fmt_int(pv["fixed_true_greens"]))
                 emit(lines, f"{base}FixInt", fmt_int(pv["fixed_intercepted_total"]))
-                emit(lines, f"{base}BrkFix", fmt_int(pv["fixed_broken_fixture"]))
-                emit(lines, f"{base}FBlk", fmt_int(pv["fixed_false_block_or_0eq0"]))
+                emit(lines, f"{base}BrkInt", fmt_int(pv["fixed_broken_intercepted"]))
+                emit(lines, f"{base}ValidBlk", fmt_int(pv["fixed_valid_blocked"]))
+                emit(lines, f"{base}DiagExact", fmt_int(pv["fixed_broken_diag_exact"]))
                 if pol_name == "SimpleTraceGate_Matched":
                     mc = pv["matched_calibration"]
                     emit(lines, f"{base}ExpBugFG", fmt_f(mc["analytical_expected_buggy_false_greens"], 2))
-                    emit(lines, f"{base}NuisExpBugFG", fmt_f(mc["nuisance_matched_expected_buggy_false_greens"], 2))
+                    emit(lines, f"{base}ExpBrkInt", fmt_f(mc["analytical_expected_fixed_broken_intercepted"], 1))
+                    emit(lines, f"{base}ExpValidBlk", fmt_f(mc["analytical_expected_fixed_valid_blocked"], 1))
+                    emit(lines, f"{base}VbExpBugFG", fmt_f(mc["valid_blocked_matched_expected_buggy_false_greens"], 2))
                     emit(lines, f"{base}P", fmt_f(mc["uniform_abstention_rate_p"], 2))
-                    emit(lines, f"{base}NuisP", fmt_f(mc["nuisance_matched_p"], 2))
+                    emit(lines, f"{base}VbP", fmt_f(mc["valid_blocked_matched_p"], 2))
                 if pol_name == "CertifyPass":
-                    sub = pv.get("fixed_interception_sub_breakdown", {})
-                    emit(lines, f"{base}SubNoSurf", fmt_int(sub.get("no_surface", 0)))
-                    emit(lines, f"{base}SubPreempt", fmt_int(sub.get("off_arm_preempt", 0)))
-                    emit(lines, f"{base}SubZero", fmt_int(sub.get("zero_eq_zero", 0)))
-                    emit(lines, f"{base}SubCtrlContam", fmt_int(sub.get("control_contamination", 0)))
-                    emit(lines, f"{base}SubWrapHijack", fmt_int(sub.get("wrapper_hijack", 0)))
-                    emit(
-                        lines,
-                        f"{base}SubPassNotExec",
-                        fmt_int(sub.get("pass_not_executed", 0) + sub.get("pass_not_executed_0eq0", 0)),
-                    )
+                    trig = pv.get("fixed_valid_blocked_trigger_breakdown", {})
+                    brk_rc = pv.get("fixed_broken_intercepted_gt_root_cause_breakdown", {})
+                    emit(lines, f"{base}SubNoSurf", fmt_int(trig.get("no_surface", 0)))
+                    emit(lines, f"{base}SubPreempt", fmt_int(trig.get("off_arm_preempt", 0)))
+                    emit(lines, f"{base}SubZero", fmt_int(trig.get("zero_eq_zero", 0)))
+                    emit(lines, f"{base}BrkContam", fmt_int(brk_rc.get("control_contamination", 0)))
+                    emit(lines, f"{base}BrkWrap", fmt_int(brk_rc.get("wrapper_hijack", 0)))
+                    emit(lines, f"{base}BrkPassNotExec", fmt_int(brk_rc.get("pass_not_executed", 0)))
 
 
 def render_numbers(data_dir: Path, integ_dir: Path | None = None) -> str:
@@ -1727,13 +1759,19 @@ def run_selftest(data_dir: Path, integ_dir: Path | None) -> None:
     assert rw["ground_truth_stats"]["T_exec_true"] == 105
     assert rw["ground_truth_stats"]["T_isolated_true"] == 67
     assert rw["ground_truth_stats"]["stock_rows_match_probe_all"] is True
+    assert rw["ground_truth_stats"]["stock_multiset_match_probe_all"] is True
+    assert rw["ground_truth_stats"]["stock_multiset_match_probe_count"] == 220
+    assert "StrongTrace+ScopedComp" in rw["summary"]["T_isolated"]["overall"]
+    assert rw["disagreement_audit"]["counts"]["cat1a_off_arm_competitor_caught"] == 32
+    assert rw["disagreement_audit"]["counts"]["cat1b_t_isolated_zero_eq_zero_abstained"] == 12
 
     ci = load_json(data_dir / "ci_gating_comparison.json")
+    assert ci["schema_version"] == "2.0"
     assert ci["design_invariants"]["panel_a_distinct_pairs"] == 22
     assert ci["design_invariants"]["panel_b_pairs"] == 11
     assert ci["paper_b_overlap"] == 0
 
-    for removed_self_cmp in ("numMzPoolCp", "numMzMyCp", "numMzMdbCp", "numSbCp", "numSbTfOnDem", "6a198da"):
+    for removed_self_cmp in ("numMzPoolCp", "numMzMyCp", "numMzMdbCp", "numSbCp", "numSbTfOnDem", "6a198da", "numRwDisCatOne"):
         assert removed_self_cmp not in rendered, f"Removed/stale token {removed_self_cmp!r} in rendered macros"
 
     macro_lines = [ln for ln in rendered.splitlines() if ln.startswith(r"\newcommand{")]

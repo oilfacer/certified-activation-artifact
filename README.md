@@ -28,8 +28,8 @@ artifact/
 │   └── build_duckdb_passlog.sh# Standalone CMake+Ninja Release build script for duckdb-passlog
 ├── data/                      # 19 bundled verified JSON datasets (~15 MB)
 │   ├── real_workload_corpus_frozen.json # Frozen 220-cell third-party corpus (162 MTR + 58 SQLancer; seed 20260414)
-│   ├── real_workload_probe_results.json # Independent MySQL 9.4.0 C++ PassProbe evaluation (T_exec & T_isolated)
-│   ├── ci_gating_comparison.json        # Clean CI gating evaluation (Panel A n=22 natural + Panel B n=11 faults, Oracles 1 & 2)
+│   ├── real_workload_probe_results.json # Independent MySQL 9.4.0 C++ PassProbe evaluation (T_exec & T_isolated, 220/220 multiset parity)
+│   ├── ci_gating_comparison.json        # Clean CI gating evaluation (v2.0 policy-independent GT labels + DiagExact, Panel A n=22 & B n=11)
 │   ├── scaled_clean_calibration.json
 │   ├── real_fuzzer_summary.json
 │   ├── raw_corpus_reconciliation.json
@@ -49,17 +49,17 @@ artifact/
 ├── vendor/                    # Vendored sqlglot==30.37.0 (zero external pip/network dependency for --selftest)
 │   ├── sqlglot/
 │   └── sqlglot-30.37.0.dist-info/
-├── raw_inputs/                # Bundled raw inputs (~14.7 MB) for self-contained offline recomputation
+├── raw_inputs/                # Bundled raw inputs (~30 MB) for self-contained offline recomputation
 │   ├── 89_mozi_selection_calib/ # Mozi 2,577-cell raw records (.json.gz) + per-engine calibration summaries
-│   ├── 62_rq7_oracle_reach/     # Stock SQLancer 19 DQP logs (dqp_logs.tar.gz) + rq7/dqp summaries + env patch
+│   ├── 62_rq7_oracle_reach/     # Full multi-oracle SQLancer logs (logs.tar.gz, 16 MB) + 19 DQP logs (dqp_logs.tar.gz) + rq7/dqp summaries + env patch
 │   ├── 88_g18_long_run/         # 267M-statement long-run arrival_analysis.json + REPORT.md
 │   ├── duckdb_20k/              # DuckDB 20k lag_summary.json, blindspot_probe.jsonl.gz, e1_20k.jsonl.gz
 │   └── qpg_vendor/              # Maven Central sqlancer-2.0.0 JAR/sources/POM for QPG hash verification
 └── scripts/                   # 18 self-contained deterministic scripts (zero LLM / network imports)
     ├── docker_pins.py         # Resolves all Docker tags to immutable @sha256: RepoDigests from docker_pins.json
-    ├── freeze_real_workload_corpus.py # Deterministic third-party MTR + SQLancer corpus freezer (220 cells)
-    ├── eval_real_workload_probe.py    # Independent C++ PassProbe evaluation (T_exec & T_isolated, 5 methods)
-    ├── eval_ci_gating.py              # Clean admission-time CI gating comparison (Panel A & B, Oracles 1 & 2)
+    ├── freeze_real_workload_corpus.py # Deterministic third-party MTR + SQLancer corpus freezer (220 cells; standalone rebuild from raw_inputs/)
+    ├── eval_real_workload_probe.py    # Independent C++ PassProbe evaluation (T_exec & T_isolated, 6 methods incl. StrongTrace+ScopedComp)
+    ├── eval_ci_gating.py              # Clean admission-time CI gating comparison (policy-independent GT BrkInt/ValidBlk + DiagExact)
     ├── certify_pass_v4.py
     ├── witness_repair_v4.py
     ├── eval_bug_recovery.py
@@ -125,12 +125,12 @@ sha256sum -c SHA256SUMS
   ```
 
   Or inside Docker with `docker build --build-arg BUILD_DUCKDB_PASSLOG=1 -t paper-a-artifact .` (see [`DOCKER_IMAGES.md`](DOCKER_IMAGES.md)).
-- **MySQL 9.4.0 Read-Only C++ PassProbe Image (`patches/mysql94-passprobe.patch`, `patches/Dockerfile.mysql94-passprobe`)**: For the §4.1 primary 220-cell real-workload benchmark (`162` official MySQL 9.4.0 MTR + `58` SQLancer queries; frozen in `data/real_workload_corpus_frozen.json`, SHA-256 `a6f02192...`), build the read-only C++ pass-commit logger (`mysql94-passprobe:latest`, zero changes to optimizer decisions, EXPLAIN, or OPTIMIZER_TRACE) and run against pinned stock `mysql@sha256:135bc87c...`:
+- **MySQL 9.4.0 Read-Only C++ PassProbe Image (`patches/mysql94-passprobe.patch`, `patches/Dockerfile.mysql94-passprobe`)**: For the §4.1 centerpiece 220-cell real-workload benchmark (`162` official MySQL 9.4.0 MTR + `58` SQLancer queries across PQS/DQP/EET/TLP_WHERE; frozen in `data/real_workload_corpus_frozen.json`, SHA-256 `a6f02192...`; standalone rebuildable from `raw_inputs/62_rq7_oracle_reach/logs.tar.gz`), build the read-only C++ pass-commit logger (`mysql94-passprobe:latest`, zero changes to optimizer decisions, EXPLAIN, or OPTIMIZER_TRACE; verified at `220/220` canonical row-multiset parity across all `440/440` `ON`/`OFF` arms against pinned stock `mysql@sha256:135bc87c...`) and evaluate all six blind predictors (including `StrongTrace+ScopedComp` and unmodified `CertifyPass v4`, separating `32` `OFF`-arm competitor rejections from `12` `T_isolated` `0=0` abstentions):
   ```bash
   docker build -f patches/Dockerfile.mysql94-passprobe -t mysql94-passprobe:latest patches/
   python3 scripts/eval_real_workload_probe.py --run
   ```
-- **Clean Admission-Time CI Gating Benchmark (`scripts/eval_ci_gating.py`)**: Re-run the §6.1 clean CI gating comparison across all 22 distinct unmodified upstream bug pairs (44 builds, Panel A) + 11 harness-fault/contamination pairs (22 builds, Panel B) under both Differential ON/OFF and Strict Fixed Expected Assertion oracles using 17 pinned `@sha256:` DBMS digests:
+- **Clean Admission-Time CI Gating Benchmark (`scripts/eval_ci_gating.py`)**: Re-run the §6.1 clean CI gating comparison (`schema_version="2.0"`) across all 22 distinct unmodified upstream bug pairs (44 builds, Panel A) + 11 harness-fault/contamination pairs (22 builds, Panel B) under both Differential ON/OFF and Strict Fixed Expected Assertion oracles using 17 pinned `@sha256:` DBMS digests, with policy-independent shared ground-truth fixed-fixture labels (`BROKEN_FIXTURE` / `VALID_FIXTURE` -> `BrkInt` / `ValidBlk`) and orthogonal exact root-cause diagnostic accuracy (`DiagExact`):
   ```bash
   python3 scripts/eval_ci_gating.py --run
   ```
@@ -139,8 +139,11 @@ sha256sum -c SHA256SUMS
   docker build -f patches/Dockerfile.mysql94-gcov -t mysql94-gcov:latest patches/
   python3 scripts/validate_gcov_heldout.py --run --gcov-image mysql94-gcov:latest
   ```
-- **Pinned Upstream SQLancer Control (`--sqlancer-dir`)**: To re-run the §5.1 patched multi-table SQLancer DQP ablation (`scripts/audit_dqp_multitable_control.py --run`) from a standalone checkout, clone `https://github.com/sqlancer/sqlancer.git` at pinned `main` commit `a513c87781ed879e5aae6bc78f8b6c6056bd7a99` (committed `2026-11-15`) and pass `--sqlancer-dir <PATH>` (or set `SQLANCER_DIR`). **Version note**: upstream `sqlancer/main` at `a513c87781ed879e5aae6bc78f8b6c6056bd7a99` still declares `<version>2.0.0</version>` in `pom.xml` (producing `sqlancer-2.0.0.jar`), which is distinct from the historical `2022-01-12` `v2.0.0` release tag (`77a5fd6b768d23e20a08b2dd603c724dcde54b87`, Maven Central `com.sqlancer:sqlancer:2.0.0`). The 2022 `v2.0.0` tag lacks MySQL `DQP`/`DQE`/`EET` oracles and uses `Randomly.smallNumber() + 1`, whereas `sqlancer/main` (`a513c877`) includes `DQP`/`DQE`/`EET` and pins `MySQLProvider.java:142` to `Randomly.getNotCachedInteger(1, 2)`.
-- **Self-Contained Raw Input Rebuilds (`raw_inputs/`)**: All raw empirical inputs required to recompute `strong_baseline_comparison.json` (`eval_strong_baselines.py --offline`), `real_fuzzer_summary.json` (`build_real_fuzzer_summary.py`), and the stock DQP audit (`audit_dqp_full_switches.py`) are bundled directly inside `raw_inputs/` (~14.7 MB, gzip-compressed where large) with zero dependency on parent repository directories. Optional full live rebuilds (`certify_pass_v4.py --reconcile --runs-dir <RUNS_DIR>`, `DUCKDB_PASSLOG_BIN=<BIN> python3 scripts/witness_repair_v4.py --evaluate`) remain supported when local build binaries are supplied.
+- **SQLancer Three-Tier Source Provenance & Pinned Multi-Table Control (`--sqlancer-dir`)**: Every `sqlancer` revision in §5.1 declares `<version>2.0.0</version>` in `pom.xml` (producing `sqlancer-2.0.0.jar`), so the paper and artifact strictly separate three distinct source tiers:
+  1. **Historical `sqlancer/main` runs (Aug–Sep 2026)**: The Aug 2026 5-oracle 180 s reach and stock 25-switch/32-hint DQP audit (`raw_inputs/62_rq7_oracle_reach/`) were collected from an August 2026 `sqlancer/main` snapshot (exact upstream commit SHA not recorded at collection time; archived logs, summaries, and the 54-line `sqlancer_env_patch.diff` are bundled in `raw_inputs/62_rq7_oracle_reach/`). The Sep 2026 24 h × 2-seed long-run (`267,225,804` statements; `raw_inputs/88_g18_long_run/`) was built from upstream `sqlancer/main` commit `e85447514bbe075c5ae5475ff007c0782ba4f420` (committed `2026-08-17`, plus the same 54-line InnoDB compression env patch).
+  2. **Pinned `sqlancer/main` Multi-Table DQP Control (`a513c877`)**: To re-run the §5.1 patched multi-table SQLancer DQP ablation (`scripts/audit_dqp_multitable_control.py --run`) from a standalone checkout, clone `https://github.com/sqlancer/sqlancer.git` at pinned `main` commit `a513c87781ed879e5aae6bc78f8b6c6056bd7a99` (committed `2026-11-15`; verified via all three `sha256_before` hashes in `data/dqp_multitable_control.json`) and pass `--sqlancer-dir <PATH>` (or set `SQLANCER_DIR`). Both `e8544751` and `a513c877` have byte-identical `MySQLProvider.java` (pinning line 142 to `Randomly.getNotCachedInteger(1, 2)`), `MySQLTableGenerator.java`, and `MySQLAlterTable.java`, and register zero QPG hooks for MySQL/MariaDB.
+  3. **Official `2022-01-12` `v2.0.0` release tag (`77a5fd6b`)**: Maven Central `com.sqlancer:sqlancer:2.0.0` (`raw_inputs/qpg_vendor/`, `sqlancer-2.0.0.jar` SHA-256 `777713c91d043dbbb5a339f8d3a55dc07fd2be7a3fc1b36432829de1595ddec9`, upstream tag commit `77a5fd6b768d23e20a08b2dd603c724dcde54b87`), audited strictly to confirm QPG absence; it predates QPG and MySQL `DQP`/`DQE`/`EET` and used `Randomly.smallNumber() + 1`.
+- **Self-Contained Raw Input Rebuilds (`raw_inputs/`)**: All raw empirical inputs required to recompute `real_workload_corpus_frozen.json` (`freeze_real_workload_corpus.py`, via `raw_inputs/62_rq7_oracle_reach/logs.tar.gz`, 16 MB, SHA-256 `c7236d18...`), `strong_baseline_comparison.json` (`eval_strong_baselines.py --offline`), `real_fuzzer_summary.json` (`build_real_fuzzer_summary.py`), and the stock DQP audit (`audit_dqp_full_switches.py`) are bundled directly inside `raw_inputs/` (~30 MB, gzip-compressed where large) with zero dependency on parent repository directories. Optional full live rebuilds (`certify_pass_v4.py --reconcile --runs-dir <RUNS_DIR>`, `DUCKDB_PASSLOG_BIN=<BIN> python3 scripts/witness_repair_v4.py --evaluate`) remain supported when local build binaries are supplied.
 
 ---
 
@@ -156,7 +159,7 @@ Every numerical claim in `paper_a_v4` is emitted deterministically from `data/*.
 | **Real-Workload 220-Cell PassProbe Benchmark & Per-Rule/Disagreement Audit** | §4.1 | `real_workload_corpus_frozen.json`, `real_workload_probe_results.json` | `freeze_real_workload_corpus.py`, `eval_real_workload_probe.py`, `patches/mysql94-passprobe.patch`, `gen_numbers_v4.py` | `--from-json`, live `--run` |
 | **Held-Out 72-Cell `gcov` Check & 432-Cell Component-Ablation Divergence + Trace-First** | §4.2 | `gcov_heldout_validation.json`, `strong_baseline_comparison.json`, `trace_validation_overhead.json` | `validate_gcov_heldout.py`, `eval_strong_baselines.py` (`--offline`/`--run`), `validate_trace_and_overhead.py`, `gen_numbers_v4.py` | `--from-json`, live `--run` |
 | **Controlled Calibration, Wrapper Sensitivity & Fig. 3 (`fig:visibility`)** | §4.2 | `scaled_clean_calibration.json`, `strong_baseline_comparison.json`, `real_fuzzer_summary.json` | `certify_pass_v4.py --calibrate --grid scaled`, `eval_strong_baselines.py`, `gen_figures_v4.py`, `gen_numbers_v4.py` | `--from-json`, `--live-smoke` |
-| **SQLancer Stock + Patched Multi-Table DQP (`main` `a513c877`)** | §5.1 | `real_fuzzer_summary.json`, `dqp_full_switch_audit.json`, `dqp_multitable_control.json` | `build_real_fuzzer_summary.py`, `audit_dqp_full_switches.py`, `audit_dqp_multitable_control.py`, `gen_numbers_v4.py` | `--from-json`, live `--run` |
+| **SQLancer Historical Reach/24h + Patched Multi-Table DQP (`main` `a513c877`)** | §5.1 | `real_fuzzer_summary.json`, `dqp_full_switch_audit.json`, `dqp_multitable_control.json` | `build_real_fuzzer_summary.py`, `audit_dqp_full_switches.py`, `audit_dqp_multitable_control.py`, `gen_numbers_v4.py` | `--from-json`, live `--run` |
 | **Mozi 2,577-Cell Signal Calibration** | §5.2 | `real_fuzzer_summary.json`, `strong_baseline_comparison.json` | `build_real_fuzzer_summary.py`, `eval_strong_baselines.py --offline`, `gen_numbers_v4.py` | `--from-json` |
 | **DuckDB 20k Pass-Log Sensor Audit** | §5.3 | `real_fuzzer_summary.json` | `build_real_fuzzer_summary.py`, `patches/build_duckdb_passlog.sh`, `gen_numbers_v4.py` | `--from-json`, `--live-smoke` |
 | **TPC-H/TPC-DS/JOB Work Separation & Load/Epoch Stability** | §5.4 | `raw_corpus_reconciliation.json`, `mysql_load.json`, `substrate_epoch.json`, `mysql_epoch.json` | `certify_pass_v4.py --reconcile`, `gen_numbers_v4.py` | `--from-json` |
@@ -175,7 +178,7 @@ Every numerical claim in `paper_a_v4` is emitted deterministically from `data/*.
     - To run `--live-smoke` from inside the container, pass the host Docker socket and host networking: `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --network host -v "$PWD:/artifact" -w /artifact paper-a-artifact bash ./reproduce_tables.sh --live-smoke`.
 - **(b) Input Data & Bundled Datasets**:
   - All `certify_pass_v4.py` and `eval_bug_recovery.py` schemas, substrates, and SQL fixtures are deterministically synthesized in Python with zero external downloads.
-  - Pre-collected empirical datasets and raw-corpus aggregates (~15 MB across 19 JSON files in `data/*.json` plus ~14.7 MB of compressed raw inputs in `raw_inputs/`) are bundled and verified by `SHA256SUMS`.
+  - Pre-collected empirical datasets and raw-corpus aggregates (~15 MB across 19 JSON files in `data/*.json` plus ~30 MB of compressed raw inputs in `raw_inputs/`) are bundled and verified by `SHA256SUMS`.
 - **(c) Execution Protocol & Expected Runtimes**:
   - `bash ./reproduce_tables.sh --from-json`: ~15–20 s (runs all 18 `--selftest` suites, byte-for-byte JSON-to-TeX parity checks, full `pdflatex`/`bibtex` build if the parent manuscript tree is present, zero-LLM AST audit, and `sha256sum -c SHA256SUMS`).
   - `bash ./reproduce_tables.sh --live-smoke`: ~35–45 s (ephemeral `@sha256:`-pinned MySQL 9.7.4/9.7.1/8.0.32/8.4.10 and MariaDB 12.3.3 Docker checks + DuckDB 1.5.6 check; automatic cleanup).

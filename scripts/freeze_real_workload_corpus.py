@@ -8,7 +8,7 @@ templates, zero Paper B overlap):
      ``/usr/src/mysql-server/mysql-test/`` inside the local MySQL 9.4.0 source
      image (``wzd_llm_mysql94_gcov:latest`` by default).
   2. Real SQLancer fuzzer outputs extracted from
-     ``code/evidence/62_rq7_oracle_reach/logs.tar.gz`` (PQS FROM-subquery /
+     ``raw_inputs/62_rq7_oracle_reach/logs.tar.gz`` (PQS FROM-subquery /
      derived queries, plus DQP / EET / TLP_WHERE subquery queries).
 
 Freezing protocol:
@@ -58,7 +58,7 @@ except Exception:  # pragma: no cover - --selftest runs offline
 
 SEED = 20260414
 DEFAULT_MTR_IMAGE = os.environ.get("MYSQL94_SOURCE_IMAGE", "wzd_llm_mysql94_gcov:latest")
-DEFAULT_SQLANCER_TAR = REPO_ROOT / "code" / "evidence" / "62_rq7_oracle_reach" / "logs.tar.gz"
+DEFAULT_SQLANCER_TAR = ARTIFACT_ROOT / "raw_inputs" / "62_rq7_oracle_reach" / "logs.tar.gz"
 DEFAULT_OUT = ARTIFACT_ROOT / "data" / "real_workload_corpus_frozen.json"
 DOCKER_PINS_PATH = ARTIFACT_ROOT / "docker_pins.json"
 STOCK_MYSQL_TAG = "mysql:9.4.0"
@@ -1268,7 +1268,9 @@ def freeze_corpus(mtr_image: str, sqlancer_tar: Path, out_path: Path, per_rule: 
             "mysql_mtr_image": mtr_image,
             "mysql_mtr_image_id": mtr_img_id,
             "mysql_mtr_files": [rel for rel, _, _ in MTR_SOURCES],
-            "sqlancer_archive": str(sqlancer_tar.relative_to(REPO_ROOT)) if sqlancer_tar.is_relative_to(REPO_ROOT) else str(sqlancer_tar),
+            "sqlancer_archive": str(sqlancer_tar.relative_to(ARTIFACT_ROOT)) if sqlancer_tar.is_relative_to(ARTIFACT_ROOT) else (
+                str(sqlancer_tar.relative_to(REPO_ROOT)) if sqlancer_tar.is_relative_to(REPO_ROOT) else str(sqlancer_tar)
+            ),
             "sqlancer_archive_sha256": sha256_file(sqlancer_tar) if sqlancer_tar.is_file() else None,
             "zero_calibration_template_overlap": True,
             "zero_paper_b_overlap": True,
@@ -1342,12 +1344,21 @@ SELECT * FROM (SELECT * FROM (SELECT x FROM t2 LIMIT 1) d_in) d_out;
     h2 = compute_corpus_sha256([{"b": 2, "a": 1}])
     assert h1 == h2 and len(h1) == 64
 
-    # 4. Verify frozen file integrity if it already exists
+    # 4. Verify standalone bundled SQLancer archive & frozen file integrity if present
+    assert DEFAULT_SQLANCER_TAR.is_file(), f"Missing bundled SQLancer archive: {DEFAULT_SQLANCER_TAR}"
+    bundled_tar_sha = sha256_file(DEFAULT_SQLANCER_TAR)
     if DEFAULT_OUT.is_file():
         data = json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))
         recomp = compute_corpus_sha256(data["cells"])
         assert recomp == data["corpus_sha256"], "Frozen corpus SHA-256 mismatch!"
         assert 200 <= len(data["cells"]) <= 230, f"Unexpected corpus size: {len(data['cells'])}"
+        prov = data.get("provenance") or {}
+        assert prov.get("sqlancer_archive") == "raw_inputs/62_rq7_oracle_reach/logs.tar.gz", (
+            f"Expected standalone artifact-relative sqlancer_archive, got {prov.get('sqlancer_archive')!r}"
+        )
+        assert prov.get("sqlancer_archive_sha256") == bundled_tar_sha, (
+            f"Bundled SQLancer archive SHA-256 mismatch: {prov.get('sqlancer_archive_sha256')} != {bundled_tar_sha}"
+        )
 
     print("freeze_real_workload_corpus.py --selftest: PASS")
     return 0

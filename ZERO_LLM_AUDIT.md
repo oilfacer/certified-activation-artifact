@@ -14,13 +14,13 @@
 | `scripts/certify_pass_v4.py` | `PASS` | `0` | `0` | `0` | `ec15728030c5` |
 | `scripts/docker_pins.py` | `PASS` | `0` | `0` | `0` | `714e384fd911` |
 | `scripts/eval_bug_recovery.py` | `PASS` | `0` | `0` | `0` | `e680676e5507` |
-| `scripts/eval_ci_gating.py` | `PASS` | `0` | `0` | `0` | `57de1e1d6599` |
+| `scripts/eval_ci_gating.py` | `PASS` | `0` | `0` | `0` | `42d70a1c469e` |
 | `scripts/eval_mariadb_lts_bugs.py` | `PASS` | `0` | `0` | `0` | `7c2e1beb4573` |
-| `scripts/eval_real_workload_probe.py` | `PASS` | `0` | `0` | `0` | `09ee5f1d52cb` |
+| `scripts/eval_real_workload_probe.py` | `PASS` | `0` | `0` | `0` | `5e96e0cb150c` |
 | `scripts/eval_strong_baselines.py` | `PASS` | `0` | `0` | `0` | `f84393275a77` |
-| `scripts/freeze_real_workload_corpus.py` | `PASS` | `0` | `0` | `0` | `1ac0d374bc52` |
+| `scripts/freeze_real_workload_corpus.py` | `PASS` | `0` | `0` | `0` | `2d7a61278ecc` |
 | `scripts/gen_figures_v4.py` | `PASS` | `0` | `0` | `0` | `810f47235fbd` |
-| `scripts/gen_numbers_v4.py` | `PASS` | `0` | `0` | `0` | `c847eeb4c4b8` |
+| `scripts/gen_numbers_v4.py` | `PASS` | `0` | `0` | `0` | `927c6206c2ce` |
 | `scripts/probe_bugs.py` | `PASS` | `0` | `0` | `0` | `1fdfd46451d3` |
 | `scripts/validate_gcov_heldout.py` | `PASS` | `0` | `0` | `0` | `94fb1d9ced11` |
 | `scripts/validate_trace_and_overhead.py` | `PASS` | `0` | `0` | `0` | `06dc5f7eb3b0` |
@@ -31,7 +31,7 @@
 | File | Status | LLM Imports | Network Imports | Endpoints | SHA-256 (prefix) |
 |---|---|---|---|---|---|
 | `../tools/gen_figures_v4.py` | `PASS` | `0` | `0` | `0` | `0ff2d094cfab` |
-| `../tools/gen_numbers_v4.py` | `PASS` | `0` | `0` | `0` | `14756b93e845` |
+| `../tools/gen_numbers_v4.py` | `PASS` | `0` | `0` | `0` | `29075297997a` |
 
 ## 3. Shell Scripts & LaTeX Sources (`*.sh`, `*.tex`)
 
@@ -45,15 +45,15 @@
 | `../figures/fig_visibility.tex` | `PASS` | `0` | `0` | 0 | `267f78649a77` |
 | `../macros.tex` | `PASS` | `0` | `0` | 0 | `312e5789a0d3` |
 | `../main.tex` | `PASS` | `0` | `0` | 0 | `cf9a62184c99` |
-| `../numbers_v4.tex` | `PASS` | `0` | `0` | 0 | `0e75b08c4ff3` |
+| `../numbers_v4.tex` | `PASS` | `0` | `0` | 0 | `bd4f6c08f132` |
 | `../preamble.tex` | `PASS` | `0` | `0` | 0 | `857b5adf476c` |
-| `../sections/00_abstract.tex` | `PASS` | `0` | `0` | 1 | `2de698bbda21` |
-| `../sections/01_intro.tex` | `PASS` | `0` | `0` | 1 | `dc9992fd3dcf` |
-| `../sections/02_motivation.tex` | `PASS` | `0` | `0` | 0 | `1cd8f09e4877` |
+| `../sections/00_abstract.tex` | `PASS` | `0` | `0` | 1 | `5d5b0f9dde4c` |
+| `../sections/01_intro.tex` | `PASS` | `0` | `0` | 1 | `4b1aaa63d628` |
+| `../sections/02_motivation.tex` | `PASS` | `0` | `0` | 0 | `b73d73a81ea2` |
 | `../sections/03_certify.tex` | `PASS` | `0` | `0` | 0 | `d3144ff70bb5` |
-| `../sections/04_empirical_study.tex` | `PASS` | `0` | `0` | 0 | `456d3e455c3b` |
-| `../sections/05_fuzzer_study.tex` | `PASS` | `0` | `0` | 0 | `004433910ad5` |
-| `../sections/06_eval_repair.tex` | `PASS` | `0` | `0` | 0 | `b5b05a94f17c` |
-| `../sections/07_discussion_related_conclusion.tex` | `PASS` | `0` | `0` | 1 | `13a452d62421` |
+| `../sections/04_empirical_study.tex` | `PASS` | `0` | `0` | 0 | `ff23c0273789` |
+| `../sections/05_fuzzer_study.tex` | `PASS` | `0` | `0` | 0 | `d63f4ff6a99c` |
+| `../sections/06_eval_repair.tex` | `PASS` | `0` | `0` | 0 | `4b4ff9c9da5e` |
+| `../sections/07_discussion_related_conclusion.tex` | `PASS` | `0` | `0` | 1 | `a3af628889db` |
 
 _Prose `LLM` mentions in `.tex` files are strictly zero-LLM methodology statements and a single related-work citation (`\cite{mang2026argus}`)._

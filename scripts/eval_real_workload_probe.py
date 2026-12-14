@@ -22,20 +22,31 @@ completely isolated ephemeral Docker containers (prefix ``paper-a-rw-*``,
 
   2. Stock ``mysql:9.4.0`` (resolved via ``docker_pins.json`` repo digest with tag
      fallback):
-     blindly evaluates 5 predictors using unmodified ``certify_pass_v4.py`` logic:
+     blindly evaluates 6 predictors using unmodified ``certify_pass_v4.py`` logic:
        1. ``Proxy-Diff`` (normalized EXPLAIN FORMAT=TRADITIONAL diff)
        2. ``Mozi BM2`` (positive plan marker + normalized EXPLAIN diff)
        3. ``Reset+Unscoped-Trace`` (clean reset + fixed EXPLAIN + unscoped trace)
        4. ``StrongTrace+Abstain`` (clean reset + readback + fixed EXPLAIN +
           query-block-scoped positive trace matching target ``select#``/alias +
           ABSTAIN when trace is missing/truncated/unsupported for target block)
-       5. ``CertifyPass`` (unmodified Direct/Trace-First ``certify_pass_v4.py``:
+       5. ``StrongTrace+ScopedComp`` (``StrongTrace+Abstain`` PLUS same-block
+          OFF-arm competitor check via stock MySQL ``OPTIMIZER_TRACE`` over
+          ``materialization``, ``subquery_to_derived``, ``in_to_exists``,
+          ``semijoin``, ``derived_condition_pushdown``, ``derived_merge``, and
+          ``duplicateweedout``; WITHOUT ``0=0`` abstention and WITHOUT
+          ``CertifyPass v4``'s unscoped ``blocked_by()``)
+       6. ``CertifyPass`` (unmodified Direct/Trace-First ``certify_pass_v4.py``:
           adds preemption check + 0=0 abstention + structural witness checks)
+
+Also verifies BOTH row-count parity AND canonical normalized row-multiset parity
+(``on`` and ``off`` arms) between ``mysql94-passprobe:latest`` and pinned stock
+``mysql:9.4.0`` across all 220 cells.
 
 Computes overall AND per-rule confusion matrices (TP/FP/FN/TN, Precision, FDR,
 Recall, F1, Abstain count & rate, 95% Wilson CIs) under BOTH ``T_exec`` and
-``T_isolated``, plus a complete cell-by-cell ``disagreement_audit`` for every
-single disagreement between ``CertifyPass`` and ``StrongTrace+Abstain``.
+``T_isolated``, plus a complete cell-by-cell ``disagreement_audit`` strictly
+separating OFF-arm competitor catches from ``0=0`` ``T_isolated`` abstentions,
+alongside ``StrongTrace+ScopedComp`` diff breakdowns.
 
 Zero LLM calls and zero forbidden network imports (no ``socket`` / HTTP clients).
 """
@@ -78,6 +89,7 @@ PREDICTORS = (
     "Mozi BM2",
     "Reset+Unscoped-Trace",
     "StrongTrace+Abstain",
+    "StrongTrace+ScopedComp",
     "CertifyPass",
 )
 
@@ -293,6 +305,8 @@ def extract_scoped_trace_facts(trace_obj: Any, plan_rows: list[dict[str, Any]] |
     s2d_entries: list[dict[str, Any]] = []
     sj_entries: list[dict[str, Any]] = []
     mat_entries: list[dict[str, Any]] = []
+    in2exists_entries: list[dict[str, Any]] = []
+    dupweed_entries: list[dict[str, Any]] = []
     sj_final_by_parent: dict[int, list[str]] = defaultdict(list)
     sj_converted_by_parent: dict[int, list[int]] = defaultdict(list)
     subquery_mat_tables_in_trace: set[int] = set()
@@ -431,6 +445,11 @@ def extract_scoped_trace_facts(trace_obj: Any, plan_rows: list[dict[str, Any]] |
                         "applied": (chosen is True),
                         "rejected": (possible is False or chosen is False),
                     })
+                if to == "EXISTS (CORRELATED SELECT)":
+                    in2exists_entries.append({
+                        "select": int(sel_n) if isinstance(sel_n, int) else None,
+                        "applied": (chosen is not False and possible is not False),
+                    })
 
             # subq_mat_decision inside enclosing select#
             md = node.get("subq_mat_decision")
@@ -462,10 +481,10 @@ def extract_scoped_trace_facts(trace_obj: Any, plan_rows: list[dict[str, Any]] |
         if m_sq:
             plan_subq_mat_ids.add(int(m_sq.group(1)))
 
-    # Attribute MaterializeLookup/MaterializeScan to exact target select#s
+    # Attribute MaterializeLookup/MaterializeScan and DuplicateWeedout to exact target select#s
     for parent_sel, strats in sj_final_by_parent.items():
+        conv = sorted(set(sj_converted_by_parent.get(parent_sel, [])))
         if any(s in cp.MAT_STRATEGIES for s in strats):
-            conv = sorted(set(sj_converted_by_parent.get(parent_sel, [])))
             # Prefer explicit <subqueryN> match from trace or EXPLAIN when multiple semijoins exist
             scoped_hits = [s for s in conv if s in subquery_mat_tables_in_trace or s in plan_subq_mat_ids]
             if scoped_hits:
@@ -476,6 +495,11 @@ def extract_scoped_trace_facts(trace_obj: Any, plan_rows: list[dict[str, Any]] |
             else:
                 for s in conv:
                     mat_entries.append({"select": s, "applied": True, "rejected": False})
+        if any(s in ("DuplicateWeedout", "DuplicatesWeedout") for s in strats):
+            non_mat = [s for s in conv if s not in subquery_mat_tables_in_trace and s not in plan_subq_mat_ids]
+            dw_targets = non_mat if non_mat else conv
+            for s in dw_targets:
+                dupweed_entries.append({"select": s, "parent_select": parent_sel, "applied": True})
 
     return {
         "seen_selects": sorted(seen_selects),
@@ -486,6 +510,8 @@ def extract_scoped_trace_facts(trace_obj: Any, plan_rows: list[dict[str, Any]] |
         "s2d": s2d_entries,
         "sj": sj_entries,
         "mat": mat_entries,
+        "in2exists": in2exists_entries,
+        "dupweed": dupweed_entries,
     }
 
 
@@ -627,6 +653,164 @@ def eval_strong_trace_abstain(
     return {"verdict": "ABSTAIN", "claim": None, "reason": f"unsupported_rule_{rule}"}
 
 
+def _effective_trace_selects(branch_sels: set[int], scoped_trace: dict[str, Any]) -> set[int]:
+    eff = set(branch_sels)
+    changed = True
+    while changed:
+        changed = False
+        for old_s, new_s in scoped_trace.get("renumber_edges") or []:
+            if old_s in eff and new_s not in eff:
+                eff.add(new_s)
+                changed = True
+    return eff
+
+
+def _detect_scoped_off_competitors(
+    cell: dict[str, Any],
+    f_off: dict[str, Any],
+    sels_off: set[int],
+) -> list[str]:
+    """Detect tracked competing passes that committed on the SAME target query block
+    in the OFF arm, reading strictly from stock MySQL's OPTIMIZER_TRACE JSON.
+
+    Tracked passes (rule-general, zero peeking at C++ passprobe):
+      materialization, subquery_to_derived, in_to_exists, semijoin,
+      derived_condition_pushdown, derived_merge, duplicateweedout.
+    """
+    rule = cell["target_rule"]
+    spec = cell["target_block_spec"]
+    target_alias = _clean_ident(spec.get("alias"))
+    is_derived_target = rule in ("derived_merge", "derived_condition_pushdown")
+
+    comps: list[str] = []
+
+    if is_derived_target:
+        # Derived/CTE targets scope strictly by alias (or select# if alias is absent)
+        # so subqueries elsewhere in the query cannot trigger cross-block false preemption.
+        if rule != "derived_merge":
+            dm_hit = any(
+                d["merged"]
+                and (
+                    (target_alias and d["alias"] == target_alias)
+                    or (not target_alias and d["select"] in sels_off)
+                    or (d["select"] in sels_off and not d["alias"])
+                )
+                for d in f_off.get("derived", [])
+            )
+            if dm_hit:
+                comps.append("derived_merge")
+
+        if rule != "derived_condition_pushdown":
+            dcp_hit = any(
+                d["pushed"]
+                and (
+                    (target_alias and d["alias"] == target_alias)
+                    or (not target_alias and bool(sels_off & set(d["all_qbs"])))
+                    or (bool(sels_off & set(d["all_qbs"])) and not d["alias"])
+                )
+                for d in f_off.get("dcp", [])
+            )
+            if dcp_hit:
+                comps.append("derived_condition_pushdown")
+    else:
+        # Subquery targets (subquery_to_derived, semijoin, materialization) scope by select#.
+        mat_hit = any(e["select"] in sels_off and e["applied"] for e in f_off.get("mat", []))
+        s2d_hit = any(e["select"] in sels_off and e["applied"] for e in f_off.get("s2d", []))
+        sj_hit = any(e["select"] in sels_off and e["applied"] for e in f_off.get("sj", []))
+        dw_hit = any(e["select"] in sels_off and e["applied"] for e in f_off.get("dupweed", []))
+        # MySQL prepares IN->EXISTS tentatively before JOIN::decide_subquery_strategy;
+        # it commits iff materialization was NOT chosen on that same subquery block.
+        in2ex_raw = any(e["select"] in sels_off and e["applied"] for e in f_off.get("in2exists", []))
+        in2ex_hit = in2ex_raw and not mat_hit
+
+        if rule != "materialization" and mat_hit:
+            comps.append("materialization")
+        if rule != "subquery_to_derived" and s2d_hit:
+            comps.append("subquery_to_derived")
+        if rule != "in_to_exists" and in2ex_hit:
+            comps.append("in_to_exists")
+        if rule != "semijoin" and sj_hit:
+            comps.append("semijoin")
+        if rule != "semijoin" and dw_hit:
+            comps.append("duplicateweedout")
+
+    return sorted(set(comps))
+
+
+def eval_strong_trace_scoped_comp(
+    cell: dict[str, Any],
+    arm_on: dict[str, Any],
+    arm_off: dict[str, Any],
+    strong_trace_result: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """StrongTrace+ScopedComp: StrongTrace+Abstain PLUS same-block OFF-arm competitor check
+    via stock MySQL's OPTIMIZER_TRACE (WITHOUT 0=0 abstention and WITHOUT CertifyPass v4's
+    unscoped blocked_by()).
+    """
+    base = (
+        strong_trace_result
+        if strong_trace_result is not None
+        else eval_strong_trace_abstain(cell, arm_on, arm_off)
+    )
+    if base["verdict"] != "ACCEPT":
+        return {
+            "verdict": base["verdict"],
+            "claim": base["claim"],
+            "reason": base["reason"],
+            "scoped_off_competitors": [],
+        }
+
+    spec = cell["target_block_spec"]
+    branch_sels = set(int(x) for x in (spec.get("branch_select_numbers") or []))
+    if spec.get("select_number") is not None:
+        branch_sels.add(int(spec["select_number"]))
+
+    f_off = arm_off["scoped_trace"]
+    sels_off = _effective_trace_selects(branch_sels, f_off)
+    comp_off = _detect_scoped_off_competitors(cell, f_off, sels_off)
+    if comp_off:
+        return {
+            "verdict": "REJECT",
+            "claim": False,
+            "reason": "scoped_off_competitor:" + ",".join(comp_off),
+            "scoped_off_competitors": comp_off,
+        }
+    return {
+        "verdict": "ACCEPT",
+        "claim": True,
+        "reason": base["reason"] + "; no_scoped_off_competitor",
+        "scoped_off_competitors": [],
+    }
+
+
+def compare_probe_vs_stock_rows(
+    probe_rows_on: list[tuple[Any, ...]],
+    probe_rows_off: list[tuple[Any, ...]],
+    stock_norm_on: list[tuple[Any, ...]],
+    stock_norm_off: list[tuple[Any, ...]],
+) -> dict[str, Any]:
+    """Compare BOTH row counts AND canonical normalized row multisets between passprobe and stock."""
+    p_norm_on = cp.norm_rows(probe_rows_on)
+    p_norm_off = cp.norm_rows(probe_rows_off)
+    p_hash_on = cp.multiset_hash(p_norm_on)
+    p_hash_off = cp.multiset_hash(p_norm_off)
+    s_hash_on = cp.multiset_hash(stock_norm_on)
+    s_hash_off = cp.multiset_hash(stock_norm_off)
+    count_match = (len(stock_norm_on) == len(p_norm_on) and len(stock_norm_off) == len(p_norm_off))
+    multiset_match_on = (s_hash_on == p_hash_on)
+    multiset_match_off = (s_hash_off == p_hash_off)
+    return {
+        "count_match": count_match,
+        "multiset_match_on": multiset_match_on,
+        "multiset_match_off": multiset_match_off,
+        "multiset_match": bool(multiset_match_on and multiset_match_off),
+        "probe_multiset_hash_on": p_hash_on,
+        "probe_multiset_hash_off": p_hash_off,
+        "stock_multiset_hash_on": s_hash_on,
+        "stock_multiset_hash_off": s_hash_off,
+    }
+
+
 # ---------------------------------------------------------------------------
 # 3. Unscoped trace, Proxy-Diff, Mozi BM2, and unmodified CertifyPass
 # ---------------------------------------------------------------------------
@@ -718,7 +902,12 @@ def eval_all_predictors(
     # 4. StrongTrace+Abstain
     strong_trace = eval_strong_trace_abstain(cell, arm_on, arm_off)
 
-    # 5. CertifyPass (UNMODIFIED certify_pass_v4.py rules & logic)
+    # 5. StrongTrace+ScopedComp (StrongTrace+Abstain + same-block OFF-arm competitor check)
+    strong_trace_scoped_comp = eval_strong_trace_scoped_comp(
+        cell, arm_on, arm_off, strong_trace_result=strong_trace
+    )
+
+    # 6. CertifyPass (UNMODIFIED certify_pass_v4.py rules & logic)
     on_tr_status = arm_on["trace_status"]
     off_tr_status = arm_off["trace_status"]
     if (arm_on.get("trace_missing_bytes") or 0) > 0:
@@ -798,6 +987,7 @@ def eval_all_predictors(
         "Mozi BM2": {"verdict": "ACCEPT" if mozi_bm2_claim else "REJECT", "claim": mozi_bm2_claim, "pos_claim": pos["claim"], "diff_claim": diff["claim"]},
         "Reset+Unscoped-Trace": {"verdict": "ACCEPT" if unscoped_claim else "REJECT", "claim": unscoped_claim},
         "StrongTrace+Abstain": strong_trace,
+        "StrongTrace+ScopedComp": strong_trace_scoped_comp,
         "CertifyPass": cp_pred,
     }
 
@@ -892,100 +1082,206 @@ def build_score_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def build_disagreement_audit(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Explicitly name and categorize EVERY cell where CertifyPass and StrongTrace+Abstain disagree."""
-    cat_i_confounder_caught: list[dict[str, Any]] = []
-    cat_ii_valid_activation_cost: list[dict[str, Any]] = []
-    cat_iii_other_disagreements: list[dict[str, Any]] = []
+    """Explicitly name and categorize EVERY cell where CertifyPass, StrongTrace+Abstain,
+    and StrongTrace+ScopedComp disagree, strictly separating OFF-arm competitor catches
+    from 0=0 T_isolated abstentions (NEVER bundling them as 'confounders caught').
+    """
+    cat1a_off_arm_competitor_caught: list[dict[str, Any]] = []
+    cat1b_t_isolated_zero_eq_zero_abstained: list[dict[str, Any]] = []
+    cat2_non_vacuous_isolated_recall_cost: list[dict[str, Any]] = []
+    cat3_non_accept_diffs: list[dict[str, Any]] = []
+
+    sc_vs_st_cells: list[dict[str, Any]] = []
+    sc_vs_cp_cells: list[dict[str, Any]] = []
 
     for r in records:
         st = r["predictors"]["StrongTrace+Abstain"]
+        sc = r["predictors"]["StrongTrace+ScopedComp"]
         cp_p = r["predictors"]["CertifyPass"]
         gt = r["ground_truth"]
-        if st["verdict"] == cp_p["verdict"]:
-            continue
 
-        entry = {
-            "cell_id": r["cell_id"],
-            "source": r["source"],
-            "source_file": r["source_file"],
-            "target_rule": r["target_rule"],
-            "structure_kind": r["structure_kind"],
-            "T_exec": gt["T_exec"],
-            "T_isolated": gt["T_isolated"],
-            "target_committed_on": gt["target_committed_on"],
-            "target_committed_off": gt["target_committed_off"],
-            "other_block_committed_on": gt["other_block_committed_on"],
-            "competitor_committed_off": gt["competitor_committed_off"],
-            "is_zero_eq_zero": gt["is_zero_eq_zero"],
-            "strong_trace_verdict": st["verdict"],
-            "strong_trace_reason": st["reason"],
-            "certifypass_verdict": cp_p["verdict"],
-            "certifypass_raw_verdict": cp_p["raw_verdict"],
-            "certifypass_reason_code": cp_p["reason_code"],
-            "certifypass_reason": cp_p["reason"],
-        }
+        # A. StrongTrace+Abstain vs CertifyPass (4 strictly separated categories)
+        if st["verdict"] != cp_p["verdict"]:
+            entry = {
+                "cell_id": r["cell_id"],
+                "source": r["source"],
+                "source_file": r["source_file"],
+                "target_rule": r["target_rule"],
+                "structure_kind": r["structure_kind"],
+                "T_exec": gt["T_exec"],
+                "T_isolated": gt["T_isolated"],
+                "target_committed_on": gt["target_committed_on"],
+                "target_committed_off": gt["target_committed_off"],
+                "other_block_committed_on": gt["other_block_committed_on"],
+                "competitor_committed_off": gt["competitor_committed_off"],
+                "is_zero_eq_zero": gt["is_zero_eq_zero"],
+                "strong_trace_verdict": st["verdict"],
+                "strong_trace_reason": st["reason"],
+                "strong_trace_scoped_comp_verdict": sc["verdict"],
+                "strong_trace_scoped_comp_reason": sc["reason"],
+                "certifypass_verdict": cp_p["verdict"],
+                "certifypass_raw_verdict": cp_p["raw_verdict"],
+                "certifypass_reason_code": cp_p["reason_code"],
+                "certifypass_reason": cp_p["reason"],
+            }
 
-        if st["verdict"] == "ACCEPT" and cp_p["verdict"] != "ACCEPT":
-            # Distinguish confounder caught (not isolated, or 0=0 vacuous, or T_exec=False)
-            # vs pure valid-activation cost (T_isolated=True and not 0=0)!
-            if (not gt["T_isolated"]) or gt["is_zero_eq_zero"]:
-                causes: list[str] = []
-                if not gt["T_exec"]:
-                    causes.append("not_T_exec")
-                if gt["T_exec"] and not gt["T_isolated"]:
-                    causes.append("competitor_preemption_off:" + ",".join(gt["competitor_committed_off"]))
-                if gt["is_zero_eq_zero"]:
-                    causes.append("vacuous_0eq0")
-                entry["confounder_causes"] = causes
-                cat_i_confounder_caught.append(entry)
-            else:
-                # Genuinely isolated, non-vacuous activation that StrongTrace+Abstain accepted
-                # and CertifyPass rejected/abstained!
-                entry["cost_cause"] = (
-                    "trace_plan_conflict"
-                    if cp_p["direct_summary"].get("trace_plan_conflict")
-                    else cp_p["reason_code"]
-                )
-                cat_ii_valid_activation_cost.append(entry)
-        else:
-            # Category (iii): CertifyPass ACCEPTED while StrongTrace+Abstain ABSTAINED/REJECTED,
-            # OR one ABSTAINED while the other REJECTED
-            if cp_p["verdict"] == "ACCEPT" and st["verdict"] != "ACCEPT":
-                if gt["T_isolated"]:
-                    sub_cat = "certifypass_recovered_valid_isolated"
-                elif gt["T_exec"]:
-                    sub_cat = "certifypass_accepted_T_exec_only"
+            if st["verdict"] == "ACCEPT" and cp_p["verdict"] != "ACCEPT":
+                if not gt["T_isolated"]:
+                    causes: list[str] = []
+                    if not gt["T_exec"]:
+                        causes.append("not_T_exec")
+                    if gt["T_exec"] and not gt["T_isolated"]:
+                        causes.append("competitor_preemption_off:" + ",".join(gt["competitor_committed_off"]))
+                    entry["competitor_causes"] = causes
+                    cat1a_off_arm_competitor_caught.append(entry)
+                elif gt["is_zero_eq_zero"]:
+                    # T_isolated=True cells abstained by CertifyPass due to 0=0 (abstention cost, NOT confounders!)
+                    entry["abstention_cause"] = cp_p["reason_code"]
+                    cat1b_t_isolated_zero_eq_zero_abstained.append(entry)
                 else:
-                    sub_cat = "certifypass_false_positive_vs_strong_trace"
+                    # Non-vacuous T_isolated=True cells rejected by CertifyPass (unscoped blocked_by / conflict)
+                    entry["cost_cause"] = (
+                        "trace_plan_conflict"
+                        if cp_p["direct_summary"].get("trace_plan_conflict")
+                        else cp_p["reason_code"]
+                    )
+                    cat2_non_vacuous_isolated_recall_cost.append(entry)
             else:
-                sub_cat = f"non_accept_diff_st={st['verdict']}_cp={cp_p['verdict']}"
-            entry["sub_category"] = sub_cat
-            cat_iii_other_disagreements.append(entry)
+                if cp_p["verdict"] == "ACCEPT" and st["verdict"] != "ACCEPT":
+                    if gt["T_isolated"]:
+                        sub_cat = "certifypass_recovered_valid_isolated"
+                    elif gt["T_exec"]:
+                        sub_cat = "certifypass_accepted_T_exec_only"
+                    else:
+                        sub_cat = "certifypass_false_positive_vs_strong_trace"
+                else:
+                    sub_cat = f"non_accept_diff_st={st['verdict']}_cp={cp_p['verdict']}"
+                entry["sub_category"] = sub_cat
+                cat3_non_accept_diffs.append(entry)
 
-    # Also summarize pure-T_exec view of category (i)+(ii) explicitly so zero ambiguity exists
-    st_acc_cp_not = [e for e in (cat_i_confounder_caught + cat_ii_valid_activation_cost)]
+        # B. StrongTrace+ScopedComp vs StrongTrace+Abstain
+        if sc["verdict"] != st["verdict"]:
+            if not gt["T_exec"]:
+                gt_bucket = "not_T_exec"
+            elif not gt["T_isolated"]:
+                gt_bucket = "T_exec_off_arm_competitor_caught"
+            else:
+                gt_bucket = "T_isolated_false_reject"
+            sc_vs_st_cells.append({
+                "cell_id": r["cell_id"],
+                "target_rule": r["target_rule"],
+                "structure_kind": r["structure_kind"],
+                "T_exec": gt["T_exec"],
+                "T_isolated": gt["T_isolated"],
+                "is_zero_eq_zero": gt["is_zero_eq_zero"],
+                "competitor_committed_off": gt["competitor_committed_off"],
+                "scoped_off_competitors": sc.get("scoped_off_competitors") or [],
+                "strong_trace_verdict": st["verdict"],
+                "strong_trace_scoped_comp_verdict": sc["verdict"],
+                "strong_trace_scoped_comp_reason": sc["reason"],
+                "gt_bucket": gt_bucket,
+            })
+
+        # C. StrongTrace+ScopedComp vs CertifyPass
+        if sc["verdict"] != cp_p["verdict"]:
+            if sc["verdict"] == "ACCEPT" and cp_p["verdict"] != "ACCEPT":
+                if gt["T_isolated"] and gt["is_zero_eq_zero"]:
+                    diff_cat = "sc_accept_cp_abstain_0eq0_T_isolated"
+                elif gt["T_isolated"] and not gt["is_zero_eq_zero"]:
+                    diff_cat = (
+                        "sc_accept_cp_reject_trace_plan_conflict"
+                        if cp_p["direct_summary"].get("trace_plan_conflict")
+                        else "sc_accept_cp_reject_unscoped_blocked_by"
+                    )
+                else:
+                    diff_cat = "sc_accept_cp_not_not_T_isolated"
+            elif cp_p["verdict"] == "ACCEPT" and sc["verdict"] != "ACCEPT":
+                if not gt["T_isolated"]:
+                    diff_cat = "cp_accept_sc_caught_off_arm_competitor"
+                else:
+                    diff_cat = "cp_accept_sc_not_T_isolated"
+            else:
+                diff_cat = f"non_accept_diff_sc={sc['verdict']}_cp={cp_p['verdict']}"
+
+            sc_vs_cp_cells.append({
+                "cell_id": r["cell_id"],
+                "target_rule": r["target_rule"],
+                "structure_kind": r["structure_kind"],
+                "T_exec": gt["T_exec"],
+                "T_isolated": gt["T_isolated"],
+                "is_zero_eq_zero": gt["is_zero_eq_zero"],
+                "competitor_committed_off": gt["competitor_committed_off"],
+                "scoped_off_competitors": sc.get("scoped_off_competitors") or [],
+                "strong_trace_scoped_comp_verdict": sc["verdict"],
+                "strong_trace_scoped_comp_reason": sc["reason"],
+                "certifypass_verdict": cp_p["verdict"],
+                "certifypass_reason_code": cp_p["reason_code"],
+                "certifypass_reason": cp_p["reason"],
+                "diff_category": diff_cat,
+            })
+
+    st_acc_cp_not = (
+        cat1a_off_arm_competitor_caught
+        + cat1b_t_isolated_zero_eq_zero_abstained
+        + cat2_non_vacuous_isolated_recall_cost
+    )
+
+    sc_vs_st = {
+        "total_diffs": len(sc_vs_st_cells),
+        "counts_by_gt_bucket": dict(Counter(e["gt_bucket"] for e in sc_vs_st_cells)),
+        "counts_by_rule": dict(Counter(e["target_rule"] for e in sc_vs_st_cells)),
+        "counts_by_scoped_off_competitors": dict(Counter(
+            ",".join(e["scoped_off_competitors"]) for e in sc_vs_st_cells
+        )),
+        "cells": sc_vs_st_cells,
+    }
+
+    sc_vs_cp = {
+        "total_diffs": len(sc_vs_cp_cells),
+        "counts_by_category": dict(Counter(e["diff_category"] for e in sc_vs_cp_cells)),
+        "counts_by_rule": dict(Counter(e["target_rule"] for e in sc_vs_cp_cells)),
+        "cells": sc_vs_cp_cells,
+    }
+
     return {
         "total_verdict_disagreements": (
-            len(cat_i_confounder_caught)
-            + len(cat_ii_valid_activation_cost)
-            + len(cat_iii_other_disagreements)
+            len(cat1a_off_arm_competitor_caught)
+            + len(cat1b_t_isolated_zero_eq_zero_abstained)
+            + len(cat2_non_vacuous_isolated_recall_cost)
+            + len(cat3_non_accept_diffs)
         ),
         "counts": {
-            "cat_i_confounder_caught_by_certifypass": len(cat_i_confounder_caught),
-            "cat_i_breakdown": dict(Counter(
-                "+".join(e["confounder_causes"]) for e in cat_i_confounder_caught
+            "cat1a_off_arm_competitor_caught": len(cat1a_off_arm_competitor_caught),
+            "cat1a_breakdown": dict(Counter(
+                "+".join(e["competitor_causes"]) + ("+0eq0" if e["is_zero_eq_zero"] else "")
+                for e in cat1a_off_arm_competitor_caught
             )),
-            "cat_ii_valid_isolated_cost_of_certifypass": len(cat_ii_valid_activation_cost),
-            "cat_ii_breakdown": dict(Counter(e["cost_cause"] for e in cat_ii_valid_activation_cost)),
-            "cat_iii_other_disagreements": len(cat_iii_other_disagreements),
-            "cat_iii_breakdown": dict(Counter(e["sub_category"] for e in cat_iii_other_disagreements)),
+            "cat1a_by_cp_verdict": dict(Counter(
+                f"{e['certifypass_verdict']}({e['certifypass_reason_code']})"
+                for e in cat1a_off_arm_competitor_caught
+            )),
+            "cat1b_t_isolated_zero_eq_zero_abstained": len(cat1b_t_isolated_zero_eq_zero_abstained),
+            "cat1b_by_rule": dict(Counter(
+                e["target_rule"] for e in cat1b_t_isolated_zero_eq_zero_abstained
+            )),
+            "cat2_non_vacuous_isolated_recall_cost": len(cat2_non_vacuous_isolated_recall_cost),
+            "cat2_breakdown": dict(Counter(
+                e["cost_cause"] for e in cat2_non_vacuous_isolated_recall_cost
+            )),
+            "cat3_non_accept_diffs": len(cat3_non_accept_diffs),
+            "cat3_breakdown": dict(Counter(
+                e["sub_category"] for e in cat3_non_accept_diffs
+            )),
             "strong_trace_accepted_certifypass_did_not_T_exec_true": sum(1 for e in st_acc_cp_not if e["T_exec"]),
             "strong_trace_accepted_certifypass_did_not_T_isolated_true": sum(1 for e in st_acc_cp_not if e["T_isolated"]),
             "strong_trace_accepted_certifypass_did_not_0eq0": sum(1 for e in st_acc_cp_not if e["is_zero_eq_zero"]),
         },
-        "i_confounder_caught_by_certifypass": cat_i_confounder_caught,
-        "ii_valid_activation_cost_of_certifypass": cat_ii_valid_activation_cost,
-        "iii_other_disagreements": cat_iii_other_disagreements,
+        "cat1a_off_arm_competitor_caught": cat1a_off_arm_competitor_caught,
+        "cat1b_t_isolated_zero_eq_zero_abstained": cat1b_t_isolated_zero_eq_zero_abstained,
+        "cat2_non_vacuous_isolated_recall_cost": cat2_non_vacuous_isolated_recall_cost,
+        "cat3_non_accept_diffs": cat3_non_accept_diffs,
+        "strong_trace_scoped_comp_vs_strong_trace": sc_vs_st,
+        "strong_trace_scoped_comp_vs_certifypass": sc_vs_cp,
     }
 
 
@@ -1148,7 +1444,16 @@ def run_stock_arm(
                 trace_status = "TRACE_TRUNCATED" if missing_bytes > 0 else "TRACE_PARSE_FAIL"
         sig = cp.collect_signals(trace_obj) if trace_status == "OK" else cp.empty_signals()
         scoped = extract_scoped_trace_facts(trace_obj, plan_rows) if trace_status == "OK" else {
-            "seen_selects": [], "seen_aliases": [], "derived": [], "dcp": [], "s2d": [], "sj": [], "mat": []
+            "seen_selects": [],
+            "seen_aliases": [],
+            "renumber_edges": [],
+            "derived": [],
+            "dcp": [],
+            "s2d": [],
+            "sj": [],
+            "mat": [],
+            "in2exists": [],
+            "dupweed": [],
         }
 
         return {
@@ -1237,11 +1542,12 @@ def run_live_evaluation(
                         arm_off = run_stock_arm(s_cur, base_ov, cell["off_switch"], cell["expect_off"], cell["sql"])
                         preds = eval_all_predictors(cell, arm_on, arm_off)
 
-                        # Cross-check read-only probe equivalence: row counts on probe vs stock must match!
-                        stock_rows_match_probe = (
-                            len(arm_on["rows"]) == gt["rows_on"]
-                            and len(arm_off["rows"]) == gt["rows_off"]
+                        # Cross-check read-only probe equivalence: BOTH row counts AND canonical normalized
+                        # row multisets (ON and OFF arms) between passprobe and stock mysql:9.4.0!
+                        row_parity = compare_probe_vs_stock_rows(
+                            p_rows_on, p_rows_off, arm_on["rows"], arm_off["rows"]
                         )
+                        stock_rows_match_probe = row_parity["count_match"]
 
                         records.append({
                             "cell_id": cell["cell_id"],
@@ -1254,6 +1560,14 @@ def run_live_evaluation(
                             "target_block_spec": cell["target_block_spec"],
                             "baseline_override": base_ov,
                             "stock_rows_match_probe": stock_rows_match_probe,
+                            "stock_rows_count_match_probe": row_parity["count_match"],
+                            "stock_multiset_match_probe_on": row_parity["multiset_match_on"],
+                            "stock_multiset_match_probe_off": row_parity["multiset_match_off"],
+                            "stock_multiset_match_probe": row_parity["multiset_match"],
+                            "probe_multiset_hash_on": row_parity["probe_multiset_hash_on"],
+                            "probe_multiset_hash_off": row_parity["probe_multiset_hash_off"],
+                            "stock_multiset_hash_on": row_parity["stock_multiset_hash_on"],
+                            "stock_multiset_hash_off": row_parity["stock_multiset_hash_off"],
                             "trace_status_on": arm_on["trace_status"],
                             "trace_status_off": arm_off["trace_status"],
                             "trace_missing_bytes_on": arm_on["trace_missing_bytes"],
@@ -1266,7 +1580,9 @@ def run_live_evaluation(
                                 f"[{idx:3d}/{len(cells)}] {cell['cell_id']:20s} "
                                 f"T_exec={int(gt['T_exec'])} T_iso={int(gt['T_isolated'])} "
                                 f"0=0={int(gt['is_zero_eq_zero'])} "
+                                f"MS={int(row_parity['multiset_match'])} "
                                 f"ST={preds['StrongTrace+Abstain']['verdict']:7s} "
+                                f"SC={preds['StrongTrace+ScopedComp']['verdict']:7s} "
                                 f"CP={preds['CertifyPass']['verdict']:7s}({preds['CertifyPass']['reason_code']})",
                                 flush=True,
                             )
@@ -1288,6 +1604,21 @@ def run_live_evaluation(
         ["docker", "image", "inspect", "--format", "{{.Id}}", stock_image], text=True
     ).strip()
 
+    multiset_mismatches = [
+        {
+            "cell_id": r["cell_id"],
+            "target_rule": r["target_rule"],
+            "source_file": r["source_file"],
+            "count_match": r["stock_rows_count_match_probe"],
+            "multiset_match_on": r["stock_multiset_match_probe_on"],
+            "multiset_match_off": r["stock_multiset_match_probe_off"],
+            "rows_on": r["ground_truth"]["rows_on"],
+            "rows_off": r["ground_truth"]["rows_off"],
+        }
+        for r in records
+        if not r["stock_multiset_match_probe"]
+    ]
+
     gt_stats = {
         "total_cells": len(records),
         "T_exec_true": sum(1 for r in records if r["ground_truth"]["T_exec"]),
@@ -1301,6 +1632,11 @@ def run_live_evaluation(
         "zero_eq_zero_cells": sum(1 for r in records if r["ground_truth"]["is_zero_eq_zero"]),
         "rows_equal_cells": sum(1 for r in records if r["ground_truth"]["rows_equal"]),
         "stock_rows_match_probe_all": all(r["stock_rows_match_probe"] for r in records),
+        "stock_rows_count_match_probe_count": sum(1 for r in records if r["stock_rows_count_match_probe"]),
+        "stock_multiset_match_probe_count": sum(1 for r in records if r["stock_multiset_match_probe"]),
+        "stock_multiset_match_probe_all": all(r["stock_multiset_match_probe"] for r in records),
+        "stock_multiset_mismatch_cells": [m["cell_id"] for m in multiset_mismatches],
+        "stock_multiset_mismatch_details": multiset_mismatches,
         "competitor_off_counts": dict(Counter(
             c for r in records for c in r["ground_truth"]["competitor_committed_off"]
         )),
@@ -1465,7 +1801,69 @@ def run_selftest() -> int:
     st_trunc = eval_strong_trace_abstain(dm_cell, arm_trunc, arm_off_ok)
     assert st_trunc["verdict"] == "ABSTAIN" and st_trunc["claim"] is None, st_trunc
 
-    # 4. If results JSON exists, verify arithmetic & corpus SHA-256 consistency directly from records!
+    # 3b. Test canonical row-multiset parity (same count, different content MUST fail!)
+    rp_same = compare_probe_vs_stock_rows(
+        [(2, "b"), (1, "a")], [(1, None)],
+        cp.norm_rows([(1, "a"), (2, "b")]), cp.norm_rows([(1, None)]),
+    )
+    assert rp_same["count_match"] is True and rp_same["multiset_match"] is True, rp_same
+    rp_diff = compare_probe_vs_stock_rows(
+        [(1, "a"), (2, "b")], [(1, "x")],
+        cp.norm_rows([(1, "a"), (2, "c")]), cp.norm_rows([(1, "x")]),
+    )
+    assert rp_diff["count_match"] is True and rp_diff["multiset_match_on"] is False and rp_diff["multiset_match"] is False, rp_diff
+
+    # 3c. Test StrongTrace+ScopedComp: catches same-block OFF-arm competitors (dcp on derived_merge,
+    # in_to_exists / materialization on semijoin, semijoin+dupweed on materialization) and ignores
+    # competing passes on OTHER query blocks (no unscoped blocked_by false reject!).
+    dm_target_cell = dict(
+        dm_cell,
+        cell_id="test_dm_dcp_off",
+        target_block_spec={"kind": "derived", "alias": "d_in", "select_number": 3, "branch_select_numbers": [3]},
+    )
+    tr_dm_on = {"steps": [{"join_preparation": {"select#": 1}}, {"derived": {"table": "`d_in`", "select#": 3, "merged": True}}]}
+    tr_dm_off_dcp = {
+        "steps": [
+            {"join_preparation": {"select#": 1}},
+            {"derived": {"table": "`d_in`", "select#": 3, "materialized": True}},
+            {"condition_pushdown_to_derived": {"table": "`d_in`", "pushdown_to_query_blocks": [{"query_block": 3, "pushed_where_condition": "a > 1"}]}},
+        ]
+    }
+    tr_dm_off_other_subq = {
+        "steps": [
+            {"join_preparation": {"select#": 1}},
+            {"derived": {"table": "`d_in`", "select#": 3, "materialized": True}},
+            {"transformation": {"select#": 4, "from": "IN (SELECT)", "to": "semijoin", "chosen": True}},
+        ]
+    }
+    a_dm_on = {"control_ok": True, "trace_status": "OK", "trace_missing_bytes": 0, "scoped_trace": extract_scoped_trace_facts(tr_dm_on)}
+    a_dm_off_dcp = {"control_ok": True, "trace_status": "OK", "trace_missing_bytes": 0, "scoped_trace": extract_scoped_trace_facts(tr_dm_off_dcp)}
+    a_dm_off_other = {"control_ok": True, "trace_status": "OK", "trace_missing_bytes": 0, "scoped_trace": extract_scoped_trace_facts(tr_dm_off_other_subq)}
+    sc_dm_dcp = eval_strong_trace_scoped_comp(dm_target_cell, a_dm_on, a_dm_off_dcp)
+    assert sc_dm_dcp["verdict"] == "REJECT" and sc_dm_dcp["scoped_off_competitors"] == ["derived_condition_pushdown"], sc_dm_dcp
+    sc_dm_other = eval_strong_trace_scoped_comp(dm_target_cell, a_dm_on, a_dm_off_other)
+    assert sc_dm_other["verdict"] == "ACCEPT" and sc_dm_other["scoped_off_competitors"] == [], sc_dm_other
+
+    # Semijoin OFF falling back to in_to_exists vs materialization vs clean EXISTS (no competitor)
+    tr_sj_on = {"steps": [{"join_preparation": {"select#": 1}}, {"transformation": {"select#": 2, "from": "IN (SELECT)", "to": "semijoin", "chosen": True}}]}
+    tr_sj_off_i2e = {"steps": [{"join_preparation": {"select#": 1}}, {"transformation": {"select#": 2, "from": "IN (SELECT)", "to": "EXISTS (CORRELATED SELECT)", "chosen": True}}]}
+    tr_sj_off_mat = {
+        "steps": [
+            {"join_preparation": {"select#": 1}},
+            {"transformation": {"select#": 2, "from": "IN (SELECT)", "to": "EXISTS (CORRELATED SELECT)", "chosen": True}},
+            {"join_optimization": {"select#": 2, "steps": [{"subq_mat_decision": {"chosen": True}}]}},
+        ]
+    }
+    tr_sj_off_clean = {"steps": [{"join_preparation": {"select#": 1}}, {"join_optimization": {"select#": 2, "steps": []}}]}
+    a_sj_on = {"control_ok": True, "trace_status": "OK", "trace_missing_bytes": 0, "scoped_trace": extract_scoped_trace_facts(tr_sj_on)}
+    sc_sj_i2e = eval_strong_trace_scoped_comp(sj_cell, a_sj_on, {"control_ok": True, "trace_status": "OK", "trace_missing_bytes": 0, "scoped_trace": extract_scoped_trace_facts(tr_sj_off_i2e)})
+    assert sc_sj_i2e["verdict"] == "REJECT" and sc_sj_i2e["scoped_off_competitors"] == ["in_to_exists"], sc_sj_i2e
+    sc_sj_mat = eval_strong_trace_scoped_comp(sj_cell, a_sj_on, {"control_ok": True, "trace_status": "OK", "trace_missing_bytes": 0, "scoped_trace": extract_scoped_trace_facts(tr_sj_off_mat)})
+    assert sc_sj_mat["verdict"] == "REJECT" and sc_sj_mat["scoped_off_competitors"] == ["materialization"], sc_sj_mat
+    sc_sj_clean = eval_strong_trace_scoped_comp(sj_cell, a_sj_on, {"control_ok": True, "trace_status": "OK", "trace_missing_bytes": 0, "scoped_trace": extract_scoped_trace_facts(tr_sj_off_clean)})
+    assert sc_sj_clean["verdict"] == "ACCEPT" and sc_sj_clean["scoped_off_competitors"] == [], sc_sj_clean
+
+    # 4. If results JSON exists, verify arithmetic, multiset parity fields, & corpus SHA-256 consistency!
     if DEFAULT_OUT.is_file() and DEFAULT_CORPUS.is_file():
         res = json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))
         corp = json.loads(DEFAULT_CORPUS.read_text(encoding="utf-8"))
@@ -1473,8 +1871,19 @@ def run_selftest() -> int:
         assert len(res["records"]) == len(corp["cells"])
         re_sum = build_score_summary(res["records"])
         assert re_sum == res["summary"], "Summary mismatch vs recomputed records!"
+        assert "StrongTrace+ScopedComp" in res["summary"]["T_isolated"]["overall"]
         re_dis = build_disagreement_audit(res["records"])
         assert re_dis["counts"] == res["disagreement_audit"]["counts"], "Disagreement counts mismatch!"
+        assert "cat_i_confounder_caught_by_certifypass" not in res["disagreement_audit"]["counts"]
+        assert "cat1a_off_arm_competitor_caught" in res["disagreement_audit"]["counts"]
+        assert "cat1b_t_isolated_zero_eq_zero_abstained" in res["disagreement_audit"]["counts"]
+        gt_s = res["ground_truth_stats"]
+        assert gt_s["stock_multiset_match_probe_count"] == sum(
+            1 for r in res["records"] if r["stock_multiset_match_probe"]
+        )
+        assert gt_s["stock_multiset_match_probe_all"] == all(
+            r["stock_multiset_match_probe"] for r in res["records"]
+        )
 
     print("eval_real_workload_probe.py --selftest: PASS")
     return 0
